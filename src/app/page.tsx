@@ -31,7 +31,7 @@ export default function Home() {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [view, setView] = useState<"grid" | "list">("grid");
   const [currentPage, setCurrentPage] = useState(1);
-  const [bookmarks, setBookmarks] = useState<Set<number>>(new Set());
+  const [bookmarks, setBookmarks] = useState<Set<string>>(new Set());
   const [darkMode, setDarkMode] = useState(false);
 
   // ── Filtering ──
@@ -121,7 +121,7 @@ export default function Home() {
     setCurrentPage(1);
   }, []);
 
-  const toggleBookmark = useCallback((id: number) => {
+  const toggleBookmark = useCallback((id: string) => {
     setBookmarks((prev) => {
       const next = new Set(prev);
       if (next.has(id)) next.delete(id);

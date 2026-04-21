@@ -27,7 +27,7 @@ const labelStyle = { color: "#a39e98" };
 function UploadFormInner() {
   const router = useRouter();
   const params = useSearchParams();
-  const editId = params.get("id") ? parseInt(params.get("id")!) : null;
+  const editId = params.get("id") || null;
   const { papers, addPaper, updatePaper } = useAdminPapers();
 
   const editPaper = editId ? papers.find((p) => p.id === editId) : null;

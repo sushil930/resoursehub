@@ -31,12 +31,12 @@ const STORAGE_KEY = "ggv_admin_papers";
 interface AdminContextValue {
   papers: AdminPaper[];
   addPaper: (paper: Omit<AdminPaper, "id">) => void;
-  updatePaper: (id: number, updates: Partial<AdminPaper>) => void;
-  archivePaper: (id: number) => void;
-  restorePaper: (id: number) => void;
-  deletePaper: (id: number) => void;
-  bulkArchive: (ids: number[]) => void;
-  bulkDelete: (ids: number[]) => void;
+  updatePaper: (id: string, updates: Partial<AdminPaper>) => void;
+  archivePaper: (id: string) => void;
+  restorePaper: (id: string) => void;
+  deletePaper: (id: string) => void;
+  bulkArchive: (ids: string[]) => void;
+  bulkDelete: (ids: string[]) => void;
 }
 
 const AdminContext = createContext<AdminContextValue | null>(null);
@@ -68,42 +68,42 @@ export function AdminPapersProvider({ children }: { children: ReactNode }) {
 
   const addPaper = useCallback(
     (paper: Omit<AdminPaper, "id">) => {
-      const maxId = papers.reduce((m, p) => Math.max(m, p.id), 0);
-      persist([...papers, { ...paper, id: maxId + 1 }]);
+      const newId = Date.now().toString();
+      persist([...papers, { ...paper, id: newId }]);
     },
     [papers, persist]
   );
 
   const updatePaper = useCallback(
-    (id: number, updates: Partial<AdminPaper>) => {
+    (id: string, updates: Partial<AdminPaper>) => {
       persist(papers.map((p) => (p.id === id ? { ...p, ...updates } : p)));
     },
     [papers, persist]
   );
 
   const archivePaper = useCallback(
-    (id: number) => updatePaper(id, { status: "archived" }),
+    (id: string) => updatePaper(id, { status: "archived" }),
     [updatePaper]
   );
 
   const restorePaper = useCallback(
-    (id: number) => updatePaper(id, { status: "active" }),
+    (id: string) => updatePaper(id, { status: "active" }),
     [updatePaper]
   );
 
   const deletePaper = useCallback(
-    (id: number) => persist(papers.filter((p) => p.id !== id)),
+    (id: string) => persist(papers.filter((p) => p.id !== id)),
     [papers, persist]
   );
 
   const bulkArchive = useCallback(
-    (ids: number[]) =>
+    (ids: string[]) =>
       persist(papers.map((p) => (ids.includes(p.id) ? { ...p, status: "archived" } : p))),
     [papers, persist]
   );
 
   const bulkDelete = useCallback(
-    (ids: number[]) => persist(papers.filter((p) => !ids.includes(p.id))),
+    (ids: string[]) => persist(papers.filter((p) => !ids.includes(p.id))),
     [papers, persist]
   );
 

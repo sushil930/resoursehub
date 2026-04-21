@@ -47,8 +47,8 @@ export default function AdminPapersPage() {
   const [statusFilter, setStatusFilter] = useState<"all" | "active" | "archived">("all");
   const [sortKey, setSortKey]         = useState<SortKey>("addedDate");
   const [sortAsc, setSortAsc]         = useState(false);
-  const [selected, setSelected]       = useState<Set<number>>(new Set());
-  const [modal, setModal]             = useState<{ type: "delete" | "archive" | "bulk-delete" | "bulk-archive"; ids: number[] } | null>(null);
+  const [selected, setSelected]       = useState<Set<string>>(new Set());
+  const [modal, setModal]             = useState<{ type: "delete" | "archive" | "bulk-delete" | "bulk-archive"; ids: string[] } | null>(null);
 
   // Filtered + sorted
   const rows = useMemo(() => {
@@ -78,7 +78,7 @@ export default function AdminPapersPage() {
     else { setSortKey(key); setSortAsc(false); }
   };
 
-  const toggleSelect = (id: number) => {
+  const toggleSelect = (id: string) => {
     const next = new Set(selected);
     next.has(id) ? next.delete(id) : next.add(id);
     setSelected(next);

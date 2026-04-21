@@ -3,7 +3,7 @@ import { Paper, ExamType, Department, CourseType, FileFormat } from "./types";
 // ── Mock Paper Data for Guru Ghasidas Vishwavidyalaya ──
 export const PAPERS: Paper[] = [
   {
-    id: 1,
+    id: "1",
     title: "Data Structures & Algorithms",
     subject: "Data Structures",
     department: "Computer Science",
@@ -19,7 +19,7 @@ export const PAPERS: Paper[] = [
     addedDate: "2024-12-15",
   },
   {
-    id: 2,
+    id: "2",
     title: "Engineering Mathematics — III",
     subject: "Mathematics",
     department: "Mathematics",
@@ -35,7 +35,7 @@ export const PAPERS: Paper[] = [
     addedDate: "2024-12-10",
   },
   {
-    id: 3,
+    id: "3",
     title: "Object Oriented Programming",
     subject: "OOP with Java",
     department: "Computer Science",
@@ -51,7 +51,7 @@ export const PAPERS: Paper[] = [
     addedDate: "2024-11-20",
   },
   {
-    id: 4,
+    id: "4",
     title: "Database Management Systems",
     subject: "DBMS",
     department: "Computer Science",
@@ -67,7 +67,7 @@ export const PAPERS: Paper[] = [
     addedDate: "2024-12-18",
   },
   {
-    id: 5,
+    id: "5",
     title: "Discrete Mathematics",
     subject: "Discrete Maths",
     department: "Mathematics",
@@ -83,7 +83,7 @@ export const PAPERS: Paper[] = [
     addedDate: "2024-06-12",
   },
   {
-    id: 6,
+    id: "6",
     title: "Physics — Mechanics & Waves",
     subject: "Physics",
     department: "Physics",
@@ -99,7 +99,7 @@ export const PAPERS: Paper[] = [
     addedDate: "2024-07-05",
   },
   {
-    id: 7,
+    id: "7",
     title: "Operating Systems",
     subject: "OS",
     department: "Computer Science",
@@ -115,7 +115,7 @@ export const PAPERS: Paper[] = [
     addedDate: "2024-01-15",
   },
   {
-    id: 8,
+    id: "8",
     title: "Organic Chemistry — Paper II",
     subject: "Organic Chemistry",
     department: "Chemistry",
@@ -131,7 +131,7 @@ export const PAPERS: Paper[] = [
     addedDate: "2024-12-01",
   },
   {
-    id: 9,
+    id: "9",
     title: "Computer Networks",
     subject: "CN",
     department: "Computer Science",
@@ -147,7 +147,7 @@ export const PAPERS: Paper[] = [
     addedDate: "2024-10-05",
   },
   {
-    id: 10,
+    id: "10",
     title: "Linear Algebra",
     subject: "Linear Algebra",
     department: "Mathematics",
@@ -163,7 +163,7 @@ export const PAPERS: Paper[] = [
     addedDate: "2024-02-20",
   },
   {
-    id: 11,
+    id: "11",
     title: "Theory of Computation",
     subject: "TOC",
     department: "Computer Science",
@@ -179,7 +179,7 @@ export const PAPERS: Paper[] = [
     addedDate: "2024-01-10",
   },
   {
-    id: 12,
+    id: "12",
     title: "Microprocessor & Interfaces",
     subject: "Microprocessor",
     department: "Electronics",
@@ -195,7 +195,7 @@ export const PAPERS: Paper[] = [
     addedDate: "2024-12-12",
   },
   {
-    id: 13,
+    id: "13",
     title: "English Communication Skills",
     subject: "English",
     department: "English",
@@ -211,7 +211,7 @@ export const PAPERS: Paper[] = [
     addedDate: "2024-09-15",
   },
   {
-    id: 14,
+    id: "14",
     title: "Machine Learning",
     subject: "ML",
     department: "Computer Science",
@@ -227,7 +227,7 @@ export const PAPERS: Paper[] = [
     addedDate: "2024-12-20",
   },
   {
-    id: 15,
+    id: "15",
     title: "Strength of Materials",
     subject: "SOM",
     department: "Mechanical Engineering",
@@ -243,7 +243,7 @@ export const PAPERS: Paper[] = [
     addedDate: "2024-03-10",
   },
   {
-    id: 16,
+    id: "16",
     title: "Web Technologies",
     subject: "Web Dev",
     department: "Computer Science",
@@ -259,7 +259,7 @@ export const PAPERS: Paper[] = [
     addedDate: "2024-10-18",
   },
   {
-    id: 17,
+    id: "17",
     title: "Compiler Design",
     subject: "CD",
     department: "Computer Science",
@@ -275,7 +275,7 @@ export const PAPERS: Paper[] = [
     addedDate: "2024-01-25",
   },
   {
-    id: 18,
+    id: "18",
     title: "Advanced Java Programming",
     subject: "Java",
     department: "Computer Science",
@@ -291,7 +291,7 @@ export const PAPERS: Paper[] = [
     addedDate: "2024-12-08",
   },
   {
-    id: 19,
+    id: "19",
     title: "Environmental Studies",
     subject: "EVS",
     department: "Civil Engineering",
@@ -307,7 +307,7 @@ export const PAPERS: Paper[] = [
     addedDate: "2024-07-20",
   },
   {
-    id: 20,
+    id: "20",
     title: "Digital Electronics",
     subject: "DE",
     department: "Electronics",
@@ -323,7 +323,7 @@ export const PAPERS: Paper[] = [
     addedDate: "2024-09-25",
   },
   {
-    id: 21,
+    id: "21",
     title: "Accounting & Financial Management",
     subject: "AFM",
     department: "Commerce",
@@ -339,7 +339,7 @@ export const PAPERS: Paper[] = [
     addedDate: "2024-04-12",
   },
   {
-    id: 22,
+    id: "22",
     title: "Software Engineering",
     subject: "SE",
     department: "Computer Science",
@@ -355,7 +355,7 @@ export const PAPERS: Paper[] = [
     addedDate: "2024-12-14",
   },
   {
-    id: 23,
+    id: "23",
     title: "Molecular Biology",
     subject: "Molecular Bio",
     department: "Biotechnology",
@@ -371,7 +371,7 @@ export const PAPERS: Paper[] = [
     addedDate: "2024-11-30",
   },
   {
-    id: 24,
+    id: "24",
     title: "Artificial Intelligence",
     subject: "AI",
     department: "Computer Science",
@@ -387,7 +387,7 @@ export const PAPERS: Paper[] = [
     addedDate: "2024-12-22",
   },
   {
-    id: 25,
+    id: "25",
     title: "Probability & Statistics",
     subject: "Stats",
     department: "Mathematics",
@@ -403,7 +403,7 @@ export const PAPERS: Paper[] = [
     addedDate: "2024-10-10",
   },
   {
-    id: 26,
+    id: "26",
     title: "Hindi Sahitya — Prose",
     subject: "Hindi Literature",
     department: "Hindi",
@@ -419,7 +419,7 @@ export const PAPERS: Paper[] = [
     addedDate: "2024-05-08",
   },
   {
-    id: 27,
+    id: "27",
     title: "Cloud Computing",
     subject: "CC",
     department: "Computer Science",
@@ -435,7 +435,7 @@ export const PAPERS: Paper[] = [
     addedDate: "2024-12-25",
   },
   {
-    id: 28,
+    id: "28",
     title: "Surveying & Geomatics",
     subject: "Surveying",
     department: "Civil Engineering",
@@ -451,7 +451,7 @@ export const PAPERS: Paper[] = [
     addedDate: "2024-03-22",
   },
   {
-    id: 29,
+    id: "29",
     title: "Constitutional Law",
     subject: "Con. Law",
     department: "Law",
@@ -467,7 +467,7 @@ export const PAPERS: Paper[] = [
     addedDate: "2024-08-15",
   },
   {
-    id: 30,
+    id: "30",
     title: "Pedagogy of Science",
     subject: "Science Teaching",
     department: "Education",

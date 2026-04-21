@@ -22,7 +22,7 @@ export type CourseType = "B.Tech" | "B.Sc" | "BCA" | "M.Tech" | "M.Sc" | "MCA" |
 export type FileFormat = "PDF" | "DOCX";
 
 export interface Paper {
-  id: number;
+  id: string;
   title: string;
   subject: string;
   department: Department;
