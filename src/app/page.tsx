@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, useMemo, useCallback } from "react";
-import { PAPERS, EXAM_TYPE_OPTIONS, DEPARTMENT_OPTIONS, COURSE_TYPE_OPTIONS, FORMAT_OPTIONS, SEMESTERS_BY_COURSE } from "@/lib/data";
+import { useState, useMemo, useCallback, useEffect } from "react";
+import { EXAM_TYPE_OPTIONS, DEPARTMENT_OPTIONS, COURSE_TYPE_OPTIONS, FORMAT_OPTIONS, SEMESTERS_BY_COURSE } from "@/lib/data";
+import { getAllPapers } from "@/lib/db";
 import { FilterState, Paper, CourseType } from "@/lib/types";
 import Navbar from "@/components/Navbar";
 import FilterBar from "@/components/FilterBar";
@@ -34,9 +35,24 @@ export default function Home() {
   const [bookmarks, setBookmarks] = useState<Set<string>>(new Set());
   const [darkMode, setDarkMode] = useState(false);
 
+  const [papersList, setPapersList] = useState<Paper[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    getAllPapers()
+      .then((data) => {
+        setPapersList(data);
+        setIsLoading(false);
+      })
+      .catch((err) => {
+        console.error(err);
+        setIsLoading(false);
+      });
+  }, []);
+
   // ── Filtering ──
   const filtered = useMemo(() => {
-    let papers = [...PAPERS];
+    let papers = [...papersList];
 
     // Search
     if (filters.search) {
@@ -238,7 +254,7 @@ export default function Home() {
             )}
           </main>
 
-          <Sidebar papers={PAPERS} onSearch={(q) => updateFilter("search", q)} />
+          <Sidebar papers={papersList} onSearch={(q) => updateFilter("search", q)} />
         </div>
       </div>
 

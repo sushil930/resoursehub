@@ -8,108 +8,144 @@ import {
   useCallback,
   ReactNode,
 } from "react";
-import { Paper } from "./types";
-import { PAPERS } from "./data";
-
-// Extended paper with admin-only fields
-export interface AdminPaper extends Paper {
-  status: "active" | "archived";
-  uploadedBy: string;
-}
-
-// Seed initial data with defaults
-function seedAdminPapers(): AdminPaper[] {
-  return PAPERS.map((p) => ({
-    ...p,
-    status: "active",
-    uploadedBy: "admin",
-  }));
-}
-
-const STORAGE_KEY = "ggv_admin_papers";
+import { AdminPaper } from "./types";
+import {
+  getAllPapers,
+  addPaperDoc,
+  updatePaperDoc,
+  deletePaperDoc,
+  bulkArchiveDocs,
+  bulkDeleteDocs,
+} from "./db";
 
 interface AdminContextValue {
   papers: AdminPaper[];
-  addPaper: (paper: Omit<AdminPaper, "id">) => void;
-  updatePaper: (id: string, updates: Partial<AdminPaper>) => void;
-  archivePaper: (id: string) => void;
-  restorePaper: (id: string) => void;
-  deletePaper: (id: string) => void;
-  bulkArchive: (ids: string[]) => void;
-  bulkDelete: (ids: string[]) => void;
+  loading: boolean;
+  addPaper: (paper: Omit<AdminPaper, "id">) => Promise<void>;
+  updatePaper: (id: string, updates: Partial<AdminPaper>) => Promise<void>;
+  archivePaper: (id: string) => Promise<void>;
+  restorePaper: (id: string) => Promise<void>;
+  deletePaper: (id: string) => Promise<void>;
+  bulkArchive: (ids: string[]) => Promise<void>;
+  bulkDelete: (ids: string[]) => Promise<void>;
+  refresh: () => Promise<void>;
 }
 
 const AdminContext = createContext<AdminContextValue | null>(null);
 
 export function AdminPapersProvider({ children }: { children: ReactNode }) {
   const [papers, setPapers] = useState<AdminPaper[]>([]);
+  const [loading, setLoading] = useState(true);
 
-  // Load from localStorage or seed from mock data
-  useEffect(() => {
+  const fetchPapers = useCallback(async () => {
+    setLoading(true);
     try {
-      const stored = localStorage.getItem(STORAGE_KEY);
-      if (stored) {
-        setPapers(JSON.parse(stored));
-      } else {
-        const seeded = seedAdminPapers();
-        setPapers(seeded);
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(seeded));
-      }
-    } catch {
-      setPapers(seedAdminPapers());
+      const data = await getAllPapers();
+      setPapers(data);
+    } catch (error) {
+      console.error("Failed to fetch papers:", error);
+    } finally {
+      setLoading(false);
     }
   }, []);
 
-  // Persist on every change
-  const persist = useCallback((next: AdminPaper[]) => {
-    setPapers(next);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-  }, []);
+  useEffect(() => {
+    fetchPapers();
+  }, [fetchPapers]);
 
   const addPaper = useCallback(
-    (paper: Omit<AdminPaper, "id">) => {
-      const newId = Date.now().toString();
-      persist([...papers, { ...paper, id: newId }]);
+    async (paper: Omit<AdminPaper, "id">) => {
+      try {
+        const newId = await addPaperDoc(paper);
+        setPapers((prev) => [...prev, { ...paper, id: newId }]);
+      } catch (error) {
+        console.error("Error adding paper", error);
+        throw error;
+      }
     },
-    [papers, persist]
+    []
   );
 
   const updatePaper = useCallback(
-    (id: string, updates: Partial<AdminPaper>) => {
-      persist(papers.map((p) => (p.id === id ? { ...p, ...updates } : p)));
+    async (id: string, updates: Partial<AdminPaper>) => {
+      try {
+        await updatePaperDoc(id, updates);
+        setPapers((prev) =>
+          prev.map((p) => (p.id === id ? { ...p, ...updates } : p))
+        );
+      } catch (error) {
+        console.error("Error updating paper", error);
+        throw error;
+      }
     },
-    [papers, persist]
+    []
   );
 
   const archivePaper = useCallback(
-    (id: string) => updatePaper(id, { status: "archived" }),
+    async (id: string) => updatePaper(id, { status: "archived" }),
     [updatePaper]
   );
 
   const restorePaper = useCallback(
-    (id: string) => updatePaper(id, { status: "active" }),
+    async (id: string) => updatePaper(id, { status: "active" }),
     [updatePaper]
   );
 
   const deletePaper = useCallback(
-    (id: string) => persist(papers.filter((p) => p.id !== id)),
-    [papers, persist]
+    async (id: string) => {
+      try {
+        await deletePaperDoc(id);
+        setPapers((prev) => prev.filter((p) => p.id !== id));
+      } catch (error) {
+        console.error("Error deleting paper", error);
+        throw error;
+      }
+    },
+    []
   );
 
   const bulkArchive = useCallback(
-    (ids: string[]) =>
-      persist(papers.map((p) => (ids.includes(p.id) ? { ...p, status: "archived" } : p))),
-    [papers, persist]
+    async (ids: string[]) => {
+      try {
+        await bulkArchiveDocs(ids);
+        setPapers((prev) =>
+          prev.map((p) => (ids.includes(p.id) ? { ...p, status: "archived" } : p))
+        );
+      } catch (error) {
+        console.error("Error bulk archiving", error);
+        throw error;
+      }
+    },
+    []
   );
 
   const bulkDelete = useCallback(
-    (ids: string[]) => persist(papers.filter((p) => !ids.includes(p.id))),
-    [papers, persist]
+    async (ids: string[]) => {
+      try {
+        await bulkDeleteDocs(ids);
+        setPapers((prev) => prev.filter((p) => !ids.includes(p.id)));
+      } catch (error) {
+        console.error("Error bulk deleting", error);
+        throw error;
+      }
+    },
+    []
   );
 
   return (
     <AdminContext.Provider
-      value={{ papers, addPaper, updatePaper, archivePaper, restorePaper, deletePaper, bulkArchive, bulkDelete }}
+      value={{
+        papers,
+        loading,
+        addPaper,
+        updatePaper,
+        archivePaper,
+        restorePaper,
+        deletePaper,
+        bulkArchive,
+        bulkDelete,
+        refresh: fetchPapers,
+      }}
     >
       {children}
     </AdminContext.Provider>

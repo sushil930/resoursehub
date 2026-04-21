@@ -38,6 +38,11 @@ export interface Paper {
   addedDate: string; // ISO date
 }
 
+export interface AdminPaper extends Paper {
+  status: "active" | "archived";
+  uploadedBy: string;
+}
+
 export interface FilterState {
   search: string;
   examType: ExamType | "";

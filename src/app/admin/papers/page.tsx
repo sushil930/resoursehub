@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState, useMemo } from "react";
 import { useAdminPapers } from "@/lib/admin-context";
-import { AdminPaper } from "@/lib/admin-context";
+import { AdminPaper } from "@/lib/types";
 import { EXAM_TYPE_COLORS, DEPT_COLORS } from "@/lib/data";
 
 type SortKey = "title" | "department" | "year" | "downloads" | "addedDate" | "status";
