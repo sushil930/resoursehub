@@ -1,0 +1,157 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { useParams, useRouter } from "next/navigation";
+import ReactMarkdown from "react-markdown";
+import { getPaper } from "@/lib/db";
+import { Paper } from "@/lib/types";
+import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
+
+export default function PaperDetailPage() {
+  const params = useParams();
+  const router = useRouter();
+  const id = params.id as string;
+
+  const [paper, setPaper] = useState<Paper | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [darkMode, setDarkMode] = useState(false);
+
+  useEffect(() => {
+    if (id) {
+      getPaper(id)
+        .then((data) => {
+          setPaper(data);
+          setLoading(false);
+        })
+        .catch((err) => {
+          console.error(err);
+          setLoading(false);
+        });
+    }
+  }, [id]);
+
+  const toggleDarkMode = () => {
+    setDarkMode(!darkMode);
+    document.documentElement.classList.toggle("dark", !darkMode);
+  };
+
+  return (
+    <>
+      <Navbar search="" onSearchChange={() => {}} darkMode={darkMode} onToggleDark={toggleDarkMode} />
+
+      <main className="max-w-4xl mx-auto px-4 sm:px-6 pt-32 pb-20 min-h-screen">
+        <button
+          onClick={() => router.back()}
+          className="inline-flex items-center gap-2 text-sm font-medium text-warm-500 hover:text-primary-600 transition-colors mb-8"
+        >
+          <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <line x1="19" y1="12" x2="5" y2="12"></line>
+            <polyline points="12 19 5 12 12 5"></polyline>
+          </svg>
+          Back to results
+        </button>
+
+        {loading ? (
+          <div className="flex justify-center items-center h-64 animate-fade-in">
+            <div className="w-8 h-8 border-4 border-primary-200 border-t-primary-600 rounded-full animate-spin"></div>
+          </div>
+        ) : !paper ? (
+          <div className="text-center py-20 bg-white dark:bg-warm-dark rounded-xl shadow-card border border-black/5">
+            <h2 className="text-xl font-bold tracking-heading text-slate-900 dark:text-white mb-2">Paper not found</h2>
+            <p className="text-warm-500 mb-6">The requested document could not be found or has been removed.</p>
+            <button
+              onClick={() => router.push("/")}
+              className="px-6 py-2 bg-primary-600 text-white rounded-md hover:bg-primary-700 transition-colors font-medium text-sm shadow-card-hover"
+            >
+              Go to Homepage
+            </button>
+          </div>
+        ) : (
+          <article className="bg-white dark:bg-slate-900 rounded-xl shadow-card p-8 sm:p-12 border border-black/5 dark:border-white/10 animate-fade-in-up">
+            <header className="mb-10 pb-8 border-b border-black/5 dark:border-white/10">
+              <div className="flex flex-wrap items-center gap-3 mb-4">
+                <span className="px-3 py-1 bg-primary-50 text-primary-700 dark:bg-primary-900/30 dark:text-primary-400 text-xs font-bold tracking-badge rounded-full uppercase">
+                  {paper.examType}
+                </span>
+                <span className="text-sm font-medium text-warm-500">{paper.courseCode}</span>
+                <span className="text-sm text-warm-300">•</span>
+                <span className="text-sm font-medium text-warm-500">{paper.year}</span>
+              </div>
+              
+              <h1 className="text-3xl sm:text-4xl font-extrabold tracking-display-sm text-slate-900 dark:text-white mb-4 leading-tight">
+                {paper.title}
+              </h1>
+              
+              <div className="flex flex-wrap items-center gap-y-2 gap-x-6 text-sm text-warm-500">
+                <div className="flex items-center gap-2">
+                  <svg className="w-4 h-4 text-warm-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                    <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                  </svg>
+                  <span>{paper.subject} ({paper.department})</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <svg className="w-4 h-4 text-warm-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <polyline points="12 6 12 12 16 14"></polyline>
+                  </svg>
+                  <span>Semester {paper.semester} ({paper.courseType})</span>
+                </div>
+              </div>
+            </header>
+
+            <div className="prose prose-slate dark:prose-invert prose-primary max-w-none">
+              {paper.content ? (
+                <ReactMarkdown>{paper.content}</ReactMarkdown>
+              ) : (
+                <div className="text-center py-12 text-warm-500 italic bg-canvas dark:bg-slate-800/50 rounded-lg">
+                  <svg className="w-12 h-12 mx-auto text-warm-300 mb-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                    <polyline points="14 2 14 8 20 8"></polyline>
+                    <line x1="16" y1="13" x2="8" y2="13"></line>
+                    <line x1="16" y1="17" x2="8" y2="17"></line>
+                    <polyline points="10 9 9 9 8 9"></polyline>
+                  </svg>
+                  <p>Markdown content has not been generated for this paper yet.</p>
+                </div>
+              )}
+            </div>
+
+            <footer className="mt-12 pt-8 border-t border-black/5 dark:border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4">
+              <div className="flex gap-2">
+                {paper.topics?.map(topic => (
+                  <span key={topic} className="px-2.5 py-1 bg-warm-white dark:bg-slate-800 text-warm-500 text-[11px] font-semibold rounded-md border border-black/5">
+                    {topic}
+                  </span>
+                ))}
+              </div>
+              
+              <div className="flex items-center gap-3 w-full sm:w-auto">
+                <button className="flex-1 sm:flex-none justify-center inline-flex items-center gap-2 px-6 py-2.5 bg-primary-600 text-white font-semibold text-sm rounded-md shadow-card hover:bg-primary-700 hover:shadow-card-hover transition-all">
+                  <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="7 10 12 15 17 10"></polyline>
+                    <line x1="12" y1="15" x2="12" y2="3"></line>
+                  </svg>
+                  Download PDF
+                </button>
+                <button className="flex-1 sm:flex-none justify-center inline-flex items-center gap-2 px-6 py-2.5 bg-white dark:bg-slate-800 text-slate-700 dark:text-white font-semibold text-sm rounded-md border border-black/10 dark:border-white/10 shadow-card hover:border-black/20 transition-all">
+                  <svg className="w-4 h-4 text-blue-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                    <polyline points="14 2 14 8 20 8"></polyline>
+                    <line x1="16" y1="13" x2="8" y2="13"></line>
+                    <line x1="16" y1="17" x2="8" y2="17"></line>
+                  </svg>
+                  Export DOCX
+                </button>
+              </div>
+            </footer>
+          </article>
+        )}
+      </main>
+
+      <Footer />
+    </>
+  );
+}

@@ -36,6 +36,7 @@ export interface Paper {
   fileFormat: FileFormat;
   courseCode: string;
   addedDate: string; // ISO date
+  content?: string; // Markdown content
 }
 
 export interface AdminPaper extends Paper {

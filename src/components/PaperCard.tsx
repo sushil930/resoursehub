@@ -2,6 +2,7 @@
 
 import { Paper } from "@/lib/types";
 import { EXAM_TYPE_COLORS, DEPT_COLORS } from "@/lib/data";
+import { useRouter } from "next/navigation";
 
 interface PaperCardProps {
   paper: Paper;
@@ -17,11 +18,13 @@ function formatDownloads(n: number): string {
 }
 
 export default function PaperCard({ paper, bookmarked, onToggleBookmark, listView, index }: PaperCardProps) {
+  const router = useRouter();
   const examColors = EXAM_TYPE_COLORS[paper.examType];
   const deptColors = DEPT_COLORS[paper.department] || { bg: "bg-slate-50", text: "text-[#615d59]" };
 
   return (
     <article
+      onClick={() => router.push(`/papers/${paper.id}`)}
       className={`bg-white dark:bg-slate-800 rounded-xl relative transition-all duration-200 cursor-pointer animate-fade-in-up group ${
         listView ? "flex items-start gap-5 p-4" : "flex flex-col p-5 h-full"
       }`}
