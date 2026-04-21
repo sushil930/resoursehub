@@ -16,6 +16,8 @@ export default function PaperDetailPage() {
   const [paper, setPaper] = useState<Paper | null>(null);
   const [loading, setLoading] = useState(true);
   const [darkMode, setDarkMode] = useState(false);
+  const [downloadingPdf, setDownloadingPdf] = useState(false);
+  const [downloadingDocx, setDownloadingDocx] = useState(false);
 
   useEffect(() => {
     if (id) {
@@ -34,6 +36,58 @@ export default function PaperDetailPage() {
   const toggleDarkMode = () => {
     setDarkMode(!darkMode);
     document.documentElement.classList.toggle("dark", !darkMode);
+  };
+
+  const handleDownloadPDF = async () => {
+    if (!paper) return;
+    setDownloadingPdf(true);
+    try {
+      const html2pdf = (await import("html2pdf.js")).default;
+      const element = document.getElementById("paper-content-area");
+      if (!element) throw new Error("Content element not found");
+      
+      const opt = {
+        margin: 15,
+        filename: `${paper.title.replace(/\s+/g, '_')}.pdf`,
+        image: { type: 'jpeg' as const, quality: 0.98 },
+        html2canvas: { scale: 2, useCORS: true },
+        jsPDF: { unit: 'mm' as const, format: 'a4' as const, orientation: 'portrait' as const }
+      };
+
+      await html2pdf().set(opt).from(element).save();
+    } catch (error) {
+      console.error("PDF generation failed:", error);
+      alert("Failed to generate PDF. Please try again.");
+    } finally {
+      setDownloadingPdf(false);
+    }
+  };
+
+  const handleDownloadDOCX = async () => {
+    if (!paper || !paper.content) return;
+    setDownloadingDocx(true);
+    try {
+      const res = await fetch("/api/export/docx", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ content: paper.content, title: paper.title }),
+      });
+
+      if (!res.ok) throw new Error("Failed to generate DOCX");
+
+      const blob = await res.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${paper.title.replace(/\s+/g, '_')}.docx`;
+      a.click();
+      window.URL.revokeObjectURL(url);
+    } catch (error) {
+      console.error("DOCX generation failed:", error);
+      alert("Failed to generate DOCX. Please try again.");
+    } finally {
+      setDownloadingDocx(false);
+    }
   };
 
   return (
@@ -101,7 +155,7 @@ export default function PaperDetailPage() {
               </div>
             </header>
 
-            <div className="prose prose-slate dark:prose-invert prose-primary max-w-none">
+            <div id="paper-content-area" className="prose prose-slate dark:prose-invert prose-primary max-w-none">
               {paper.content ? (
                 <ReactMarkdown>{paper.content}</ReactMarkdown>
               ) : (
@@ -128,22 +182,38 @@ export default function PaperDetailPage() {
               </div>
               
               <div className="flex items-center gap-3 w-full sm:w-auto">
-                <button className="flex-1 sm:flex-none justify-center inline-flex items-center gap-2 px-6 py-2.5 bg-primary-600 text-white font-semibold text-sm rounded-md shadow-card hover:bg-primary-700 hover:shadow-card-hover transition-all">
-                  <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                    <polyline points="7 10 12 15 17 10"></polyline>
-                    <line x1="12" y1="15" x2="12" y2="3"></line>
-                  </svg>
-                  Download PDF
+                <button 
+                  onClick={handleDownloadPDF}
+                  disabled={downloadingPdf}
+                  className="flex-1 sm:flex-none justify-center inline-flex items-center gap-2 px-6 py-2.5 bg-primary-600 text-white font-semibold text-sm rounded-md shadow-card hover:bg-primary-700 hover:shadow-card-hover transition-all disabled:opacity-70 disabled:cursor-not-allowed"
+                >
+                  {downloadingPdf ? (
+                    <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+                  ) : (
+                    <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                      <polyline points="7 10 12 15 17 10"></polyline>
+                      <line x1="12" y1="15" x2="12" y2="3"></line>
+                    </svg>
+                  )}
+                  {downloadingPdf ? "Generating PDF..." : "Download PDF"}
                 </button>
-                <button className="flex-1 sm:flex-none justify-center inline-flex items-center gap-2 px-6 py-2.5 bg-white dark:bg-slate-800 text-slate-700 dark:text-white font-semibold text-sm rounded-md border border-black/10 dark:border-white/10 shadow-card hover:border-black/20 transition-all">
-                  <svg className="w-4 h-4 text-blue-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                    <polyline points="14 2 14 8 20 8"></polyline>
-                    <line x1="16" y1="13" x2="8" y2="13"></line>
-                    <line x1="16" y1="17" x2="8" y2="17"></line>
-                  </svg>
-                  Export DOCX
+                <button 
+                  onClick={handleDownloadDOCX}
+                  disabled={!paper.content || downloadingDocx}
+                  className="flex-1 sm:flex-none justify-center inline-flex items-center gap-2 px-6 py-2.5 bg-white dark:bg-slate-800 text-slate-700 dark:text-white font-semibold text-sm rounded-md border border-black/10 dark:border-white/10 shadow-card hover:border-black/20 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  {downloadingDocx ? (
+                    <div className="w-4 h-4 border-2 border-blue-500/30 border-t-blue-500 rounded-full animate-spin"></div>
+                  ) : (
+                    <svg className="w-4 h-4 text-blue-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                      <polyline points="14 2 14 8 20 8"></polyline>
+                      <line x1="16" y1="13" x2="8" y2="13"></line>
+                      <line x1="16" y1="17" x2="8" y2="17"></line>
+                    </svg>
+                  )}
+                  {downloadingDocx ? "Generating DOCX..." : "Export DOCX"}
                 </button>
               </div>
             </footer>

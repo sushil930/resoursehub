@@ -45,8 +45,7 @@ function UploadFormInner() {
   const [fileSize,   setFileSize]   = useState("");
   const [topicInput, setTopicInput] = useState("");
   const [topics,     setTopics]     = useState<string[]>([]);
-  const [dragging,   setDragging]   = useState(false);
-  const [fileName,   setFileName]   = useState("");
+  const [content,    setContent]    = useState("");
   const [errors,     setErrors]     = useState<Record<string, string>>({});
   const [saved,      setSaved]      = useState(false);
 
@@ -66,6 +65,7 @@ function UploadFormInner() {
       setFileFormat(editPaper.fileFormat);
       setFileSize(editPaper.fileSize);
       setTopics(editPaper.topics);
+      setContent(editPaper.content || "");
     }
   }, [editPaper]);
 
@@ -79,16 +79,7 @@ function UploadFormInner() {
 
   const removeTopic = (t: string) => setTopics(topics.filter((x) => x !== t));
 
-  const handleDrop = useCallback((e: React.DragEvent) => {
-    e.preventDefault();
-    setDragging(false);
-    const file = e.dataTransfer.files[0];
-    if (file) {
-      setFileName(file.name);
-      setFileSize((file.size / 1024 / 1024).toFixed(1) + " MB");
-      setFileFormat(file.name.endsWith(".docx") ? "DOCX" : "PDF");
-    }
-  }, []);
+
 
   const validate = () => {
     const e: Record<string, string> = {};
@@ -98,7 +89,6 @@ function UploadFormInner() {
     if (!examType)          e.examType   = "Select an exam type";
     if (!courseType)        e.courseType = "Select a course type";
     if (!courseCode.trim()) e.courseCode = "Course code is required";
-    if (!fileSize.trim())   e.fileSize   = "File size is required";
     setErrors(e);
     return Object.keys(e).length === 0;
   };
@@ -112,7 +102,7 @@ function UploadFormInner() {
       examType:   examType as ExamType,
       courseType: courseType as CourseType,
       courseCode, year, semester, fileFormat,
-      fileSize, topics, downloads: editPaper?.downloads ?? 0,
+      fileSize: fileSize || "0 MB", topics, content, downloads: editPaper?.downloads ?? 0,
       addedDate: editPaper?.addedDate ?? new Date().toISOString().split("T")[0],
       status: editPaper?.status ?? "active",
       uploadedBy: "admin",
@@ -148,38 +138,17 @@ function UploadFormInner() {
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-5">
 
-        {/* File drop zone */}
-        {!editId && (
-          <div
-            onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
-            onDragLeave={() => setDragging(false)}
-            onDrop={handleDrop}
-            className="rounded-xl flex flex-col items-center justify-center gap-2 py-10 transition-all duration-150 cursor-pointer"
-            style={{
-              border: `2px dashed ${dragging ? "#4f46e5" : "rgba(0,0,0,0.12)"}`,
-              background: dragging ? "#eef2ff" : "#fafafa",
-            }}
-            onClick={() => document.getElementById("file-input")?.click()}
-          >
-            <svg className="w-8 h-8" style={{ color: dragging ? "#4f46e5" : "#a39e98" }} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="17 8 12 3 7 8" /><line x1="12" y1="3" x2="12" y2="15" />
-            </svg>
-            <p className="text-[13px] font-medium" style={{ color: "#615d59" }}>
-              {fileName ? fileName : "Drop PDF or DOCX here, or click to browse"}
-            </p>
-            <p className="text-[11px]" style={{ color: "#a39e98" }}>Max size: 20 MB</p>
-            <input id="file-input" type="file" accept=".pdf,.docx" className="hidden"
-              onChange={(e) => {
-                const file = e.target.files?.[0];
-                if (file) {
-                  setFileName(file.name);
-                  setFileSize((file.size / 1024 / 1024).toFixed(1) + " MB");
-                  setFileFormat(file.name.endsWith(".docx") ? "DOCX" : "PDF");
-                }
-              }}
-            />
-          </div>
-        )}
+        {/* Markdown Content */}
+        <div className="bg-white rounded-xl p-5 flex flex-col gap-3" style={cardStyle}>
+          <h2 className="text-[13px] font-bold" style={{ color: "rgba(0,0,0,0.85)" }}>Paper Content (Markdown)</h2>
+          <textarea
+            value={content}
+            onChange={(e) => setContent(e.target.value)}
+            placeholder="# Section A&#10;Write the question paper content here..."
+            className="w-full min-h-[300px] p-4 rounded-lg text-[13px] outline-none transition-all duration-150 focus:ring-2 focus:ring-primary-500/20 font-mono resize-y"
+            style={inputStyle}
+          />
+        </div>
 
         {/* Core info */}
         <div className="bg-white rounded-xl p-5 flex flex-col gap-4" style={cardStyle}>
