@@ -1,26 +1,44 @@
-@import "tailwindcss";
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+@layer base {
+  /* Near-black text à la DESIGN.md — rgba(0,0,0,0.95), not pure black */
+  body {
+    @apply antialiased bg-canvas;
+    font-family: 'Inter', -apple-system, system-ui, 'Segoe UI', Helvetica, Arial, sans-serif;
+    color: rgba(0, 0, 0, 0.9);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  .dark body {
+    @apply bg-slate-900;
+    color: rgba(255, 255, 255, 0.92);
+  }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  /* Whisper focus ring on all interactive elements */
+  *:focus-visible {
+    outline: 2px solid #4f46e5;
+    outline-offset: 2px;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer components {
+  /* Refined scrollbar — thin, nearly invisible */
+  ::-webkit-scrollbar          { width: 5px; height: 5px; }
+  ::-webkit-scrollbar-track    { background: transparent; }
+  ::-webkit-scrollbar-thumb    { @apply rounded-full bg-slate-200; }
+  ::-webkit-scrollbar-thumb:hover { @apply bg-slate-300; }
+  .dark ::-webkit-scrollbar-thumb { @apply bg-slate-700; }
+  .dark ::-webkit-scrollbar-thumb:hover { @apply bg-slate-600; }
+
+  /* Whisper border utility — 1px solid rgba(0,0,0,0.08) */
+  .border-whisper {
+    border-color: rgba(0, 0, 0, 0.08);
+  }
+  .dark .border-whisper {
+    border-color: rgba(255, 255, 255, 0.08);
+  }
 }

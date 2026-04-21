@@ -1,0 +1,202 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import { AdminPapersProvider } from "@/lib/admin-context";
+
+const NAV = [
+  {
+    href: "/admin/dashboard",
+    label: "Dashboard",
+    icon: (
+      <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <rect x="3" y="3" width="7" height="7" /><rect x="14" y="3" width="7" height="7" />
+        <rect x="14" y="14" width="7" height="7" /><rect x="3" y="14" width="7" height="7" />
+      </svg>
+    ),
+  },
+  {
+    href: "/admin/papers",
+    label: "Manage Papers",
+    icon: (
+      <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><polyline points="14 2 14 8 20 8" />
+        <line x1="16" y1="13" x2="8" y2="13" /><line x1="16" y1="17" x2="8" y2="17" />
+      </svg>
+    ),
+  },
+  {
+    href: "/admin/upload",
+    label: "Upload Paper",
+    icon: (
+      <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="17 8 12 3 7 8" />
+        <line x1="12" y1="3" x2="12" y2="15" />
+      </svg>
+    ),
+  },
+];
+
+export default function AdminLayout({ children }: { children: React.ReactNode }) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const [ready, setReady] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+
+  useEffect(() => {
+    const token = localStorage.getItem("ggv_admin_token");
+    if (!token && pathname !== "/admin/login") {
+      router.replace("/admin/login");
+    } else {
+      setReady(true);
+    }
+  }, [pathname, router]);
+
+  if (pathname === "/admin/login") {
+    return <AdminPapersProvider>{children}</AdminPapersProvider>;
+  }
+
+  if (!ready) return null;
+
+  const handleLogout = () => {
+    localStorage.removeItem("ggv_admin_token");
+    router.push("/admin/login");
+  };
+
+  return (
+    <AdminPapersProvider>
+      <div className="min-h-screen flex bg-canvas">
+        {/* Mobile sidebar overlay */}
+        {sidebarOpen && (
+          <div
+            className="fixed inset-0 z-40 bg-black/30 lg:hidden"
+            onClick={() => setSidebarOpen(false)}
+          />
+        )}
+
+        {/* Sidebar */}
+        <aside
+          className={`fixed top-0 left-0 h-full w-60 z-50 flex flex-col transition-transform duration-200 lg:translate-x-0 ${
+            sidebarOpen ? "translate-x-0" : "-translate-x-full"
+          } lg:relative lg:z-auto`}
+          style={{
+            background: "#ffffff",
+            borderRight: "1px solid rgba(0,0,0,0.07)",
+            boxShadow: "2px 0 8px rgba(0,0,0,0.03)",
+          }}
+        >
+          {/* Logo */}
+          <div className="h-14 flex items-center px-5 gap-2.5 shrink-0" style={{ borderBottom: "1px solid rgba(0,0,0,0.07)" }}>
+            <div className="w-7 h-7 flex items-center justify-center rounded-lg bg-primary-600">
+              <svg className="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" /><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+              </svg>
+            </div>
+            <div>
+              <p className="text-[13px] font-bold leading-none" style={{ color: "rgba(0,0,0,0.9)" }}>GGV Admin</p>
+              <p className="text-[10px] mt-0.5" style={{ color: "#a39e98" }}>Control Panel</p>
+            </div>
+          </div>
+
+          {/* Nav */}
+          <nav className="flex-1 py-4 px-3 flex flex-col gap-0.5">
+            {NAV.map(({ href, label, icon }) => {
+              const active = pathname.startsWith(href);
+              return (
+                <Link
+                  key={href}
+                  href={href}
+                  onClick={() => setSidebarOpen(false)}
+                  className={`flex items-center gap-3 px-3 py-2 rounded-lg text-[13px] font-medium transition-all duration-150 ${
+                    active
+                      ? "bg-primary-50 text-primary-700"
+                      : "hover:bg-[#f6f5f4]"
+                  }`}
+                  style={!active ? { color: "#615d59" } : {}}
+                >
+                  <span className={active ? "text-primary-600" : ""}>{icon}</span>
+                  {label}
+                </Link>
+              );
+            })}
+
+            <div className="my-3 mx-1" style={{ borderTop: "1px solid rgba(0,0,0,0.07)" }} />
+
+            <Link
+              href="/"
+              target="_blank"
+              className="flex items-center gap-3 px-3 py-2 rounded-lg text-[13px] font-medium transition-colors duration-150 hover:bg-[#f6f5f4]"
+              style={{ color: "#615d59" }}
+            >
+              <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+                <polyline points="15 3 21 3 21 9" /><line x1="10" y1="14" x2="21" y2="3" />
+              </svg>
+              View Site
+            </Link>
+          </nav>
+
+          {/* Logout */}
+          <div className="p-3" style={{ borderTop: "1px solid rgba(0,0,0,0.07)" }}>
+            <button
+              onClick={handleLogout}
+              className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-[13px] font-medium transition-colors duration-150 hover:bg-red-50 hover:text-red-600 cursor-pointer"
+              style={{ color: "#615d59" }}
+            >
+              <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                <polyline points="16 17 21 12 16 7" /><line x1="21" y1="12" x2="9" y2="12" />
+              </svg>
+              Logout
+            </button>
+          </div>
+        </aside>
+
+        {/* Main content */}
+        <div className="flex-1 min-w-0 flex flex-col">
+          {/* Top bar */}
+          <header
+            className="h-14 shrink-0 flex items-center px-4 sm:px-6 gap-4"
+            style={{ background: "#ffffff", borderBottom: "1px solid rgba(0,0,0,0.07)" }}
+          >
+            {/* Hamburger (mobile) */}
+            <button
+              className="lg:hidden w-8 h-8 flex items-center justify-center rounded-lg hover:bg-[#f6f5f4] cursor-pointer"
+              style={{ color: "#615d59" }}
+              onClick={() => setSidebarOpen(true)}
+            >
+              <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <line x1="3" y1="12" x2="21" y2="12" /><line x1="3" y1="6" x2="21" y2="6" /><line x1="3" y1="18" x2="21" y2="18" />
+              </svg>
+            </button>
+
+            {/* Breadcrumb */}
+            <div className="flex items-center gap-1.5 text-[13px]" style={{ color: "#a39e98" }}>
+              <span>Admin</span>
+              <span>/</span>
+              <span className="font-medium" style={{ color: "rgba(0,0,0,0.85)" }}>
+                {NAV.find((n) => pathname.startsWith(n.href))?.label ?? "Dashboard"}
+              </span>
+            </div>
+
+            {/* Admin badge */}
+            <div className="ml-auto flex items-center gap-2">
+              <div
+                className="w-7 h-7 rounded-full flex items-center justify-center text-[11px] font-bold text-white bg-primary-600"
+                title="Logged in as admin"
+              >
+                A
+              </div>
+              <span className="text-[12px] font-medium hidden sm:inline" style={{ color: "#615d59" }}>admin</span>
+            </div>
+          </header>
+
+          <main className="flex-1 overflow-auto p-4 sm:p-6">
+            {children}
+          </main>
+        </div>
+      </div>
+    </AdminPapersProvider>
+  );
+}

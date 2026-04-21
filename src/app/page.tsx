@@ -1,65 +1,248 @@
-import Image from "next/image";
+"use client";
+
+import { useState, useMemo, useCallback } from "react";
+import { PAPERS, EXAM_TYPE_OPTIONS, DEPARTMENT_OPTIONS, COURSE_TYPE_OPTIONS, FORMAT_OPTIONS, SEMESTERS_BY_COURSE } from "@/lib/data";
+import { FilterState, Paper, CourseType } from "@/lib/types";
+import Navbar from "@/components/Navbar";
+import FilterBar from "@/components/FilterBar";
+import FilterDrawer from "@/components/FilterDrawer";
+import ResultsBar from "@/components/ResultsBar";
+import PaperCard from "@/components/PaperCard";
+import Sidebar from "@/components/Sidebar";
+import Pagination from "@/components/Pagination";
+import EmptyState from "@/components/EmptyState";
+import Footer from "@/components/Footer";
+
+const PER_PAGE = 9;
 
 export default function Home() {
+  const [filters, setFilters] = useState<FilterState>({
+    search: "",
+    examType: "",
+    department: "",
+    courseType: "",
+    yearMin: 2018,
+    yearMax: 2024,
+    semesters: [],
+    formats: [],
+    sortBy: "Newest",
+  });
+
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [view, setView] = useState<"grid" | "list">("grid");
+  const [currentPage, setCurrentPage] = useState(1);
+  const [bookmarks, setBookmarks] = useState<Set<number>>(new Set());
+  const [darkMode, setDarkMode] = useState(false);
+
+  // ── Filtering ──
+  const filtered = useMemo(() => {
+    let papers = [...PAPERS];
+
+    // Search
+    if (filters.search) {
+      const q = filters.search.toLowerCase();
+      papers = papers.filter(
+        (p) =>
+          p.title.toLowerCase().includes(q) ||
+          p.subject.toLowerCase().includes(q) ||
+          p.department.toLowerCase().includes(q) ||
+          p.courseCode.toLowerCase().includes(q) ||
+          p.topics.some((t) => t.toLowerCase().includes(q)) ||
+          String(p.year).includes(q)
+      );
+    }
+
+    // Exam type
+    if (filters.examType) {
+      papers = papers.filter((p) => p.examType === filters.examType);
+    }
+
+    // Department
+    if (filters.department) {
+      papers = papers.filter((p) => p.department === filters.department);
+    }
+
+    // Course type
+    if (filters.courseType) {
+      papers = papers.filter((p) => p.courseType === filters.courseType);
+    }
+
+    // Year range
+    papers = papers.filter((p) => p.year >= filters.yearMin && p.year <= filters.yearMax);
+
+    // Semesters
+    if (filters.semesters.length > 0) {
+      papers = papers.filter((p) => filters.semesters.includes(p.semester));
+    }
+
+    // Formats
+    if (filters.formats.length > 0) {
+      papers = papers.filter((p) => filters.formats.includes(p.fileFormat));
+    }
+
+    // Sort
+    switch (filters.sortBy) {
+      case "Newest":
+        papers.sort((a, b) => b.year - a.year || new Date(b.addedDate).getTime() - new Date(a.addedDate).getTime());
+        break;
+      case "Most Downloaded":
+        papers.sort((a, b) => b.downloads - a.downloads);
+        break;
+      case "A-Z":
+        papers.sort((a, b) => a.title.localeCompare(b.title));
+        break;
+    }
+
+    return papers;
+  }, [filters]);
+
+  // Reset page when filters change
+  const totalPages = Math.ceil(filtered.length / PER_PAGE);
+  const safePage = Math.min(currentPage, Math.max(totalPages, 1));
+  const pageItems = filtered.slice((safePage - 1) * PER_PAGE, safePage * PER_PAGE);
+
+  const updateFilter = useCallback(<K extends keyof FilterState>(key: K, value: FilterState[K]) => {
+    setFilters((prev) => ({ ...prev, [key]: value }));
+    setCurrentPage(1);
+  }, []);
+
+  const resetFilters = useCallback(() => {
+    setFilters({
+      search: "",
+      examType: "",
+      department: "",
+      courseType: "",
+      yearMin: 2018,
+      yearMax: 2024,
+      semesters: [],
+      formats: [],
+      sortBy: "Newest",
+    });
+    setCurrentPage(1);
+  }, []);
+
+  const toggleBookmark = useCallback((id: number) => {
+    setBookmarks((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }, []);
+
+  const toggleDarkMode = useCallback(() => {
+    setDarkMode((prev) => {
+      const next = !prev;
+      document.documentElement.classList.toggle("dark", next);
+      return next;
+    });
+  }, []);
+
+  // Available semesters based on selected course
+  const maxSemesters = filters.courseType
+    ? SEMESTERS_BY_COURSE[filters.courseType as CourseType] || 8
+    : 8;
+
+  // Active filter tags
+  const activeTags: { label: string; onRemove: () => void }[] = [];
+  if (filters.examType)
+    activeTags.push({ label: filters.examType, onRemove: () => updateFilter("examType", "") });
+  if (filters.department)
+    activeTags.push({ label: filters.department, onRemove: () => updateFilter("department", "") });
+  if (filters.courseType)
+    activeTags.push({ label: filters.courseType, onRemove: () => updateFilter("courseType", "") });
+  if (filters.yearMin > 2018 || filters.yearMax < 2024)
+    activeTags.push({
+      label: `${filters.yearMin}–${filters.yearMax}`,
+      onRemove: () => { updateFilter("yearMin", 2018); updateFilter("yearMax", 2024); },
+    });
+  if (filters.semesters.length)
+    activeTags.push({
+      label: `Sem ${filters.semesters.join(", ")}`,
+      onRemove: () => updateFilter("semesters", []),
+    });
+  if (filters.formats.length)
+    filters.formats.forEach((f) =>
+      activeTags.push({
+        label: f,
+        onRemove: () => updateFilter("formats", filters.formats.filter((x) => x !== f)),
+      })
+    );
+  if (filters.search)
+    activeTags.push({ label: `"${filters.search}"`, onRemove: () => updateFilter("search", "") });
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
+    <>
+      <Navbar
+        search={filters.search}
+        onSearchChange={(v) => updateFilter("search", v)}
+        darkMode={darkMode}
+        onToggleDark={toggleDarkMode}
+      />
+
+      <FilterBar
+        activeExam={filters.examType}
+        onExamChange={(v) => updateFilter("examType", v === filters.examType ? "" : v)}
+        drawerOpen={drawerOpen}
+        onToggleDrawer={() => setDrawerOpen((p) => !p)}
+      />
+
+      <FilterDrawer
+        open={drawerOpen}
+        filters={filters}
+        maxSemesters={maxSemesters}
+        onUpdateFilter={updateFilter}
+        onApply={() => setDrawerOpen(false)}
+        onReset={resetFilters}
+      />
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-[104px] pb-8 min-h-screen">
+        <ResultsBar
+          count={filtered.length}
+          view={view}
+          onViewChange={setView}
+          activeTags={activeTags}
         />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+
+        <div className="grid grid-cols-1 lg:grid-cols-[1fr_280px] gap-8">
+          <main>
+            {filtered.length > 0 ? (
+              <div
+                className={
+                  view === "grid"
+                    ? "grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5"
+                    : "flex flex-col gap-4"
+                }
+              >
+                {pageItems.map((paper, i) => (
+                  <PaperCard
+                    key={paper.id}
+                    paper={paper}
+                    bookmarked={bookmarks.has(paper.id)}
+                    onToggleBookmark={() => toggleBookmark(paper.id)}
+                    listView={view === "list"}
+                    index={i}
+                  />
+                ))}
+              </div>
+            ) : (
+              <EmptyState onReset={resetFilters} />
+            )}
+
+            {filtered.length > PER_PAGE && (
+              <Pagination
+                currentPage={safePage}
+                totalPages={totalPages}
+                onPageChange={setCurrentPage}
+              />
+            )}
+          </main>
+
+          <Sidebar papers={PAPERS} onSearch={(q) => updateFilter("search", q)} />
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+      </div>
+
+      <Footer />
+    </>
   );
 }
