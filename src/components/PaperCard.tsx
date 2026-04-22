@@ -5,6 +5,7 @@ import { EXAM_TYPE_COLORS, DEPT_COLORS } from "@/lib/data";
 import { useRouter } from "next/navigation";
 import { incrementDownloadCount } from "@/lib/db";
 import { useState } from "react";
+import { downloadPaperAsPdf } from "@/lib/pdf";
 
 interface PaperCardProps {
   paper: Paper;
@@ -24,18 +25,24 @@ export default function PaperCard({ paper, bookmarked, onToggleBookmark, listVie
   const examColors = EXAM_TYPE_COLORS[paper.examType];
   const deptColors = DEPT_COLORS[paper.department] || { bg: "bg-slate-50", text: "text-[#615d59]" };
   const [localDownloads, setLocalDownloads] = useState(paper.downloads);
+  const [downloading, setDownloading] = useState(false);
 
   const handleDownloadClick = async (e: React.MouseEvent) => {
     e.stopPropagation();
-    setLocalDownloads(prev => prev + 1);
+
+    if (downloading) return;
+    setDownloading(true);
+
     try {
+      await downloadPaperAsPdf(paper);
       await incrementDownloadCount(paper.id);
+      setLocalDownloads((prev) => prev + 1);
     } catch (err) {
       console.error(err);
-      setLocalDownloads(prev => prev - 1); // Revert on failure
+      alert("Failed to download PDF. Please try again.");
+    } finally {
+      setDownloading(false);
     }
-    // Route to the paper page where the actual download can happen
-    router.push(`/papers/${paper.id}`);
   };
 
   return (
@@ -182,12 +189,13 @@ export default function PaperCard({ paper, bookmarked, onToggleBookmark, listVie
 
         <button
           onClick={handleDownloadClick}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-primary-600 text-white text-[12px] font-semibold rounded-[4px] transition-colors duration-150 cursor-pointer hover:bg-primary-700 active:scale-95"
+          disabled={downloading}
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-primary-600 text-white text-[12px] font-semibold rounded-[4px] transition-colors duration-150 cursor-pointer hover:bg-primary-700 active:scale-95 disabled:opacity-70 disabled:cursor-not-allowed"
         >
           <svg className="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" />
           </svg>
-          Download
+          {downloading ? "Generating..." : "Download"}
         </button>
       </div>
     </article>

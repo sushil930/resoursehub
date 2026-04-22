@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useMemo, useCallback, useEffect } from "react";
-import { EXAM_TYPE_OPTIONS, DEPARTMENT_OPTIONS, COURSE_TYPE_OPTIONS, FORMAT_OPTIONS, SEMESTERS_BY_COURSE } from "@/lib/data";
+import { SEMESTERS_BY_COURSE } from "@/lib/data";
 import { getAllPapers } from "@/lib/db";
 import { FilterState, Paper, CourseType } from "@/lib/types";
 import { useBookmarks } from "@/lib/useBookmarks";
@@ -111,7 +111,7 @@ export default function Home() {
     }
 
     return papers;
-  }, [filters]);
+  }, [filters, papersList]);
 
   // Reset page when filters change
   const totalPages = Math.ceil(filtered.length / PER_PAGE);
