@@ -4,6 +4,7 @@ import { useState, useMemo, useCallback, useEffect } from "react";
 import { EXAM_TYPE_OPTIONS, DEPARTMENT_OPTIONS, COURSE_TYPE_OPTIONS, FORMAT_OPTIONS, SEMESTERS_BY_COURSE } from "@/lib/data";
 import { getAllPapers } from "@/lib/db";
 import { FilterState, Paper, CourseType } from "@/lib/types";
+import { useBookmarks } from "@/lib/useBookmarks";
 import Navbar from "@/components/Navbar";
 import FilterBar from "@/components/FilterBar";
 import FilterDrawer from "@/components/FilterDrawer";
@@ -32,7 +33,7 @@ export default function Home() {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [view, setView] = useState<"grid" | "list">("grid");
   const [currentPage, setCurrentPage] = useState(1);
-  const [bookmarks, setBookmarks] = useState<Set<string>>(new Set());
+  const { bookmarks, toggleBookmark } = useBookmarks();
   const [darkMode, setDarkMode] = useState(false);
 
   const [papersList, setPapersList] = useState<Paper[]>([]);
@@ -135,15 +136,6 @@ export default function Home() {
       sortBy: "Newest",
     });
     setCurrentPage(1);
-  }, []);
-
-  const toggleBookmark = useCallback((id: string) => {
-    setBookmarks((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
   }, []);
 
   const toggleDarkMode = useCallback(() => {

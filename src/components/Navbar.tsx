@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useEffect } from "react";
+import Link from "next/link";
 
 interface NavbarProps {
   search: string;
@@ -97,6 +98,19 @@ export default function Navbar({ search, onSearchChange, darkMode, onToggleDark 
           </svg>
         )}
       </button>
+
+      {/* Saved Papers Link */}
+      <Link
+        href="/saved"
+        className="w-8 h-8 flex items-center justify-center rounded-lg transition-colors duration-150 cursor-pointer hover:bg-[#f6f5f4] dark:hover:bg-slate-800"
+        style={{ color: "#a39e98" }}
+        aria-label="View saved papers"
+        title="Saved Papers"
+      >
+        <svg className="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
+        </svg>
+      </Link>
     </nav>
   );
 }
