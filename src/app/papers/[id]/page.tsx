@@ -90,6 +90,21 @@ export default function PaperDetailPage() {
     }
   };
 
+  const handleSolveWithGemini = async () => {
+    if (!paper || !paper.content) return;
+    
+    const prompt = `Can you please solve this exam paper? Please provide step-by-step solutions for each question:\n\n${paper.content}`;
+    
+    try {
+      await navigator.clipboard.writeText(prompt);
+      alert("✅ Prompt copied to clipboard!\n\nPaste it into Gemini to get the solutions.");
+      window.open("https://gemini.google.com/app", "_blank");
+    } catch (err) {
+      console.error("Failed to copy text: ", err);
+      alert("Failed to copy prompt to clipboard. Please try again.");
+    }
+  };
+
   return (
     <>
       <Navbar search="" onSearchChange={() => {}} darkMode={darkMode} onToggleDark={toggleDarkMode} />
@@ -181,7 +196,17 @@ export default function PaperDetailPage() {
                 ))}
               </div>
               
-              <div className="flex items-center gap-3 w-full sm:w-auto">
+              <div className="flex items-center gap-3 w-full sm:w-auto flex-wrap sm:flex-nowrap justify-end mt-4 sm:mt-0">
+                <button 
+                  onClick={handleSolveWithGemini}
+                  disabled={!paper.content}
+                  className="flex-1 sm:flex-none justify-center inline-flex items-center gap-2 px-6 py-2.5 bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-semibold text-sm rounded-md shadow-[0_0_15px_rgba(99,102,241,0.3)] hover:shadow-[0_0_25px_rgba(99,102,241,0.5)] transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  <svg className="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" />
+                  </svg>
+                  Solve with Gemini
+                </button>
                 <button 
                   onClick={handleDownloadPDF}
                   disabled={downloadingPdf}
