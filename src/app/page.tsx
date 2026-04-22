@@ -213,16 +213,22 @@ export default function Home() {
       />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-[104px] pb-8 min-h-screen">
-        <ResultsBar
-          count={filtered.length}
-          view={view}
-          onViewChange={setView}
-          activeTags={activeTags}
-        />
+        {!isLoading && (
+          <ResultsBar
+            count={filtered.length}
+            view={view}
+            onViewChange={setView}
+            activeTags={activeTags}
+          />
+        )}
 
-        <div className="grid grid-cols-1 lg:grid-cols-[1fr_280px] gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-[1fr_280px] gap-8 mt-6">
           <main>
-            {filtered.length > 0 ? (
+            {isLoading ? (
+              <div className="flex justify-center items-center h-64 animate-fade-in">
+                <div className="w-8 h-8 border-4 border-primary-200 border-t-primary-600 rounded-full animate-spin"></div>
+              </div>
+            ) : filtered.length > 0 ? (
               <div
                 className={
                   view === "grid"

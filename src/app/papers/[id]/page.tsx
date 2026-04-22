@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import ReactMarkdown from "react-markdown";
 import { getPaper } from "@/lib/db";
+import { incrementDownloadCount } from "@/lib/db";
 import { Paper } from "@/lib/types";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -55,6 +56,8 @@ export default function PaperDetailPage() {
       };
 
       await html2pdf().set(opt).from(element).save();
+      await incrementDownloadCount(paper.id);
+      setPaper(prev => prev ? { ...prev, downloads: prev.downloads + 1 } : prev);
     } catch (error) {
       console.error("PDF generation failed:", error);
       alert("Failed to generate PDF. Please try again.");
@@ -82,6 +85,9 @@ export default function PaperDetailPage() {
       a.download = `${paper.title.replace(/\s+/g, '_')}.docx`;
       a.click();
       window.URL.revokeObjectURL(url);
+      
+      await incrementDownloadCount(paper.id);
+      setPaper(prev => prev ? { ...prev, downloads: prev.downloads + 1 } : prev);
     } catch (error) {
       console.error("DOCX generation failed:", error);
       alert("Failed to generate DOCX. Please try again.");
@@ -200,12 +206,30 @@ export default function PaperDetailPage() {
                 <button 
                   onClick={handleSolveWithGemini}
                   disabled={!paper.content}
-                  className="flex-1 sm:flex-none justify-center inline-flex items-center gap-2 px-6 py-2.5 bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-semibold text-sm rounded-md shadow-[0_0_15px_rgba(99,102,241,0.3)] hover:shadow-[0_0_25px_rgba(99,102,241,0.5)] transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="group flex-1 sm:flex-none justify-center inline-flex items-center gap-2 px-6 py-2.5 bg-white dark:bg-[#1c1e24] text-slate-800 dark:text-[rgba(240,238,234,0.92)] font-semibold text-sm rounded-md border border-slate-200 dark:border-white/10 shadow-sm hover:shadow-md hover:bg-slate-50 dark:hover:bg-white/[0.04] hover:-translate-y-0.5 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:transform-none disabled:hover:shadow-sm"
                 >
-                  <svg className="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" />
+                  Solve with
+                  <svg className="w-5 h-5 ml-1 transition-transform duration-300 group-hover:rotate-[15deg] group-hover:scale-110" style={{ flex: "none", lineHeight: 1 }} viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <title>Gemini</title>
+                    <path d="M20.616 10.835a14.147 14.147 0 01-4.45-3.001 14.111 14.111 0 01-3.678-6.452.503.503 0 00-.975 0 14.134 14.134 0 01-3.679 6.452 14.155 14.155 0 01-4.45 3.001c-.65.28-1.318.505-2.002.678a.502.502 0 000 .975c.684.172 1.35.397 2.002.677a14.147 14.147 0 014.45 3.001 14.112 14.112 0 013.679 6.453.502.502 0 00.975 0c.172-.685.397-1.351.677-2.003a14.145 14.145 0 013.001-4.45 14.113 14.113 0 016.453-3.678.503.503 0 000-.975 13.245 13.245 0 01-2.003-.678z" fill="#3186FF"></path>
+                    <path d="M20.616 10.835a14.147 14.147 0 01-4.45-3.001 14.111 14.111 0 01-3.678-6.452.503.503 0 00-.975 0 14.134 14.134 0 01-3.679 6.452 14.155 14.155 0 01-4.45 3.001c-.65.28-1.318.505-2.002.678a.502.502 0 000 .975c.684.172 1.35.397 2.002.677a14.147 14.147 0 014.45 3.001 14.112 14.112 0 013.679 6.453.502.502 0 00.975 0c.172-.685.397-1.351.677-2.003a14.145 14.145 0 013.001-4.45 14.113 14.113 0 016.453-3.678.503.503 0 000-.975 13.245 13.245 0 01-2.003-.678z" fill="url(#lobe-icons-gemini-0-_R_0_)"></path>
+                    <path d="M20.616 10.835a14.147 14.147 0 01-4.45-3.001 14.111 14.111 0 01-3.678-6.452.503.503 0 00-.975 0 14.134 14.134 0 01-3.679 6.452 14.155 14.155 0 01-4.45 3.001c-.65.28-1.318.505-2.002.678a.502.502 0 000 .975c.684.172 1.35.397 2.002.677a14.147 14.147 0 014.45 3.001 14.112 14.112 0 013.679 6.453.502.502 0 00.975 0c.172-.685.397-1.351.677-2.003a14.145 14.145 0 013.001-4.45 14.113 14.113 0 016.453-3.678.503.503 0 000-.975 13.245 13.245 0 01-2.003-.678z" fill="url(#lobe-icons-gemini-1-_R_0_)"></path>
+                    <path d="M20.616 10.835a14.147 14.147 0 01-4.45-3.001 14.111 14.111 0 01-3.678-6.452.503.503 0 00-.975 0 14.134 14.134 0 01-3.679 6.452 14.155 14.155 0 01-4.45 3.001c-.65.28-1.318.505-2.002.678a.502.502 0 000 .975c.684.172 1.35.397 2.002.677a14.147 14.147 0 014.45 3.001 14.112 14.112 0 013.679 6.453.502.502 0 00.975 0c.172-.685.397-1.351.677-2.003a14.145 14.145 0 013.001-4.45 14.113 14.113 0 016.453-3.678.503.503 0 000-.975 13.245 13.245 0 01-2.003-.678z" fill="url(#lobe-icons-gemini-2-_R_0_)"></path>
+                    <defs>
+                      <linearGradient gradientUnits="userSpaceOnUse" id="lobe-icons-gemini-0-_R_0_" x1="7" x2="11" y1="15.5" y2="12">
+                        <stop stopColor="#08B962"></stop>
+                        <stop offset="1" stopColor="#08B962" stopOpacity="0"></stop>
+                      </linearGradient>
+                      <linearGradient gradientUnits="userSpaceOnUse" id="lobe-icons-gemini-1-_R_0_" x1="8" x2="11.5" y1="5.5" y2="11">
+                        <stop stopColor="#F94543"></stop>
+                        <stop offset="1" stopColor="#F94543" stopOpacity="0"></stop>
+                      </linearGradient>
+                      <linearGradient gradientUnits="userSpaceOnUse" id="lobe-icons-gemini-2-_R_0_" x1="3.5" x2="17.5" y1="13.5" y2="12">
+                        <stop stopColor="#FABC12"></stop>
+                        <stop offset=".46" stopColor="#FABC12" stopOpacity="0"></stop>
+                      </linearGradient>
+                    </defs>
                   </svg>
-                  Solve with Gemini
                 </button>
                 <button 
                   onClick={handleDownloadPDF}

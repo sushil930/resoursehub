@@ -10,7 +10,8 @@ import {
   query,
   orderBy,
   serverTimestamp,
-  writeBatch
+  writeBatch,
+  increment
 } from "firebase/firestore";
 import { AdminPaper } from "./types";
 
@@ -64,4 +65,11 @@ export async function bulkDeleteDocs(ids: string[]) {
     batch.delete(ref);
   });
   await batch.commit();
+}
+
+export async function incrementDownloadCount(id: string) {
+  const ref = doc(db, COLLECTION_NAME, id);
+  await updateDoc(ref, {
+    downloads: increment(1)
+  });
 }

@@ -1,10 +1,21 @@
 "use client";
 
+import { useState, useEffect } from "react";
+
 interface EmptyStateProps {
   onReset: () => void;
 }
 
 export default function EmptyState({ onReset }: EmptyStateProps) {
+  const [show, setShow] = useState(false);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setShow(true), 300);
+    return () => clearTimeout(timer);
+  }, []);
+
+  if (!show) return null;
+
   return (
     <div className="flex flex-col items-center justify-center text-center py-20 px-6 gap-4 animate-fade-in">
       {/* Stacked paper illustration */}

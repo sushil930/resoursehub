@@ -3,6 +3,8 @@
 import { Paper } from "@/lib/types";
 import { EXAM_TYPE_COLORS, DEPT_COLORS } from "@/lib/data";
 import { useRouter } from "next/navigation";
+import { incrementDownloadCount } from "@/lib/db";
+import { useState } from "react";
 
 interface PaperCardProps {
   paper: Paper;
@@ -21,6 +23,20 @@ export default function PaperCard({ paper, bookmarked, onToggleBookmark, listVie
   const router = useRouter();
   const examColors = EXAM_TYPE_COLORS[paper.examType];
   const deptColors = DEPT_COLORS[paper.department] || { bg: "bg-slate-50", text: "text-[#615d59]" };
+  const [localDownloads, setLocalDownloads] = useState(paper.downloads);
+
+  const handleDownloadClick = async (e: React.MouseEvent) => {
+    e.stopPropagation();
+    setLocalDownloads(prev => prev + 1);
+    try {
+      await incrementDownloadCount(paper.id);
+    } catch (err) {
+      console.error(err);
+      setLocalDownloads(prev => prev - 1); // Revert on failure
+    }
+    // Route to the paper page where the actual download can happen
+    router.push(`/papers/${paper.id}`);
+  };
 
   return (
     <article
@@ -160,12 +176,12 @@ export default function PaperCard({ paper, bookmarked, onToggleBookmark, listVie
             <svg className="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" />
             </svg>
-            {formatDownloads(paper.downloads)}
+            {formatDownloads(localDownloads)}
           </span>
         </div>
 
         <button
-          onClick={(e) => e.stopPropagation()}
+          onClick={handleDownloadClick}
           className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-primary-600 text-white text-[12px] font-semibold rounded-[4px] transition-colors duration-150 cursor-pointer hover:bg-primary-700 active:scale-95"
         >
           <svg className="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
