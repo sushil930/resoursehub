@@ -19,7 +19,6 @@ const cardStyle = {
 };
 
 export default function Sidebar({ papers, onSearch }: SidebarProps) {
-  const trending = [...papers].sort((a, b) => b.downloads - a.downloads).slice(0, 5);
   const recent = [...papers]
     .sort((a, b) => new Date(b.addedDate).getTime() - new Date(a.addedDate).getTime())
     .slice(0, 4);
