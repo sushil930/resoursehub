@@ -25,8 +25,8 @@ export default function Navbar({ search, onSearchChange, darkMode, onToggleDark 
 
   return (
     <nav
-      className="fixed top-0 left-0 right-0 h-14 bg-white dark:bg-slate-900 z-50 flex items-center px-4 sm:px-6 gap-4"
-      style={{ boxShadow: "0px 1px 0px rgba(0,0,0,0.06), 0px 2px 6px rgba(0,0,0,0.03)" }}
+      className="fixed top-0 left-0 right-0 h-14 z-50 flex items-center px-4 sm:px-6 gap-4 bg-white/90 dark:bg-[#0e0f11]/88 backdrop-blur-md"
+      style={{ borderBottom: "1px solid rgba(0,0,0,0.06)", boxShadow: "0px 1px 0px rgba(0,0,0,0.04)" }}
     >
       {/* Brand */}
       <a
@@ -40,7 +40,7 @@ export default function Navbar({ search, onSearchChange, darkMode, onToggleDark 
             <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
           </svg>
         </div>
-        <span className="text-[15px] font-semibold tracking-tight hidden sm:inline" style={{ color: "rgba(0,0,0,0.9)" }}>
+        <span className="text-[15px] font-semibold tracking-tight hidden sm:inline text-slate-900 dark:text-[rgba(240,238,234,0.92)]">
           GGV PYQ Hub
         </span>
       </a>
@@ -64,7 +64,6 @@ export default function Navbar({ search, onSearchChange, darkMode, onToggleDark 
           className="w-full h-9 pl-10 pr-12 rounded-full text-sm bg-[#f6f5f4] dark:bg-slate-800 dark:text-slate-100 outline-none transition-all duration-200 focus:bg-white dark:focus:bg-slate-700 focus:ring-2 focus:ring-primary-500/25"
           style={{
             border: "1px solid rgba(0,0,0,0.1)",
-            color: "rgba(0,0,0,0.9)",
           }}
           aria-label="Search papers"
         />

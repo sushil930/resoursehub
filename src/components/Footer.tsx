@@ -1,6 +1,6 @@
 export default function Footer() {
   return (
-    <footer style={{ background: "#f6f5f4", borderTop: "1px solid rgba(0,0,0,0.07)" }} className="mt-16">
+    <footer className="mt-16 bg-[#f6f5f4] dark:bg-[#14161a] border-t border-black/[0.07] dark:border-white/[0.07]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12">
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-8 mb-8">
 
@@ -13,11 +13,11 @@ export default function Footer() {
                   <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
                 </svg>
               </div>
-              <h3 className="text-[13px] font-bold" style={{ color: "rgba(0,0,0,0.9)" }}>
+              <h3 className="text-[13px] font-bold text-slate-900 dark:text-[rgba(240,238,234,0.9)]">
                 GGV PYQ Hub
               </h3>
             </div>
-            <p className="text-[13px] leading-relaxed max-w-sm" style={{ color: "#615d59" }}>
+            <p className="text-[13px] leading-relaxed max-w-sm text-[#615d59] dark:text-[rgba(240,238,234,0.45)]">
               An academic resource hub for Guru Ghasidas Vishwavidyalaya students. Browse, filter, and download
               Previous Year Question papers for end semester exams and class tests across all departments.
             </p>
@@ -25,7 +25,7 @@ export default function Footer() {
 
           {/* Quick Links */}
           <div>
-            <h3 className="text-[13px] font-bold mb-4" style={{ color: "rgba(0,0,0,0.9)" }}>
+            <h3 className="text-[13px] font-bold mb-4 text-slate-900 dark:text-[rgba(240,238,234,0.9)]">
               Quick Links
             </h3>
             <nav className="flex flex-col gap-2" aria-label="Footer navigation">
@@ -33,8 +33,7 @@ export default function Footer() {
                 <a
                   key={link}
                   href="#"
-                  className="text-[13px] transition-colors duration-150 hover:text-primary-600 hover:underline"
-                  style={{ color: "#615d59" }}
+                  className="text-[13px] text-[#615d59] dark:text-[rgba(240,238,234,0.45)] transition-colors duration-150 hover:text-primary-600"
                 >
                   {link}
                 </a>
@@ -44,17 +43,14 @@ export default function Footer() {
 
           {/* Contact */}
           <div>
-            <h3 className="text-[13px] font-bold mb-4" style={{ color: "rgba(0,0,0,0.9)" }}>
+            <h3 className="text-[13px] font-bold mb-4 text-slate-900 dark:text-[rgba(240,238,234,0.9)]">
               Contact
             </h3>
             <nav className="flex flex-col gap-2" aria-label="Contact links">
-              <a href="#" className="text-[13px] transition-colors duration-150 hover:text-primary-600 hover:underline" style={{ color: "#615d59" }}>
-                Report an Issue
-              </a>
-              <a href="mailto:pyqhub@ggu.ac.in" className="text-[13px] transition-colors duration-150 hover:text-primary-600 hover:underline" style={{ color: "#615d59" }}>
+              <a href="#" className="text-[13px] text-[#615d59] dark:text-[rgba(240,238,234,0.45)] transition-colors duration-150 hover:text-primary-600">
                 pyqhub@ggu.ac.in
               </a>
-              <a href="#" className="text-[13px] transition-colors duration-150 hover:text-primary-600 hover:underline" style={{ color: "#615d59" }}>
+              <a href="#" className="text-[13px] text-[#615d59] dark:text-[rgba(240,238,234,0.45)] transition-colors duration-150 hover:text-primary-600">
                 GitHub
               </a>
             </nav>
@@ -62,13 +58,12 @@ export default function Footer() {
         </div>
 
         <div
-          className="pt-5 flex flex-col sm:flex-row justify-between items-center gap-3"
-          style={{ borderTop: "1px solid rgba(0,0,0,0.07)" }}
+          className="pt-5 flex flex-col sm:flex-row justify-between items-center gap-3 border-t border-black/[0.07] dark:border-white/[0.07]"
         >
-          <span className="text-[11px]" style={{ color: "#a39e98" }}>
+          <span className="text-[11px] text-[#a39e98] dark:text-[rgba(240,238,234,0.3)]">
             © {new Date().getFullYear()} GGV PYQ Hub — Guru Ghasidas Vishwavidyalaya
           </span>
-          <span className="text-[11px] italic" style={{ color: "#a39e98" }}>
+          <span className="text-[11px] italic text-[#a39e98] dark:text-[rgba(240,238,234,0.3)]">
             For educational purposes only. We do not claim ownership of any uploaded content.
           </span>
         </div>

@@ -25,7 +25,7 @@ export default function PaperCard({ paper, bookmarked, onToggleBookmark, listVie
   return (
     <article
       onClick={() => router.push(`/papers/${paper.id}`)}
-      className={`bg-white dark:bg-slate-800 rounded-xl relative transition-all duration-200 cursor-pointer animate-fade-in-up group ${
+      className={`bg-white dark:bg-[#14161a] rounded-xl relative transition-all duration-200 cursor-pointer animate-fade-in-up group ${
         listView ? "flex items-start gap-5 p-4" : "flex flex-col p-5 h-full"
       }`}
       style={{
@@ -37,6 +37,7 @@ export default function PaperCard({ paper, bookmarked, onToggleBookmark, listVie
         (e.currentTarget as HTMLElement).style.boxShadow =
           "0px 1px 3px rgba(0,0,0,0.01), 0px 3px 7px rgba(0,0,0,0.02), 0px 7px 15px rgba(0,0,0,0.02), 0px 14px 28px rgba(0,0,0,0.04), 0px 23px 52px rgba(0,0,0,0.05)";
         (e.currentTarget as HTMLElement).style.transform = "translateY(-2px)";
+        (e.currentTarget as HTMLElement).style.borderColor = document.documentElement.classList.contains('dark') ? 'rgba(255,255,255,0.10)' : 'rgba(0,0,0,0.10)';
       }}
       onMouseLeave={(e) => {
         (e.currentTarget as HTMLElement).style.boxShadow =
@@ -84,8 +85,8 @@ export default function PaperCard({ paper, bookmarked, onToggleBookmark, listVie
 
         {/* Title — near-black, card-level letter spacing */}
         <h3
-          className="text-[15px] font-bold leading-snug pr-7 dark:text-white"
-          style={{ color: "rgba(0,0,0,0.9)", letterSpacing: "-0.25px" }}
+          className="text-[15px] font-bold leading-snug pr-7 text-slate-900 dark:text-[rgba(240,238,234,0.92)]"
+          style={{ letterSpacing: "-0.25px" }}
         >
           {paper.title}
         </h3>
@@ -122,7 +123,7 @@ export default function PaperCard({ paper, bookmarked, onToggleBookmark, listVie
           {paper.topics.slice(0, 4).map((t) => (
             <span
               key={t}
-              className="px-1.5 py-0.5 text-[11px] font-medium rounded-full transition-colors duration-150 hover:bg-primary-50 hover:text-primary-700 dark:hover:bg-primary-900/20 dark:hover:text-primary-400"
+              className="topic-chip px-1.5 py-0.5 text-[11px] font-medium rounded-full transition-colors duration-150 hover:bg-primary-50 hover:text-primary-700"
               style={{
                 background: "#f6f5f4",
                 color: "#615d59",

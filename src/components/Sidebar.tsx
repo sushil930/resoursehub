@@ -29,53 +29,12 @@ export default function Sidebar({ papers, onSearch }: SidebarProps) {
   return (
     <aside className="flex flex-col gap-5">
 
-      {/* ── Trending Papers ── */}
-      <section className="bg-white dark:bg-slate-800 rounded-xl p-5" style={cardStyle}>
-        <h2
-          className="text-[13px] font-bold mb-4 flex items-center gap-2"
-          style={{ color: "rgba(0,0,0,0.9)" }}
-        >
-          <svg className="w-3.5 h-3.5 text-primary-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <polyline points="23 6 13.5 15.5 8.5 10.5 1 18" /><polyline points="17 6 23 6 23 12" />
-          </svg>
-          Trending Papers
-        </h2>
 
-        <div className="flex flex-col gap-px">
-          {trending.map((p, i) => (
-            <button
-              key={p.id}
-              onClick={() => onSearch(p.subject)}
-              className="flex items-start gap-3 py-2 px-2 rounded-lg transition-colors duration-150 cursor-pointer text-left w-full group hover:bg-[#f6f5f4] dark:hover:bg-slate-700/50"
-            >
-              {/* Rank badge — pill style */}
-              <span
-                className="w-5 h-5 flex items-center justify-center rounded-full text-[10px] font-bold shrink-0 mt-0.5"
-                style={{
-                  background: i === 0 ? "#eef2ff" : "#f6f5f4",
-                  color: i === 0 ? "#4f46e5" : "#a39e98",
-                }}
-              >
-                {i + 1}
-              </span>
-              <div className="min-w-0 flex-1">
-                <p className="text-[12px] font-semibold truncate dark:text-slate-200" style={{ color: "rgba(0,0,0,0.85)" }}>
-                  {p.title}
-                </p>
-                <p className="text-[11px] mt-0.5" style={{ color: "#a39e98" }}>
-                  {formatDownloads(p.downloads)} downloads
-                </p>
-              </div>
-            </button>
-          ))}
-        </div>
-      </section>
 
       {/* ── Recently Added ── */}
-      <section className="bg-white dark:bg-slate-800 rounded-xl p-5" style={cardStyle}>
+      <section className="bg-white dark:bg-[#14161a] rounded-xl p-5" style={cardStyle}>
         <h2
-          className="text-[13px] font-bold mb-4 flex items-center gap-2"
-          style={{ color: "rgba(0,0,0,0.9)" }}
+          className="text-[13px] font-bold mb-4 flex items-center gap-2 text-slate-900 dark:text-[rgba(240,238,234,0.9)]"
         >
           <svg className="w-3.5 h-3.5 text-primary-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" />
@@ -88,21 +47,20 @@ export default function Sidebar({ papers, onSearch }: SidebarProps) {
             <button
               key={p.id}
               onClick={() => onSearch(p.subject)}
-              className="flex items-center gap-3 py-2 px-2 rounded-lg transition-colors duration-150 cursor-pointer text-left w-full hover:bg-[#f6f5f4] dark:hover:bg-slate-700/50"
+              className="flex items-center gap-3 py-2 px-2 rounded-lg transition-colors duration-150 cursor-pointer text-left w-full hover:bg-[#f6f5f4] dark:hover:bg-white/[0.04]"
             >
               <div
-                className="w-8 h-8 flex items-center justify-center rounded-lg shrink-0"
-                style={{ background: "#eef2ff" }}
+                className="w-8 h-8 flex items-center justify-center rounded-lg shrink-0 bg-[#eef2ff] dark:bg-[rgba(99,102,241,0.12)]"
               >
                 <svg className="w-4 h-4 text-primary-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><polyline points="14 2 14 8 20 8" />
                 </svg>
               </div>
               <div className="min-w-0 flex-1">
-                <p className="text-[12px] font-semibold truncate dark:text-slate-200" style={{ color: "rgba(0,0,0,0.85)" }}>
+                <p className="text-[12px] font-semibold truncate text-slate-900 dark:text-[rgba(240,238,234,0.88)]">
                   {p.title}
                 </p>
-                <p className="text-[11px] mt-0.5" style={{ color: "#a39e98" }}>
+                <p className="text-[11px] mt-0.5 text-[#a39e98] dark:text-[rgba(240,238,234,0.35)]">
                   {p.examType} · {p.year}
                 </p>
               </div>
