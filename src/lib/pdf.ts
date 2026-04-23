@@ -16,20 +16,44 @@ export async function downloadPaperAsPdf(paper: Paper) {
     : "<p>No markdown content is available for this paper.</p>";
 
   const sourceHtml = `
-    <div style="width: 794px; background: #ffffff; color: #111827; padding: 40px 48px; font-family: Georgia, 'Times New Roman', serif;">
-      <div style="border-bottom: 1px solid #e5e7eb; padding-bottom: 16px; margin-bottom: 24px;">
+    <div class="pdf-export-root" style="width: 794px; background: #ffffff; color: #111827; padding: 40px 48px; font-family: Georgia, 'Times New Roman', serif;">
+      <div style="background: #ffffff; border-bottom: 1px solid #e5e7eb; padding-bottom: 16px; margin-bottom: 24px;">
         <h1 style="margin: 0 0 10px; font-size: 28px; line-height: 1.2;">${escapeHtml(paper.title)}</h1>
         <p style="margin: 0; font-size: 14px; color: #4b5563;">
           ${escapeHtml(paper.subject)} | ${escapeHtml(paper.department)} | ${paper.year}
         </p>
       </div>
-      <article class="pdf-paper-content">${parsedContent}</article>
+      <div class="pdf-paper-content">${parsedContent}</div>
     </div>
     <style>
+      .pdf-export-root,
+      .pdf-export-root * {
+        box-sizing: border-box;
+      }
+      .pdf-export-root {
+        color-scheme: light;
+      }
+      .pdf-paper-content {
+        background: #ffffff !important;
+        color: #111827 !important;
+      }
+      .pdf-paper-content * {
+        color: inherit !important;
+        background: transparent !important;
+      }
       .pdf-paper-content h1, .pdf-paper-content h2, .pdf-paper-content h3 {
         margin-top: 1.2em;
         margin-bottom: 0.4em;
         line-height: 1.3;
+      }
+      .pdf-paper-content h1 {
+        font-size: 1.9rem;
+      }
+      .pdf-paper-content h2 {
+        font-size: 1.35rem;
+      }
+      .pdf-paper-content h3 {
+        font-size: 1.1rem;
       }
       .pdf-paper-content p, .pdf-paper-content li {
         font-size: 15px;
@@ -38,6 +62,31 @@ export async function downloadPaperAsPdf(paper: Paper) {
       }
       .pdf-paper-content ul, .pdf-paper-content ol {
         padding-left: 1.2em;
+      }
+      .pdf-paper-content hr {
+        border: 0;
+        border-top: 1px solid #e5e7eb;
+        margin: 1.4em 0;
+      }
+      .pdf-paper-content strong {
+        font-weight: 700;
+      }
+      .pdf-paper-content code {
+        font-family: "Courier New", Courier, monospace;
+        background: #f3f4f6 !important;
+        padding: 0.1em 0.25em;
+        border-radius: 4px;
+      }
+      .pdf-paper-content pre {
+        background: #f8fafc !important;
+        border: 1px solid #e5e7eb;
+        padding: 14px 16px;
+        border-radius: 8px;
+        white-space: pre-wrap;
+      }
+      .pdf-paper-content pre code {
+        background: transparent !important;
+        padding: 0;
       }
     </style>
   `;
