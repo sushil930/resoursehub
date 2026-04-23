@@ -1,0 +1,30 @@
+[
+  {
+    "id": "programming-in-java-class-test-java-101-2025-sem1",
+    "title": "Programming in Java - Class Test",
+    "subject": "Programming in Java",
+    "department": "Computer Science",
+    "examType": "Class Test",
+    "courseType": "BCA",
+    "courseCode": "",
+    "year": 2025,
+    "semester": 1,
+    "fileFormat": "PDF",
+    "fileSize": "0 MB",
+    "topics": [
+      "Java Basics",
+      "Loop Statements",
+      "Conditional Statements",
+      "JVM and Platform Independence",
+      "Operators",
+      "Java vs C++",
+      "Factorial Program"
+    ],
+    "content": "## Subject: Programming in Java\n\n- Duration: 1 Hours\n- Max Marks: 15\n- Question 1 is compulsory\n- Answer any three from the rest\n\n---\n\n## Q.1\n\nA. Which command are used for compiling and executing Java program?\n\nB. Write jump statements that are available in Java?\n\nC. Write how to declare constants in Java.\n\nD. Which statement is used to end the current iteration of a loop.\n\nE. What are the user defined data types in Java?\n\nF. Discuss float and double.\n\n## Q.2\n\nExplain loop statement available in Java.\n\n## Q.3\n\nHow does Java achieve platform independence? Explain the role of the JVM.\n\n## Q.4\n\nHow do conditional statements (if, else, else if) work in Java? Provide an example.\n\n## Q.5\n\nDescribe the role of arithmetic, relational, logical, and assignment operators in Java with examples.\n\n## Q.6\n\nDiscuss differences between Java and C++.\n\n## Q.7\n\nWrite a Java program to find factorial of a number.",
+    "addedDate": "2026-04-23",
+    "downloads": 0,
+    "status": "active",
+    "uploadedBy": "admin",
+    "sourceImagePath": "S:\\questionPapers\\IMG-20250510-WA0011.jpg"
+  }
+]

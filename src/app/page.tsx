@@ -16,6 +16,8 @@ import EmptyState from "@/components/EmptyState";
 import Footer from "@/components/Footer";
 
 const PER_PAGE = 9;
+const DEFAULT_YEAR_MIN = 2010;
+const DEFAULT_YEAR_MAX = new Date().getFullYear();
 
 export default function Home() {
   const [filters, setFilters] = useState<FilterState>({
@@ -23,8 +25,8 @@ export default function Home() {
     examType: "",
     department: "",
     courseType: "",
-    yearMin: 2018,
-    yearMax: 2024,
+    yearMin: DEFAULT_YEAR_MIN,
+    yearMax: DEFAULT_YEAR_MAX,
     semesters: [],
     formats: [],
     sortBy: "Newest",
@@ -51,11 +53,14 @@ export default function Home() {
       });
   }, []);
 
-  // ── Filtering ──
+  const yearMaxLimit = useMemo(
+    () => papersList.reduce((max, paper) => Math.max(max, paper.year), DEFAULT_YEAR_MAX),
+    [papersList]
+  );
+
   const filtered = useMemo(() => {
     let papers = [...papersList];
 
-    // Search
     if (filters.search) {
       const q = filters.search.toLowerCase();
       papers = papers.filter(
@@ -63,41 +68,34 @@ export default function Home() {
           p.title.toLowerCase().includes(q) ||
           p.subject.toLowerCase().includes(q) ||
           p.department.toLowerCase().includes(q) ||
-          p.courseCode.toLowerCase().includes(q) ||
+          (p.courseCode || "").toLowerCase().includes(q) ||
           p.topics.some((t) => t.toLowerCase().includes(q)) ||
           String(p.year).includes(q)
       );
     }
 
-    // Exam type
     if (filters.examType) {
       papers = papers.filter((p) => p.examType === filters.examType);
     }
 
-    // Department
     if (filters.department) {
       papers = papers.filter((p) => p.department === filters.department);
     }
 
-    // Course type
     if (filters.courseType) {
       papers = papers.filter((p) => p.courseType === filters.courseType);
     }
 
-    // Year range
     papers = papers.filter((p) => p.year >= filters.yearMin && p.year <= filters.yearMax);
 
-    // Semesters
     if (filters.semesters.length > 0) {
       papers = papers.filter((p) => filters.semesters.includes(p.semester));
     }
 
-    // Formats
     if (filters.formats.length > 0) {
       papers = papers.filter((p) => filters.formats.includes(p.fileFormat));
     }
 
-    // Sort
     switch (filters.sortBy) {
       case "Newest":
         papers.sort((a, b) => b.year - a.year || new Date(b.addedDate).getTime() - new Date(a.addedDate).getTime());
@@ -113,7 +111,6 @@ export default function Home() {
     return papers;
   }, [filters, papersList]);
 
-  // Reset page when filters change
   const totalPages = Math.ceil(filtered.length / PER_PAGE);
   const safePage = Math.min(currentPage, Math.max(totalPages, 1));
   const pageItems = filtered.slice((safePage - 1) * PER_PAGE, safePage * PER_PAGE);
@@ -129,14 +126,14 @@ export default function Home() {
       examType: "",
       department: "",
       courseType: "",
-      yearMin: 2018,
-      yearMax: 2024,
+      yearMin: DEFAULT_YEAR_MIN,
+      yearMax: yearMaxLimit,
       semesters: [],
       formats: [],
       sortBy: "Newest",
     });
     setCurrentPage(1);
-  }, []);
+  }, [yearMaxLimit]);
 
   const toggleDarkMode = useCallback(() => {
     setDarkMode((prev) => {
@@ -146,38 +143,46 @@ export default function Home() {
     });
   }, []);
 
-  // Available semesters based on selected course
   const maxSemesters = filters.courseType
     ? SEMESTERS_BY_COURSE[filters.courseType as CourseType] || 8
     : 8;
 
-  // Active filter tags
   const activeTags: { label: string; onRemove: () => void }[] = [];
-  if (filters.examType)
+  if (filters.examType) {
     activeTags.push({ label: filters.examType, onRemove: () => updateFilter("examType", "") });
-  if (filters.department)
+  }
+  if (filters.department) {
     activeTags.push({ label: filters.department, onRemove: () => updateFilter("department", "") });
-  if (filters.courseType)
+  }
+  if (filters.courseType) {
     activeTags.push({ label: filters.courseType, onRemove: () => updateFilter("courseType", "") });
-  if (filters.yearMin > 2018 || filters.yearMax < 2024)
+  }
+  if (filters.yearMin > DEFAULT_YEAR_MIN || filters.yearMax < yearMaxLimit) {
     activeTags.push({
-      label: `${filters.yearMin}–${filters.yearMax}`,
-      onRemove: () => { updateFilter("yearMin", 2018); updateFilter("yearMax", 2024); },
+      label: `${filters.yearMin}-${filters.yearMax}`,
+      onRemove: () => {
+        updateFilter("yearMin", DEFAULT_YEAR_MIN);
+        updateFilter("yearMax", yearMaxLimit);
+      },
     });
-  if (filters.semesters.length)
+  }
+  if (filters.semesters.length) {
     activeTags.push({
       label: `Sem ${filters.semesters.join(", ")}`,
       onRemove: () => updateFilter("semesters", []),
     });
-  if (filters.formats.length)
+  }
+  if (filters.formats.length) {
     filters.formats.forEach((f) =>
       activeTags.push({
         label: f,
         onRemove: () => updateFilter("formats", filters.formats.filter((x) => x !== f)),
       })
     );
-  if (filters.search)
+  }
+  if (filters.search) {
     activeTags.push({ label: `"${filters.search}"`, onRemove: () => updateFilter("search", "") });
+  }
 
   return (
     <>
@@ -199,6 +204,8 @@ export default function Home() {
         open={drawerOpen}
         filters={filters}
         maxSemesters={maxSemesters}
+        yearMinLimit={DEFAULT_YEAR_MIN}
+        yearMaxLimit={yearMaxLimit}
         onUpdateFilter={updateFilter}
         onApply={() => setDrawerOpen(false)}
         onReset={resetFilters}

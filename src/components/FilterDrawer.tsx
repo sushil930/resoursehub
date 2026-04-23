@@ -1,12 +1,14 @@
 "use client";
 
-import { FilterState, CourseType } from "@/lib/types";
+import { FilterState } from "@/lib/types";
 import { DEPARTMENT_OPTIONS, COURSE_TYPE_OPTIONS, FORMAT_OPTIONS } from "@/lib/data";
 
 interface FilterDrawerProps {
   open: boolean;
   filters: FilterState;
   maxSemesters: number;
+  yearMinLimit: number;
+  yearMaxLimit: number;
   onUpdateFilter: <K extends keyof FilterState>(key: K, value: FilterState[K]) => void;
   onApply: () => void;
   onReset: () => void;
@@ -19,7 +21,16 @@ const selectClass =
   "w-full px-3 py-2 rounded-lg text-[13px] bg-[#f6f5f4] dark:bg-slate-800 dark:text-slate-200 outline-none transition-all duration-150 focus:ring-2 focus:ring-primary-500/20 cursor-pointer";
 const selectStyle = { border: "1px solid rgba(0,0,0,0.09)", color: "rgba(0,0,0,0.85)" };
 
-export default function FilterDrawer({ open, filters, maxSemesters, onUpdateFilter, onApply, onReset }: FilterDrawerProps) {
+export default function FilterDrawer({
+  open,
+  filters,
+  maxSemesters,
+  yearMinLimit,
+  yearMaxLimit,
+  onUpdateFilter,
+  onApply,
+  onReset,
+}: FilterDrawerProps) {
   const toggleSemester = (sem: number) => {
     const current = filters.semesters;
     onUpdateFilter(
@@ -91,13 +102,13 @@ export default function FilterDrawer({ open, filters, maxSemesters, onUpdateFilt
           </div>
           <div className="flex flex-col gap-2">
             <input
-              type="range" min="2010" max="2024" value={filters.yearMin}
+              type="range" min={yearMinLimit} max={yearMaxLimit} value={filters.yearMin}
               onChange={(e) => onUpdateFilter("yearMin", Math.min(parseInt(e.target.value), filters.yearMax))}
               className="w-full h-1 rounded-full accent-primary-600 cursor-pointer"
               style={{ background: "#f6f5f4" }}
             />
             <input
-              type="range" min="2010" max="2024" value={filters.yearMax}
+              type="range" min={yearMinLimit} max={yearMaxLimit} value={filters.yearMax}
               onChange={(e) => onUpdateFilter("yearMax", Math.max(parseInt(e.target.value), filters.yearMin))}
               className="w-full h-1 rounded-full accent-primary-600 cursor-pointer"
               style={{ background: "#f6f5f4" }}
