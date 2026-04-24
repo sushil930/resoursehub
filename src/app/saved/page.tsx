@@ -7,6 +7,7 @@ import { useBookmarks } from "@/lib/useBookmarks";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import PaperCard from "@/components/PaperCard";
+import { PaperGridSkeleton } from "@/components/LoadingSkeletons";
 import Link from "next/link";
 
 export default function SavedPage() {
@@ -57,9 +58,7 @@ export default function SavedPage() {
         </div>
 
         {isLoading ? (
-          <div className="flex justify-center items-center h-64">
-            <div className="w-8 h-8 border-4 border-primary-200 border-t-primary-600 rounded-full animate-spin"></div>
-          </div>
+          <PaperGridSkeleton count={8} />
         ) : filteredPapers.length > 0 ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
             {filteredPapers.map((paper, i) => (

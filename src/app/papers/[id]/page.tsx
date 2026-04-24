@@ -8,6 +8,7 @@ import { Paper } from "@/lib/types";
 import { downloadPaperAsPdf } from "@/lib/pdf";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import { PaperDetailSkeleton } from "@/components/LoadingSkeletons";
 
 export default function PaperDetailPage() {
   const params = useParams();
@@ -116,9 +117,7 @@ export default function PaperDetailPage() {
         </button>
 
         {loading ? (
-          <div className="flex justify-center items-center h-64 animate-fade-in">
-            <div className="w-8 h-8 border-4 border-primary-200 border-t-primary-600 rounded-full animate-spin"></div>
-          </div>
+          <PaperDetailSkeleton />
         ) : !paper ? (
           <div className="text-center py-20 bg-white dark:bg-[#14161a] rounded-xl shadow-card border border-black/5 dark:border-white/10">
             <h2 className="text-xl font-bold tracking-heading text-slate-900 dark:text-white mb-2">Paper not found</h2>

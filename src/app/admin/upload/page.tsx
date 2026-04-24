@@ -8,6 +8,7 @@ import {
   SEMESTERS_BY_COURSE,
 } from "@/lib/data";
 import { Department, CourseType, ExamType, FileFormat } from "@/lib/types";
+import { UploadFormSkeleton } from "@/components/LoadingSkeletons";
 
 const cardStyle = {
   border: "1px solid rgba(0,0,0,0.07)",
@@ -285,7 +286,7 @@ function UploadFormInner() {
 
 export default function AdminUploadPage() {
   return (
-    <Suspense fallback={<div className="text-[13px]" style={{ color: "#a39e98" }}>Loading…</div>}>
+    <Suspense fallback={<UploadFormSkeleton />}>
       <UploadFormInner />
     </Suspense>
   );

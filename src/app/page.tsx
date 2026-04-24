@@ -14,6 +14,7 @@ import Sidebar from "@/components/Sidebar";
 import Pagination from "@/components/Pagination";
 import EmptyState from "@/components/EmptyState";
 import Footer from "@/components/Footer";
+import { ResultsBarSkeleton, PaperGridSkeleton, SidebarSkeleton } from "@/components/LoadingSkeletons";
 
 const PER_PAGE = 9;
 const DEFAULT_YEAR_MIN = 2010;
@@ -212,7 +213,9 @@ export default function Home() {
       />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-[104px] pb-8 min-h-screen">
-        {!isLoading && (
+        {isLoading ? (
+          <ResultsBarSkeleton />
+        ) : (
           <ResultsBar
             count={filtered.length}
             view={view}
@@ -224,8 +227,8 @@ export default function Home() {
         <div className="grid grid-cols-1 lg:grid-cols-[1fr_280px] gap-8 mt-6">
           <main>
             {isLoading ? (
-              <div className="flex justify-center items-center h-64 animate-fade-in">
-                <div className="w-8 h-8 border-4 border-primary-200 border-t-primary-600 rounded-full animate-spin"></div>
+              <div className="flex flex-col gap-6 animate-fade-in">
+                <PaperGridSkeleton count={view === "grid" ? 6 : 4} listView={view === "list"} />
               </div>
             ) : filtered.length > 0 ? (
               <div
@@ -259,7 +262,7 @@ export default function Home() {
             )}
           </main>
 
-          <Sidebar papers={papersList} onSearch={(q) => updateFilter("search", q)} />
+          {isLoading ? <SidebarSkeleton /> : <Sidebar papers={papersList} onSearch={(q) => updateFilter("search", q)} />}
         </div>
       </div>
 
