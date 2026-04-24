@@ -1,0 +1,741 @@
+﻿{
+    "university":  "Guru Ghasidas Vishwavidyalaya (GGV), Bilaspur (CG)",
+    "academic_session":  "2026-27",
+    "schools":  [
+                    {
+                        "school":  "School of Studies of Arts",
+                        "departments":  [
+                                            {
+                                                "department":  "Department of English and Other Languages",
+                                                "courses":  [
+                                                                {
+                                                                    "level":  "UG",
+                                                                    "degree":  "B.A. (Honours)",
+                                                                    "subject":  "English",
+                                                                    "duration":  "4 Years"
+                                                                },
+                                                                {
+                                                                    "level":  "PG",
+                                                                    "degree":  "M.A.",
+                                                                    "subject":  "English",
+                                                                    "duration":  "2 Years"
+                                                                }
+                                                            ]
+                                            },
+                                            {
+                                                "department":  "Department of Hindi",
+                                                "courses":  [
+                                                                {
+                                                                    "level":  "UG",
+                                                                    "degree":  "B.A. (Honours)",
+                                                                    "subject":  "Hindi",
+                                                                    "duration":  "4 Years"
+                                                                },
+                                                                {
+                                                                    "level":  "PG",
+                                                                    "degree":  "M.A.",
+                                                                    "subject":  "Hindi",
+                                                                    "duration":  "2 Years"
+                                                                }
+                                                            ]
+                                            },
+                                            {
+                                                "department":  "Department of Journalism \u0026 Mass Communication",
+                                                "courses":  [
+                                                                {
+                                                                    "level":  "UG",
+                                                                    "degree":  "B.A. (Honours)",
+                                                                    "subject":  "Journalism \u0026 Mass Communication",
+                                                                    "duration":  "4 Years"
+                                                                },
+                                                                {
+                                                                    "level":  "PG",
+                                                                    "degree":  "M.A.",
+                                                                    "subject":  "Journalism \u0026 Mass Communication",
+                                                                    "duration":  "2 Years"
+                                                                }
+                                                            ]
+                                            },
+                                            {
+                                                "department":  "Department of Library \u0026 Information Science",
+                                                "courses":  [
+                                                                {
+                                                                    "level":  "UG",
+                                                                    "degree":  "B.Lib.",
+                                                                    "subject":  "Library \u0026 Information Science",
+                                                                    "duration":  "1 Year"
+                                                                },
+                                                                {
+                                                                    "level":  "PG",
+                                                                    "degree":  "M.Lib.",
+                                                                    "subject":  "Library \u0026 Information Science",
+                                                                    "duration":  "1 Year"
+                                                                }
+                                                            ]
+                                            }
+                                        ]
+                    },
+                    {
+                        "school":  "School of Studies of Commerce and Management",
+                        "departments":  [
+                                            {
+                                                "department":  "Department of Commerce",
+                                                "courses":  [
+                                                                {
+                                                                    "level":  "UG",
+                                                                    "degree":  "B.Com. (Honours)",
+                                                                    "subject":  "Commerce",
+                                                                    "duration":  "4 Years"
+                                                                },
+                                                                {
+                                                                    "level":  "PG",
+                                                                    "degree":  "M.Com.",
+                                                                    "subject":  "Commerce",
+                                                                    "duration":  "2 Years"
+                                                                }
+                                                            ]
+                                            },
+                                            {
+                                                "department":  "Department of Management Studies",
+                                                "courses":  [
+                                                                {
+                                                                    "level":  "UG",
+                                                                    "degree":  "BBA",
+                                                                    "subject":  "Business Administration",
+                                                                    "duration":  "3 Years"
+                                                                },
+                                                                {
+                                                                    "level":  "PG",
+                                                                    "degree":  "MBA",
+                                                                    "subject":  "Business Administration",
+                                                                    "duration":  "2 Years"
+                                                                }
+                                                            ]
+                                            }
+                                        ]
+                    },
+                    {
+                        "school":  "School of Studies of Education",
+                        "departments":  [
+                                            {
+                                                "department":  "Department of Education",
+                                                "courses":  [
+                                                                {
+                                                                    "level":  "UG",
+                                                                    "degree":  "B.Ed.",
+                                                                    "subject":  "Education",
+                                                                    "duration":  "2 Years"
+                                                                },
+                                                                {
+                                                                    "level":  "UG",
+                                                                    "degree":  "B.Ed. SPL (Hearing Impairment)",
+                                                                    "subject":  "Special Education - Hearing Impairment",
+                                                                    "duration":  "2 Years"
+                                                                },
+                                                                {
+                                                                    "level":  "UG",
+                                                                    "degree":  "B.Ed. SPL (Learning Disability)",
+                                                                    "subject":  "Special Education - Learning Disability",
+                                                                    "duration":  "2 Years"
+                                                                },
+                                                                {
+                                                                    "level":  "PG",
+                                                                    "degree":  "M.Ed.",
+                                                                    "subject":  "Education",
+                                                                    "duration":  "2 Years"
+                                                                }
+                                                            ]
+                                            },
+                                            {
+                                                "department":  "Department of Physical Education",
+                                                "courses":  [
+                                                                {
+                                                                    "level":  "UG",
+                                                                    "degree":  "B.P.Ed.",
+                                                                    "subject":  "Physical Education",
+                                                                    "duration":  "2 Years"
+                                                                },
+                                                                {
+                                                                    "level":  "UG",
+                                                                    "degree":  "Six Week Certificate Course of Yoga",
+                                                                    "subject":  "Yoga",
+                                                                    "duration":  "6 Weeks"
+                                                                },
+                                                                {
+                                                                    "level":  "PG",
+                                                                    "degree":  "M.P.Ed.",
+                                                                    "subject":  "Physical Education",
+                                                                    "duration":  "2 Years"
+                                                                }
+                                                            ]
+                                            }
+                                        ]
+                    },
+                    {
+                        "school":  "School of Studies of Engineering and Technology",
+                        "departments":  [
+                                            {
+                                                "department":  "Department of Chemical Engineering",
+                                                "courses":  [
+                                                                {
+                                                                    "level":  "UG",
+                                                                    "degree":  "B.Tech.",
+                                                                    "subject":  "Chemical Engineering",
+                                                                    "duration":  "4 Years"
+                                                                },
+                                                                {
+                                                                    "level":  "PG",
+                                                                    "degree":  "M.Tech.",
+                                                                    "subject":  "Chemical Engineering",
+                                                                    "duration":  "2 Years"
+                                                                }
+                                                            ]
+                                            },
+                                            {
+                                                "department":  "Department of Civil Engineering",
+                                                "courses":  [
+                                                                {
+                                                                    "level":  "UG",
+                                                                    "degree":  "B.Tech.",
+                                                                    "subject":  "Civil Engineering",
+                                                                    "duration":  "4 Years"
+                                                                },
+                                                                {
+                                                                    "level":  "PG",
+                                                                    "degree":  "M.Tech.",
+                                                                    "subject":  "Structural Engineering",
+                                                                    "duration":  "2 Years"
+                                                                },
+                                                                {
+                                                                    "level":  "PG",
+                                                                    "degree":  "M.Tech.",
+                                                                    "subject":  "Geotechnical Engineering",
+                                                                    "duration":  "2 Years"
+                                                                },
+                                                                {
+                                                                    "level":  "PG",
+                                                                    "degree":  "M.Tech.",
+                                                                    "subject":  "Water Resource and Environmental Engineering",
+                                                                    "duration":  "2 Years"
+                                                                }
+                                                            ]
+                                            },
+                                            {
+                                                "department":  "Department of Computer Science \u0026 Engineering",
+                                                "courses":  [
+                                                                {
+                                                                    "level":  "UG",
+                                                                    "degree":  "B.Tech.",
+                                                                    "subject":  "Computer Science \u0026 Engineering",
+                                                                    "duration":  "4 Years"
+                                                                },
+                                                                {
+                                                                    "level":  "PG",
+                                                                    "degree":  "M.Tech.",
+                                                                    "subject":  "Computer Science \u0026 Engineering",
+                                                                    "duration":  "2 Years"
+                                                                }
+                                                            ]
+                                            },
+                                            {
+                                                "department":  "Department of Electronics \u0026 Communication Engineering",
+                                                "courses":  [
+                                                                {
+                                                                    "level":  "UG",
+                                                                    "degree":  "B.Tech.",
+                                                                    "subject":  "Electronics \u0026 Communication Engineering",
+                                                                    "duration":  "4 Years"
+                                                                },
+                                                                {
+                                                                    "level":  "UG",
+                                                                    "degree":  "B.Tech.",
+                                                                    "subject":  "Electrical Engineering",
+                                                                    "duration":  "4 Years"
+                                                                },
+                                                                {
+                                                                    "level":  "PG",
+                                                                    "degree":  "M.Tech.",
+                                                                    "subject":  "Electronics \u0026 Communication Engineering",
+                                                                    "duration":  "2 Years"
+                                                                }
+                                                            ]
+                                            },
+                                            {
+                                                "department":  "Department of Industrial \u0026 Production Engineering",
+                                                "courses":  [
+                                                                {
+                                                                    "level":  "UG",
+                                                                    "degree":  "B.Tech.",
+                                                                    "subject":  "Industrial \u0026 Production Engineering",
+                                                                    "duration":  "4 Years"
+                                                                },
+                                                                {
+                                                                    "level":  "PG",
+                                                                    "degree":  "M.Tech.",
+                                                                    "subject":  "CAD/CAM Robotics",
+                                                                    "duration":  "2 Years"
+                                                                }
+                                                            ]
+                                            },
+                                            {
+                                                "department":  "Department of Information Technology",
+                                                "courses":  [
+                                                                {
+                                                                    "level":  "UG",
+                                                                    "degree":  "B.Tech.",
+                                                                    "subject":  "Information Technology",
+                                                                    "duration":  "4 Years"
+                                                                },
+                                                                {
+                                                                    "level":  "UG",
+                                                                    "degree":  "B.Tech. (Self Finance)",
+                                                                    "subject":  "AI \u0026 Data Science",
+                                                                    "duration":  "4 Years"
+                                                                },
+                                                                {
+                                                                    "level":  "UG",
+                                                                    "degree":  "B.Tech. (Self Finance)",
+                                                                    "subject":  "Animation \u0026 VFX",
+                                                                    "duration":  "4 Years"
+                                                                },
+                                                                {
+                                                                    "level":  "PG",
+                                                                    "degree":  "M.Tech.",
+                                                                    "subject":  "Information Technology",
+                                                                    "duration":  "2 Years"
+                                                                }
+                                                            ]
+                                            },
+                                            {
+                                                "department":  "Department of Mechanical Engineering",
+                                                "courses":  [
+                                                                {
+                                                                    "level":  "UG",
+                                                                    "degree":  "B.Tech.",
+                                                                    "subject":  "Mechanical Engineering",
+                                                                    "duration":  "4 Years"
+                                                                },
+                                                                {
+                                                                    "level":  "PG",
+                                                                    "degree":  "M.Tech.",
+                                                                    "subject":  "Machine Design",
+                                                                    "duration":  "2 Years"
+                                                                }
+                                                            ]
+                                            }
+                                        ]
+                    },
+                    {
+                        "school":  "School of Studies of Interdisciplinary Education and Research",
+                        "departments":  [
+                                            {
+                                                "department":  "Department of Biotechnology",
+                                                "courses":  [
+                                                                {
+                                                                    "level":  "UG",
+                                                                    "degree":  "B.Sc. (Honours)",
+                                                                    "subject":  "Biotechnology",
+                                                                    "duration":  "4 Years"
+                                                                },
+                                                                {
+                                                                    "level":  "PG",
+                                                                    "degree":  "M.Sc.",
+                                                                    "subject":  "Biotechnology",
+                                                                    "duration":  "2 Years"
+                                                                },
+                                                                {
+                                                                    "level":  "PG",
+                                                                    "degree":  "M.Sc. (Self Finance)",
+                                                                    "subject":  "Microbiology",
+                                                                    "duration":  "2 Years"
+                                                                }
+                                                            ]
+                                            },
+                                            {
+                                                "department":  "Department of Forensic Science",
+                                                "courses":  [
+                                                                {
+                                                                    "level":  "UG",
+                                                                    "degree":  "B.Sc. (Honours)",
+                                                                    "subject":  "Forensic Science",
+                                                                    "duration":  "4 Years"
+                                                                },
+                                                                {
+                                                                    "level":  "PG",
+                                                                    "degree":  "M.Sc.",
+                                                                    "subject":  "Forensic Science",
+                                                                    "duration":  "2 Years"
+                                                                }
+                                                            ]
+                                            },
+                                            {
+                                                "department":  "Department of Rural Technology and Social Development",
+                                                "courses":  [
+                                                                {
+                                                                    "level":  "UG",
+                                                                    "degree":  "B.Sc. (Honours)",
+                                                                    "subject":  "Rural Technology",
+                                                                    "duration":  "4 Years"
+                                                                },
+                                                                {
+                                                                    "level":  "PG",
+                                                                    "degree":  "M.Sc.",
+                                                                    "subject":  "Rural Technology",
+                                                                    "duration":  "2 Years"
+                                                                }
+                                                            ]
+                                            }
+                                        ]
+                    },
+                    {
+                        "school":  "School of Studies of Law",
+                        "departments":  [
+                                            {
+                                                "department":  "Department of Law",
+                                                "courses":  [
+                                                                {
+                                                                    "level":  "UG (Integrated)",
+                                                                    "degree":  "B.A. LLB",
+                                                                    "subject":  "Law",
+                                                                    "duration":  "5 Years"
+                                                                },
+                                                                {
+                                                                    "level":  "UG (Integrated)",
+                                                                    "degree":  "B.Com. LLB",
+                                                                    "subject":  "Law",
+                                                                    "duration":  "5 Years"
+                                                                },
+                                                                {
+                                                                    "level":  "PG",
+                                                                    "degree":  "LLM (Self Finance)",
+                                                                    "subject":  "Law",
+                                                                    "duration":  "2 Years"
+                                                                }
+                                                            ]
+                                            }
+                                        ]
+                    },
+                    {
+                        "school":  "School of Studies of Life Science",
+                        "departments":  [
+                                            {
+                                                "department":  "Department of Botany",
+                                                "courses":  [
+                                                                {
+                                                                    "level":  "UG",
+                                                                    "degree":  "B.Sc. (Honours)",
+                                                                    "subject":  "Botany",
+                                                                    "duration":  "4 Years"
+                                                                },
+                                                                {
+                                                                    "level":  "PG",
+                                                                    "degree":  "M.Sc.",
+                                                                    "subject":  "Botany",
+                                                                    "duration":  "2 Years"
+                                                                }
+                                                            ]
+                                            },
+                                            {
+                                                "department":  "Department of Zoology",
+                                                "courses":  [
+                                                                {
+                                                                    "level":  "UG",
+                                                                    "degree":  "B.Sc. (Honours)",
+                                                                    "subject":  "Zoology",
+                                                                    "duration":  "4 Years"
+                                                                },
+                                                                {
+                                                                    "level":  "PG",
+                                                                    "degree":  "M.Sc.",
+                                                                    "subject":  "Zoology",
+                                                                    "duration":  "2 Years"
+                                                                }
+                                                            ]
+                                            },
+                                            {
+                                                "department":  "Department of Anthropology and Tribal Development",
+                                                "courses":  [
+                                                                {
+                                                                    "level":  "UG",
+                                                                    "degree":  "B.Sc. (Honours)",
+                                                                    "subject":  "Anthropology (Science)",
+                                                                    "duration":  "4 Years"
+                                                                },
+                                                                {
+                                                                    "level":  "UG",
+                                                                    "degree":  "B.A. (Honours)",
+                                                                    "subject":  "Anthropology (Arts)",
+                                                                    "duration":  "4 Years"
+                                                                },
+                                                                {
+                                                                    "level":  "PG",
+                                                                    "degree":  "M.A./M.Sc.",
+                                                                    "subject":  "Anthropology",
+                                                                    "duration":  "2 Years"
+                                                                }
+                                                            ]
+                                            }
+                                        ]
+                    },
+                    {
+                        "school":  "School of Studies of Mathematical and Computational Science",
+                        "departments":  [
+                                            {
+                                                "department":  "Department of Computer Science \u0026 Information Technology",
+                                                "courses":  [
+                                                                {
+                                                                    "level":  "UG",
+                                                                    "degree":  "B.Sc. (Honours)",
+                                                                    "subject":  "Computer Science",
+                                                                    "duration":  "4 Years"
+                                                                },
+                                                                {
+                                                                    "level":  "UG",
+                                                                    "degree":  "BCA (Self Finance)",
+                                                                    "subject":  "Computer Applications",
+                                                                    "duration":  "3 Years"
+                                                                },
+                                                                {
+                                                                    "level":  "PG",
+                                                                    "degree":  "MCA",
+                                                                    "subject":  "Computer Applications",
+                                                                    "duration":  "2 Years"
+                                                                },
+                                                                {
+                                                                    "level":  "PG",
+                                                                    "degree":  "M.Sc.",
+                                                                    "subject":  "Computer Science",
+                                                                    "duration":  "2 Years"
+                                                                }
+                                                            ]
+                                            },
+                                            {
+                                                "department":  "Department of Mathematics",
+                                                "courses":  [
+                                                                {
+                                                                    "level":  "UG",
+                                                                    "degree":  "B.Sc. (Honours)",
+                                                                    "subject":  "Mathematics",
+                                                                    "duration":  "4 Years"
+                                                                },
+                                                                {
+                                                                    "level":  "PG",
+                                                                    "degree":  "M.Sc.",
+                                                                    "subject":  "Mathematics",
+                                                                    "duration":  "2 Years"
+                                                                }
+                                                            ]
+                                            }
+                                        ]
+                    },
+                    {
+                        "school":  "School of Studies of Natural Resources",
+                        "departments":  [
+                                            {
+                                                "department":  "Department of Forestry, Wildlife \u0026 Environmental Science",
+                                                "courses":  [
+                                                                {
+                                                                    "level":  "UG",
+                                                                    "degree":  "B.Sc. (Forestry)",
+                                                                    "subject":  "Forestry",
+                                                                    "duration":  "4 Years"
+                                                                },
+                                                                {
+                                                                    "level":  "PG",
+                                                                    "degree":  "M.Sc.",
+                                                                    "subject":  "Forestry and Environmental Science",
+                                                                    "duration":  "2 Years"
+                                                                }
+                                                            ]
+                                            },
+                                            {
+                                                "department":  "Department of Pharmacy",
+                                                "courses":  [
+                                                                {
+                                                                    "level":  "UG (Diploma)",
+                                                                    "degree":  "D.Pharm.",
+                                                                    "subject":  "Pharmacy",
+                                                                    "duration":  "2 Years"
+                                                                },
+                                                                {
+                                                                    "level":  "UG",
+                                                                    "degree":  "B.Pharm.",
+                                                                    "subject":  "Pharmacy",
+                                                                    "duration":  "4 Years"
+                                                                },
+                                                                {
+                                                                    "level":  "PG",
+                                                                    "degree":  "M.Pharm.",
+                                                                    "subject":  "Pharmaceutics",
+                                                                    "duration":  "2 Years"
+                                                                },
+                                                                {
+                                                                    "level":  "PG",
+                                                                    "degree":  "M.Pharm.",
+                                                                    "subject":  "Pharmaceutical Chemistry",
+                                                                    "duration":  "2 Years"
+                                                                },
+                                                                {
+                                                                    "level":  "PG",
+                                                                    "degree":  "M.Pharm.",
+                                                                    "subject":  "Pharmacology",
+                                                                    "duration":  "2 Years"
+                                                                },
+                                                                {
+                                                                    "level":  "PG",
+                                                                    "degree":  "M.Pharm.",
+                                                                    "subject":  "Pharmacognosy",
+                                                                    "duration":  "2 Years"
+                                                                }
+                                                            ]
+                                            }
+                                        ]
+                    },
+                    {
+                        "school":  "School of Studies of Physical Science",
+                        "departments":  [
+                                            {
+                                                "department":  "Department of Chemistry",
+                                                "courses":  [
+                                                                {
+                                                                    "level":  "UG",
+                                                                    "degree":  "B.Sc. (Honours)",
+                                                                    "subject":  "Chemistry",
+                                                                    "duration":  "4 Years"
+                                                                },
+                                                                {
+                                                                    "level":  "PG",
+                                                                    "degree":  "M.Sc.",
+                                                                    "subject":  "Chemistry",
+                                                                    "duration":  "2 Years"
+                                                                }
+                                                            ]
+                                            },
+                                            {
+                                                "department":  "Department of Pure \u0026 Applied Physics",
+                                                "courses":  [
+                                                                {
+                                                                    "level":  "UG",
+                                                                    "degree":  "B.Sc. (Honours)",
+                                                                    "subject":  "Physics",
+                                                                    "duration":  "4 Years"
+                                                                },
+                                                                {
+                                                                    "level":  "UG",
+                                                                    "degree":  "B.Sc. (Honours)",
+                                                                    "subject":  "Electronics",
+                                                                    "duration":  "4 Years"
+                                                                },
+                                                                {
+                                                                    "level":  "PG",
+                                                                    "degree":  "M.Sc.",
+                                                                    "subject":  "Physics",
+                                                                    "duration":  "2 Years"
+                                                                },
+                                                                {
+                                                                    "level":  "PG",
+                                                                    "degree":  "M.Sc.",
+                                                                    "subject":  "Electronics",
+                                                                    "duration":  "2 Years"
+                                                                }
+                                                            ]
+                                            }
+                                        ]
+                    },
+                    {
+                        "school":  "School of Studies of Social Science",
+                        "departments":  [
+                                            {
+                                                "department":  "Department of Economics",
+                                                "courses":  [
+                                                                {
+                                                                    "level":  "UG",
+                                                                    "degree":  "B.A. (Honours)",
+                                                                    "subject":  "Economics",
+                                                                    "duration":  "4 Years"
+                                                                },
+                                                                {
+                                                                    "level":  "PG",
+                                                                    "degree":  "M.A.",
+                                                                    "subject":  "Economics",
+                                                                    "duration":  "2 Years"
+                                                                }
+                                                            ]
+                                            },
+                                            {
+                                                "department":  "Department of History",
+                                                "courses":  [
+                                                                {
+                                                                    "level":  "UG",
+                                                                    "degree":  "B.A. (Honours)",
+                                                                    "subject":  "History",
+                                                                    "duration":  "4 Years"
+                                                                },
+                                                                {
+                                                                    "level":  "PG",
+                                                                    "degree":  "M.A.",
+                                                                    "subject":  "History",
+                                                                    "duration":  "2 Years"
+                                                                }
+                                                            ]
+                                            },
+                                            {
+                                                "department":  "Department of Political Science \u0026 Public Administration",
+                                                "courses":  [
+                                                                {
+                                                                    "level":  "UG",
+                                                                    "degree":  "B.A. (Honours)",
+                                                                    "subject":  "Political Science",
+                                                                    "duration":  "4 Years"
+                                                                },
+                                                                {
+                                                                    "level":  "PG",
+                                                                    "degree":  "M.A.",
+                                                                    "subject":  "Political Science",
+                                                                    "duration":  "2 Years"
+                                                                }
+                                                            ]
+                                            },
+                                            {
+                                                "department":  "Department of Social Work",
+                                                "courses":  [
+                                                                {
+                                                                    "level":  "UG",
+                                                                    "degree":  "B.S.W.",
+                                                                    "subject":  "Social Work",
+                                                                    "duration":  "4 Years"
+                                                                },
+                                                                {
+                                                                    "level":  "PG",
+                                                                    "degree":  "M.S.W.",
+                                                                    "subject":  "Social Work",
+                                                                    "duration":  "2 Years"
+                                                                }
+                                                            ]
+                                            }
+                                        ]
+                    },
+                    {
+                        "school":  "Additional PG Programmes (CUET PG 2026)",
+                        "departments":  [
+                                            {
+                                                "department":  "Hindu Studies / Tribal Studies (New Programmes)",
+                                                "courses":  [
+                                                                {
+                                                                    "level":  "PG",
+                                                                    "degree":  "M.A.",
+                                                                    "subject":  "Hindu Studies",
+                                                                    "duration":  "2 Years"
+                                                                },
+                                                                {
+                                                                    "level":  "PG",
+                                                                    "degree":  "M.A.",
+                                                                    "subject":  "Tribal Studies",
+                                                                    "duration":  "2 Years"
+                                                                }
+                                                            ]
+                                            }
+                                        ]
+                    }
+                ]
+}

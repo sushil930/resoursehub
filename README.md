@@ -39,8 +39,6 @@ Each extracted paper should map to one JSON object compatible with the admin for
   "courseCode": "CS401",
   "year": 2024,
   "semester": 7,
-  "fileFormat": "PDF",
-  "fileSize": "0 MB",
   "topics": ["Process Scheduling", "Deadlock", "Memory Management"],
   "content": "# Section A\n1. ...",
   "addedDate": "2026-04-23",

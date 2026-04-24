@@ -5,7 +5,7 @@ import { useState, useEffect, useCallback, Suspense } from "react";
 import { useAdminPapers } from "@/lib/admin-context";
 import {
   DEPARTMENT_OPTIONS, COURSE_TYPE_OPTIONS, EXAM_TYPE_OPTIONS,
-  FORMAT_OPTIONS, SEMESTERS_BY_COURSE,
+  SEMESTERS_BY_COURSE,
 } from "@/lib/data";
 import { Department, CourseType, ExamType, FileFormat } from "@/lib/types";
 
@@ -218,29 +218,6 @@ function UploadFormInner() {
               </select>
             </div>
 
-            <div>
-              <label className={labelClass} style={labelStyle}>File Format</label>
-              <div className="flex gap-2">
-                {FORMAT_OPTIONS.map((f) => (
-                  <button
-                    key={f} type="button"
-                    onClick={() => setFileFormat(f)}
-                    className={`flex-1 h-10 text-[13px] font-medium rounded-lg transition-all duration-150 cursor-pointer ${
-                      fileFormat === f ? "bg-primary-600 text-white" : "hover:border-primary-400"
-                    }`}
-                    style={fileFormat !== f ? { border: "1px solid rgba(0,0,0,0.1)", background: "#f6f5f4", color: "#615d59" } : {}}
-                  >
-                    {f}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div>
-              <label className={labelClass} style={labelStyle}>File Size *</label>
-              <input value={fileSize} onChange={(e) => setFileSize(e.target.value)} className={inputClass} style={inputStyle} placeholder="e.g. 2.4 MB" />
-              {errors.fileSize && <p className="text-[11px] text-red-500 mt-1">{errors.fileSize}</p>}
-            </div>
           </div>
         </div>
 

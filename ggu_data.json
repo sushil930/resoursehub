@@ -1,0 +1,261 @@
+{
+  "university": "Guru Ghasidas Vishwavidyalaya (GGV), Bilaspur",
+  "website": "https://www.ggu.ac.in",
+  "schools": [
+    {
+      "school": "School of Arts",
+      "departments": [
+        {
+          "department": "Department of English and Foreign Language",
+          "ug_programs": [],
+          "pg_programs": [],
+          "subjects": []
+        },
+        {
+          "department": "Department of Hindi",
+          "ug_programs": [],
+          "pg_programs": [],
+          "subjects": []
+        },
+        {
+          "department": "Department of Journalism & Mass Communication",
+          "ug_programs": [],
+          "pg_programs": [],
+          "subjects": []
+        },
+        {
+          "department": "Department of Library & Information Science",
+          "ug_programs": [],
+          "pg_programs": [],
+          "subjects": []
+        },
+        {
+          "department": "Department of Music",
+          "ug_programs": [],
+          "pg_programs": [],
+          "subjects": []
+        },
+        {
+          "department": "Department of Education",
+          "ug_programs": [],
+          "pg_programs": [],
+          "subjects": []
+        }
+      ]
+    },
+    {
+      "school": "School of Physical Science",
+      "departments": [
+        {
+          "department": "Department of Chemistry",
+          "ug_programs": [],
+          "pg_programs": [],
+          "subjects": []
+        },
+        {
+          "department": "Department of Pure & Applied Physics",
+          "ug_programs": [],
+          "pg_programs": [],
+          "subjects": []
+        }
+      ]
+    },
+    {
+      "school": "School of Social Science",
+      "departments": [
+        {
+          "department": "Department of Economics",
+          "ug_programs": [],
+          "pg_programs": [],
+          "subjects": []
+        },
+        {
+          "department": "Department of History",
+          "ug_programs": [],
+          "pg_programs": [],
+          "subjects": []
+        },
+        {
+          "department": "Department of Political Science & Public Administration",
+          "ug_programs": [],
+          "pg_programs": [],
+          "subjects": []
+        },
+        {
+          "department": "Department of Social Work",
+          "ug_programs": [],
+          "pg_programs": [],
+          "subjects": []
+        }
+      ]
+    },
+    {
+      "school": "School of Life Science",
+      "departments": [
+        {
+          "department": "Department of Botany",
+          "ug_programs": [],
+          "pg_programs": [],
+          "subjects": []
+        },
+        {
+          "department": "Department of Zoology",
+          "ug_programs": [],
+          "pg_programs": [],
+          "subjects": []
+        },
+        {
+          "department": "Department of Anthropology & Tribal Development",
+          "ug_programs": [],
+          "pg_programs": [],
+          "subjects": []
+        }
+      ]
+    },
+    {
+      "school": "School of Engineering and Technology",
+      "departments": [
+        {
+          "department": "Department of Computer Science & Engineering",
+          "ug_programs": [],
+          "pg_programs": [],
+          "subjects": []
+        },
+        {
+          "department": "Department of Civil Engineering",
+          "ug_programs": [],
+          "pg_programs": [],
+          "subjects": []
+        },
+        {
+          "department": "Department of Electronics and Communication Engineering",
+          "ug_programs": [],
+          "pg_programs": [],
+          "subjects": []
+        },
+        {
+          "department": "Department of Industrial & Production Engineering",
+          "ug_programs": [],
+          "pg_programs": [],
+          "subjects": []
+        },
+        {
+          "department": "Department of Information Technology",
+          "ug_programs": [],
+          "pg_programs": [],
+          "subjects": []
+        },
+        {
+          "department": "Department of Chemical Engineering",
+          "ug_programs": [],
+          "pg_programs": [],
+          "subjects": []
+        },
+        {
+          "department": "Department of Mechanical Engineering",
+          "ug_programs": [],
+          "pg_programs": [],
+          "subjects": []
+        }
+      ]
+    },
+    {
+      "school": "School of Mathematical and Computational Sciences",
+      "departments": [
+        {
+          "department": "Department of Mathematics",
+          "ug_programs": [],
+          "pg_programs": [],
+          "subjects": []
+        },
+        {
+          "department": "Department of Statistics",
+          "ug_programs": [],
+          "pg_programs": [],
+          "subjects": []
+        },
+        {
+          "department": "Department of Computer Applications",
+          "ug_programs": [],
+          "pg_programs": [],
+          "subjects": []
+        }
+      ]
+    },
+    {
+      "school": "School of Commerce and Management",
+      "departments": [
+        {
+          "department": "Department of Commerce",
+          "ug_programs": [],
+          "pg_programs": [],
+          "subjects": []
+        },
+        {
+          "department": "Department of Management Studies",
+          "ug_programs": [],
+          "pg_programs": [],
+          "subjects": []
+        }
+      ]
+    },
+    {
+      "school": "School of Law",
+      "departments": [
+        {
+          "department": "Department of Law",
+          "ug_programs": [
+            "(Admissions for the UG Programmes of Department of Law for the year 2025-26 will be based on the marks of General Aptitude Test of CUET UG conducted by NTA.)"
+          ],
+          "pg_programs": [],
+          "subjects": []
+        }
+      ]
+    },
+    {
+      "school": "School of Pharmacy",
+      "departments": [
+        {
+          "department": "Department of Pharmacy",
+          "ug_programs": [],
+          "pg_programs": [],
+          "subjects": []
+        }
+      ]
+    },
+    {
+      "school": "School of Natural Studies",
+      "departments": [
+        {
+          "department": "Department of Forestry",
+          "ug_programs": [],
+          "pg_programs": [],
+          "subjects": []
+        },
+        {
+          "department": "Department of Environmental Science",
+          "ug_programs": [],
+          "pg_programs": [],
+          "subjects": []
+        },
+        {
+          "department": "Department of Agriculture",
+          "ug_programs": [],
+          "pg_programs": [],
+          "subjects": []
+        }
+      ]
+    },
+    {
+      "school": "School of Physical Education",
+      "departments": [
+        {
+          "department": "Department of Physical Education",
+          "ug_programs": [],
+          "pg_programs": [],
+          "subjects": []
+        }
+      ]
+    }
+  ]
+}
