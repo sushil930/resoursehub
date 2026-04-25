@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { auth } from "@/lib/firebase";
+import { onAuthStateChanged, signOut } from "firebase/auth";
 import { AdminPapersProvider } from "@/lib/admin-context";
 
 const NAV = [
@@ -54,12 +56,15 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   useEffect(() => {
-    const token = localStorage.getItem("ggv_admin_token");
-    if (!token && pathname !== "/admin/login") {
-      router.replace("/admin/login");
-    } else {
-      setReady(true);
-    }
+    const unsubscribe = onAuthStateChanged(auth, (user) => {
+      if (!user && pathname !== "/admin/login") {
+        router.replace("/admin/login");
+      } else {
+        setReady(true);
+      }
+    });
+
+    return () => unsubscribe();
   }, [pathname, router]);
 
   if (pathname === "/admin/login") {
@@ -68,9 +73,13 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
   if (!ready) return null;
 
-  const handleLogout = () => {
-    localStorage.removeItem("ggv_admin_token");
-    router.push("/admin/login");
+  const handleLogout = async () => {
+    try {
+      await signOut(auth);
+      router.push("/admin/login");
+    } catch (error) {
+      console.error("Error signing out: ", error);
+    }
   };
 
   return (

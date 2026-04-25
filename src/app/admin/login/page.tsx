@@ -2,6 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { auth } from "@/lib/firebase";
+import { signInWithEmailAndPassword } from "firebase/auth";
 
 export default function AdminLoginPage() {
   const router = useRouter();
@@ -14,12 +16,12 @@ export default function AdminLoginPage() {
     e.preventDefault();
     setError("");
     setLoading(true);
-    // Simulate async check
-    await new Promise((r) => setTimeout(r, 600));
-    if (username === "admin" && password === "ggvadmin2024") {
-      localStorage.setItem("ggv_admin_token", "ggv_admin_authenticated");
+    
+    try {
+      await signInWithEmailAndPassword(auth, username, password);
       router.push("/admin/dashboard");
-    } else {
+    } catch (err: any) {
+      console.error("Login failed:", err);
       setError("Invalid credentials. Please try again.");
       setLoading(false);
     }
@@ -53,15 +55,15 @@ export default function AdminLoginPage() {
         >
           <div className="flex flex-col gap-1.5">
             <label className="text-[11px] font-semibold uppercase tracking-widest" style={{ color: "#a39e98" }}>
-              Username
+              Email Address
             </label>
             <input
-              id="admin-username"
-              type="text"
-              autoComplete="username"
+              id="admin-email"
+              type="email"
+              autoComplete="email"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
-              placeholder="admin"
+              placeholder="admin@ggvpyqhub.com"
               required
               className="w-full h-10 px-3.5 rounded-lg text-[13px] outline-none transition-all duration-150 focus:ring-2 focus:ring-primary-500/25"
               style={{
@@ -122,7 +124,7 @@ export default function AdminLoginPage() {
         </form>
 
         <p className="text-center text-[11px] mt-5" style={{ color: "#a39e98" }}>
-          Use credentials: <code className="font-mono">admin</code> / <code className="font-mono">ggvadmin2024</code>
+          Authorized personnel only. Contact system administrator for access.
         </p>
       </div>
     </div>

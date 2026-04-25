@@ -10,7 +10,8 @@ const firebaseConfig = {
   appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
 };
 
-// Use long polling so Firestore can connect in environments where WebChannel stalls.
+import { getAuth } from "firebase/auth";
+
 const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
 
 let db: Firestore;
@@ -25,4 +26,6 @@ try {
   db = getFirestore(app);
 }
 
-export { app, db };
+const auth = getAuth(app);
+
+export { app, db, auth };
