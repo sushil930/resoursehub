@@ -2,16 +2,35 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     
+    // Helper: check if the user is an admin
+    function isAdminUser() {
+      return request.auth != null && (
+        request.auth.token.email == "sushilpatel5113@gmail.com" ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.token.email))
+      );
+    }
+
+    // Helper: check if the user is the super admin
+    function isSuperAdmin() {
+      return request.auth != null && request.auth.token.email == "sushilpatel5113@gmail.com";
+    }
+
+    // Admins collection - only super admin can manage
+    match /admins/{email} {
+      allow read: if isAdminUser();
+      allow write: if isSuperAdmin();
+    }
+    
     // Papers collection
     match /questionPapers/{document=**} {
-      allow read: if true; // Anyone can read papers
-      allow write: if request.auth != null && request.auth.token.email == "sushilpatel5113@gmail.com"; // Only specific admin can modify
+      allow read: if true;
+      allow write: if isAdminUser();
     }
     
     // Paper requests from the public site
     match /paperRequests/{document=**} {
-      allow create: if true; // Anyone can submit a request
-      allow read, update, delete: if request.auth != null && request.auth.token.email == "sushilpatel5113@gmail.com"; // Only specific admin can view/manage requests
+      allow create: if true;
+      allow read, update, delete: if isAdminUser();
     }
     
     // Secure default (deny all other collections)

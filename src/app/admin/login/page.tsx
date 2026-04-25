@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { auth } from "@/lib/firebase";
 import { signInWithPopup, GoogleAuthProvider, signOut } from "firebase/auth";
+import { isAdmin, ensureSuperAdmin } from "@/lib/admin-auth";
 
 export default function AdminLoginPage() {
   const router = useRouter();
@@ -17,10 +18,22 @@ export default function AdminLoginPage() {
     try {
       const provider = new GoogleAuthProvider();
       const result = await signInWithPopup(auth, provider);
+      const email = result.user.email;
       
-      if (result.user.email !== "sushilpatel5113@gmail.com") {
+      if (!email) {
         await signOut(auth);
-        setError("Unauthorized email address.");
+        setError("Could not retrieve email from Google account.");
+        setLoading(false);
+        return;
+      }
+
+      // Ensure the super admin document exists on first login
+      await ensureSuperAdmin();
+      
+      const authorized = await isAdmin(email);
+      if (!authorized) {
+        await signOut(auth);
+        setError("Unauthorized. Your account is not an admin.");
         setLoading(false);
         return;
       }
