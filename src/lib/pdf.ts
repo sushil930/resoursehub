@@ -104,6 +104,14 @@ export async function downloadPaperAsPdf(paper: Paper) {
         max-width: 100%;
         height: auto;
       }
+      .pdf-paper-content .mermaid-export-diagram svg text,
+      .pdf-paper-content .mermaid-export-diagram svg tspan {
+        fill: #111827 !important;
+      }
+      .pdf-paper-content .mermaid-export-diagram .nodeLabel,
+      .pdf-paper-content .mermaid-export-diagram .edgeLabel {
+        color: #111827 !important;
+      }
     </style>
   `;
 

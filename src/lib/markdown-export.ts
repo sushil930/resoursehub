@@ -47,6 +47,7 @@ export async function renderMarkdownForExport(markdown: string): Promise<string>
     startOnLoad: false,
     securityLevel: "strict",
     theme: "default",
+    fontFamily: "Arial, Helvetica, sans-serif",
     // html2canvas drops labels embedded as foreignObject; force SVG-native text for exports.
     htmlLabels: false,
     markdownAutoWrap: false,
