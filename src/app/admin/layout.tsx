@@ -56,11 +56,22 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (user) => {
-      if (!user && pathname !== "/admin/login") {
-        router.replace("/admin/login");
+    const unsubscribe = onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        if (pathname !== "/admin/login") {
+          router.replace("/admin/login");
+        } else {
+          setReady(true);
+        }
       } else {
-        setReady(true);
+        if (user.email === "sushilpatel5113@gmail.com") {
+          setReady(true);
+        } else {
+          await signOut(auth);
+          if (pathname !== "/admin/login") {
+            router.replace("/admin/login");
+          }
+        }
       }
     });
 
