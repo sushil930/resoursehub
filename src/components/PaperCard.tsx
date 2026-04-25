@@ -154,10 +154,8 @@ export default function PaperCard({ paper, bookmarked, onToggleBookmark, listVie
           {paper.topics.slice(0, 4).map((t) => (
             <span
               key={t}
-              className="topic-chip px-1.5 py-0.5 text-[11px] font-medium rounded-full transition-colors duration-150 hover:bg-primary-50 hover:text-primary-700"
+              className="px-1.5 py-0.5 text-[11px] font-medium rounded-full transition-colors duration-150 bg-[#f6f5f4] text-[#615d59] hover:bg-primary-50 hover:text-primary-700 dark:bg-white/5 dark:text-white/55 dark:hover:bg-primary-900/20 dark:hover:text-primary-300"
               style={{
-                background: "#f6f5f4",
-                color: "#615d59",
                 letterSpacing: "0.05px",
               }}
             >
@@ -165,7 +163,10 @@ export default function PaperCard({ paper, bookmarked, onToggleBookmark, listVie
             </span>
           ))}
           {paper.topics.length > 4 && (
-            <span className="px-1.5 py-0.5 text-[11px] font-medium rounded-full" style={{ background: "#f6f5f4", color: "#a39e98" }}>
+            <span 
+              className="px-1.5 py-0.5 text-[11px] font-medium rounded-full bg-[#f6f5f4] text-[#a39e98] dark:bg-white/5 dark:text-white/40" 
+              style={{ letterSpacing: "0.05px" }}
+            >
               +{paper.topics.length - 4}
             </span>
           )}

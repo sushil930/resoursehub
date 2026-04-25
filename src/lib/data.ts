@@ -42,8 +42,8 @@ export const SEMESTERS_BY_COURSE: Record<CourseType, number> = {
 
 // Exam type badge colors
 export const EXAM_TYPE_COLORS: Record<ExamType, { bg: string; text: string }> = {
-  "End Semester": { bg: "bg-primary-50", text: "text-primary-700" },
-  "Class Test":   { bg: "bg-amber-50", text: "text-amber-700" },
+  "End Semester": { bg: "bg-primary-50 dark:bg-primary-900/20", text: "text-primary-700 dark:text-primary-300" },
+  "Class Test":   { bg: "bg-amber-50 dark:bg-amber-900/20", text: "text-amber-700 dark:text-amber-300" },
 };
 
 // Department badge colors
