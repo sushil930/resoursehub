@@ -42,8 +42,8 @@ export const SEMESTERS_BY_COURSE: Record<CourseType, number> = {
 
 // Exam type badge colors — monochrome per Cal.com design system
 export const EXAM_TYPE_COLORS: Record<ExamType, { bg: string; text: string }> = {
-  "End Semester": { bg: "bg-[#f5f5f5] dark:bg-white/8", text: "text-[#242424] dark:text-white" },
-  "Class Test":   { bg: "bg-[#f5f5f5] dark:bg-white/8", text: "text-[#525252] dark:text-[#a3a3a3]" },
+  "End Semester": { bg: "bg-[#242424] dark:bg-white/10", text: "text-white dark:text-white" },
+  "Class Test":   { bg: "bg-[#f5f5f5] dark:bg-white/10", text: "text-[#525252] dark:text-[#a3a3a3]" },
 };
 
 // Department badge colors — subtle grayscale with minimal hue hints
