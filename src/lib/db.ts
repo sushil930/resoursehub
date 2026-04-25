@@ -26,9 +26,22 @@ export async function getPaper(id: string): Promise<AdminPaper | null> {
 }
 
 export async function getAllPapers(): Promise<AdminPaper[]> {
+  // Return memory-cached data instantly if available
+  if (_papersCache) return _papersCache;
+
   const q = query(papersCol, orderBy("addedDate", "desc"));
   const snap = await getDocs(q);
-  return snap.docs.map(doc => ({ id: doc.id, ...doc.data() }) as AdminPaper);
+  const papers = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }) as AdminPaper);
+  _papersCache = papers;
+  return papers;
+}
+
+// In-memory cache for the current session
+let _papersCache: AdminPaper[] | null = null;
+
+/** Force-refresh papers from Firestore (call after admin mutations) */
+export function invalidatePapersCache() {
+  _papersCache = null;
 }
 
 export async function addPaperDoc(paperData: Omit<AdminPaper, "id">) {
@@ -36,17 +49,20 @@ export async function addPaperDoc(paperData: Omit<AdminPaper, "id">) {
     ...paperData,
     createdAt: serverTimestamp(),
   });
+  invalidatePapersCache();
   return docRef.id;
 }
 
 export async function updatePaperDoc(id: string, updates: Partial<AdminPaper>) {
   const ref = doc(db, COLLECTION_NAME, id);
   await updateDoc(ref, updates);
+  invalidatePapersCache();
 }
 
 export async function deletePaperDoc(id: string) {
   const ref = doc(db, COLLECTION_NAME, id);
   await deleteDoc(ref);
+  invalidatePapersCache();
 }
 
 export async function bulkArchiveDocs(ids: string[]) {
@@ -56,6 +72,7 @@ export async function bulkArchiveDocs(ids: string[]) {
     batch.update(ref, { status: "archived" });
   });
   await batch.commit();
+  invalidatePapersCache();
 }
 
 export async function bulkDeleteDocs(ids: string[]) {
@@ -65,6 +82,7 @@ export async function bulkDeleteDocs(ids: string[]) {
     batch.delete(ref);
   });
   await batch.commit();
+  invalidatePapersCache();
 }
 
 export async function incrementDownloadCount(id: string) {

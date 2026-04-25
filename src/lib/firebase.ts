@@ -1,5 +1,12 @@
 import { initializeApp, getApps, getApp } from "firebase/app";
-import { getFirestore, initializeFirestore, type Firestore } from "firebase/firestore";
+import {
+  initializeFirestore,
+  getFirestore,
+  persistentLocalCache,
+  persistentMultipleTabManager,
+  type Firestore,
+} from "firebase/firestore";
+import { getAuth } from "firebase/auth";
 
 const firebaseConfig = {
   apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
@@ -10,22 +17,22 @@ const firebaseConfig = {
   appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
 };
 
-import { getAuth } from "firebase/auth";
-
 const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
 
 let db: Firestore;
 
 try {
-  const firestoreSettings = {
-    experimentalAutoDetectLongPolling: true,
-    useFetchStreams: false,
-  };
-  db = initializeFirestore(app, firestoreSettings);
+  db = initializeFirestore(app, {
+    localCache: persistentLocalCache({
+      tabManager: persistentMultipleTabManager(),
+    }),
+  });
 } catch {
+  // Firestore already initialized (HMR / multi-import)
   db = getFirestore(app);
 }
 
 const auth = getAuth(app);
 
 export { app, db, auth };
+
