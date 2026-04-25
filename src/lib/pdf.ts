@@ -1,5 +1,5 @@
-import { marked } from "marked";
 import { Paper } from "./types";
+import { renderMarkdownForExport } from "./markdown-export";
 
 function escapeHtml(value: string | number): string {
   return String(value)
@@ -16,7 +16,7 @@ export async function downloadPaperAsPdf(paper: Paper) {
   const html2pdf = (await import("html2pdf.js")).default;
   const markdownContent = (paper.content || "").trim();
   const parsedContent = markdownContent
-    ? await marked.parse(markdownContent)
+    ? await renderMarkdownForExport(markdownContent)
     : "<p>No markdown content is available for this paper.</p>";
 
   const sourceHtml = `
@@ -91,6 +91,18 @@ export async function downloadPaperAsPdf(paper: Paper) {
       .pdf-paper-content pre code {
         background: transparent !important;
         padding: 0;
+      }
+      .pdf-paper-content .mermaid-export-diagram {
+        margin: 1.2em 0;
+        padding: 12px;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+        background: #ffffff !important;
+      }
+      .pdf-paper-content .mermaid-export-diagram svg {
+        display: block;
+        max-width: 100%;
+        height: auto;
       }
     </style>
   `;

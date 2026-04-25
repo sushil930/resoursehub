@@ -1,0 +1,67 @@
+import { marked } from "marked";
+
+const MERMAID_START_RE =
+  /^(graph|flowchart|sequenceDiagram|classDiagram|stateDiagram(?:-v2)?|erDiagram|journey|gantt|pie|mindmap|timeline|gitGraph|quadrantChart|requirementDiagram|block-beta|kanban|architecture)\b/;
+
+function extractMermaidCodeFromCodeElement(codeElement: HTMLElement): string | null {
+  const className = codeElement.className ?? "";
+  const rawCode = (codeElement.textContent ?? "").replace(/\n$/, "");
+  const languageMatch = className.match(/language-([\w-]+)/);
+  const language = languageMatch?.[1] ?? "";
+  const firstLine = rawCode.split("\n")[0].trim();
+
+  if (language === "mermaid") return rawCode;
+  if (MERMAID_START_RE.test(firstLine)) return rawCode;
+  if (language && MERMAID_START_RE.test(language)) return `${language}\n${rawCode}`;
+
+  return null;
+}
+
+export async function renderMarkdownForExport(markdown: string): Promise<string> {
+  const parsedHtml = await marked.parse(markdown);
+
+  if (typeof document === "undefined") {
+    return parsedHtml;
+  }
+
+  const container = document.createElement("div");
+  container.innerHTML = parsedHtml;
+
+  const codeElements = Array.from(container.querySelectorAll("pre > code"));
+  if (!codeElements.length) return container.innerHTML;
+
+  const diagramBlocks = codeElements
+    .map((codeElement) => {
+      const mermaidCode = extractMermaidCodeFromCodeElement(codeElement);
+      const preElement = codeElement.parentElement;
+
+      if (!mermaidCode || !preElement) return null;
+      return { mermaidCode, preElement };
+    })
+    .filter((item): item is { mermaidCode: string; preElement: HTMLElement } => Boolean(item));
+
+  if (!diagramBlocks.length) return container.innerHTML;
+
+  const mermaid = (await import("mermaid")).default;
+  mermaid.initialize({
+    startOnLoad: false,
+    securityLevel: "strict",
+    theme: "default",
+  });
+
+  for (const [index, diagram] of diagramBlocks.entries()) {
+    try {
+      const renderId = `export-mermaid-${Date.now()}-${index}-${Math.random().toString(36).slice(2, 8)}`;
+      const result = await mermaid.render(renderId, diagram.mermaidCode);
+
+      const wrapper = document.createElement("div");
+      wrapper.className = "mermaid-export-diagram";
+      wrapper.innerHTML = result.svg;
+      diagram.preElement.replaceWith(wrapper);
+    } catch (error) {
+      console.error("Failed to render Mermaid for export:", error);
+    }
+  }
+
+  return container.innerHTML;
+}

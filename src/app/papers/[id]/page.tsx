@@ -6,6 +6,7 @@ import ReactMarkdown from "react-markdown";
 import { getPaper, incrementDownloadCount } from "@/lib/db";
 import { Paper } from "@/lib/types";
 import { downloadPaperAsPdf } from "@/lib/pdf";
+import { renderMarkdownForExport } from "@/lib/markdown-export";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import MermaidDiagram from "@/components/MermaidDiagram";
@@ -86,10 +87,12 @@ export default function PaperDetailPage() {
     if (!paper || !paper.content) return;
     setDownloadingDocx(true);
     try {
+      const renderedHtml = await renderMarkdownForExport(paper.content);
+
       const res = await fetch("/api/export/docx", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ content: paper.content, title: paper.title }),
+        body: JSON.stringify({ content: paper.content, html: renderedHtml, title: paper.title }),
       });
 
       if (!res.ok) throw new Error("Failed to generate DOCX");

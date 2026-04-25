@@ -5,14 +5,16 @@ import HTMLtoDOCX from "html-to-docx";
 
 export async function POST(req: Request) {
   try {
-    const { content, title } = await req.json();
+    const { content, html, title } = await req.json();
 
-    if (!content) {
-      return NextResponse.json({ error: "No content provided" }, { status: 400 });
+    if (!content && !html) {
+      return NextResponse.json({ error: "No content/html provided" }, { status: 400 });
     }
 
-    // 1. Convert Markdown to HTML
-    const htmlContent = await marked(content);
+    // 1. Use pre-rendered HTML when provided (includes rendered diagrams), otherwise convert markdown.
+    const htmlContent = typeof html === "string" && html.trim().length > 0
+      ? html
+      : await marked(content);
 
     // 2. Wrap in proper HTML structure
     const fullHtml = `
@@ -27,6 +29,19 @@ export async function POST(req: Request) {
             h2 { font-size: 18pt; font-weight: bold; margin-top: 18pt; margin-bottom: 8pt; }
             p { font-size: 11pt; line-height: 1.5; }
             li { font-size: 11pt; line-height: 1.5; }
+            code { font-family: 'Consolas', 'Courier New', monospace; }
+            pre { background: #f8fafc; border: 1px solid #e5e7eb; padding: 10pt; }
+            .mermaid-export-diagram {
+              margin: 10pt 0;
+              border: 1px solid #e5e7eb;
+              padding: 8pt;
+              text-align: center;
+            }
+            .mermaid-export-diagram svg {
+              width: 100%;
+              height: auto;
+              max-height: 480px;
+            }
           </style>
         </head>
         <body>
