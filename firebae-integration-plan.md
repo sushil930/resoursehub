@@ -6,7 +6,7 @@ Build a system to:
 
 * Store question papers as **Markdown text (in Firestore)**
 * Render them as **styled exam papers in React**
-* Allow users to **download as PDF or DOCX**
+* Allow users to **download as PDF**
 * Avoid using Firebase Storage (to reduce cost)
 
 ---
@@ -24,13 +24,9 @@ C --> D[Markdown Renderer]
 D -->|Render UI| E[Styled Exam Paper View]
 
 E -->|User Action: Download PDF| F[PDF Generator (html2pdf.js)]
-E -->|User Action: Download DOCX| G[Backend API]
-
-G -->|Convert via Pandoc| H[DOCX File]
 F --> I[PDF File]
 
 I --> J[User Download]
-H --> J
 ```
 
 ---
@@ -46,11 +42,6 @@ A2[Markdown Renderer]
 A3[PDF Export]
 end
 
-subgraph Backend
-B1[API Server]
-B2[Pandoc Converter]
-end
-
 subgraph Database
 C1[Firestore]
 end
@@ -58,9 +49,6 @@ end
 A1 --> A2
 A2 --> A3
 A1 -->|Fetch Data| C1
-A1 -->|Request DOCX| B1
-B1 --> B2
-B2 --> A1
 ```
 
 ---
@@ -166,70 +154,9 @@ export const downloadPDF = () => {
 
 ---
 
-## 5️⃣ DOCX Export (Backend)
+## 5️⃣ PDF Export (Frontend)
 
-### Why backend?
-
-Frontend DOCX generation is unreliable. Use server-side conversion.
-
----
-
-### Backend Setup (Node.js)
-
-```bash
-npm install express cors
-```
-
----
-
-### API Route
-
-```js
-import express from "express";
-import fs from "fs";
-import { exec } from "child_process";
-
-const app = express();
-app.use(express.json());
-
-app.post("/export/docx", (req, res) => {
-  const { content } = req.body;
-
-  fs.writeFileSync("temp.md", content);
-
-  exec("pandoc temp.md -o output.docx", (err) => {
-    if (err) return res.status(500).send("Error");
-
-    res.download("output.docx");
-  });
-});
-
-app.listen(5000);
-```
-
----
-
-## 6️⃣ Frontend DOCX Download
-
-```js
-export const downloadDocx = async (content) => {
-  const res = await fetch("http://localhost:5000/export/docx", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({ content }),
-  });
-
-  const blob = await res.blob();
-  const url = window.URL.createObjectURL(blob);
-
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = "question-paper.docx";
-  a.click();
-};
-```
+Use `html2pdf.js` to render the paper markup and download a PDF directly from the browser.
 
 ---
 
@@ -239,7 +166,6 @@ export const downloadDocx = async (content) => {
 
 * 📄 Paper Viewer
 * ⬇️ Download PDF button
-* ⬇️ Download DOCX button
 
 ### Recommended:
 
