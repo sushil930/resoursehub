@@ -20,6 +20,10 @@ function formatDownloads(n: number): string {
   return n.toString();
 }
 
+function formatYear(year: Paper["year"]): string {
+  return typeof year === "number" && Number.isFinite(year) ? String(year) : "Year not set";
+}
+
 export default function PaperCard({ paper, bookmarked, onToggleBookmark, listView, index }: PaperCardProps) {
   const router = useRouter();
   const examColors = EXAM_TYPE_COLORS[paper.examType];
@@ -50,12 +54,13 @@ export default function PaperCard({ paper, bookmarked, onToggleBookmark, listVie
     <article
       onClick={() => router.push(`/papers/${paper.id}`)}
       className={`bg-white dark:bg-[#14161a] rounded-xl relative transition-all duration-200 cursor-pointer animate-fade-in-up group ${
-        listView ? "flex items-start gap-5 p-4" : "flex flex-col p-5 h-full"
+        listView ? "flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-5 p-4" : "flex flex-col p-5 h-full"
       }`}
       style={{
-        border: "1px solid rgba(0,0,0,0.07)",
+        border: "1px solid rgba(0,0,0,0.1)",
         boxShadow: "0px 0.175px 1.04px rgba(0,0,0,0.01), 0px 0.8px 2.925px rgba(0,0,0,0.02), 0px 2.025px 7.847px rgba(0,0,0,0.027), 0px 4px 18px rgba(0,0,0,0.04)",
         animationDelay: `${index * 40}ms`,
+        borderRadius: "12px",
       }}
       onMouseEnter={(e) => {
         (e.currentTarget as HTMLElement).style.boxShadow =
@@ -94,7 +99,7 @@ export default function PaperCard({ paper, bookmarked, onToggleBookmark, listVie
         )}
       </button>
 
-      <div className={listView ? "flex-1 min-w-0" : "flex flex-col gap-2.5 flex-1"}>
+      <div className={listView ? "flex flex-col gap-2 flex-1 min-w-0 pr-8 sm:pr-0" : "flex flex-col gap-2.5 flex-1"}>
         <div className="flex items-center gap-1.5 flex-wrap">
           <span
             className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold ${examColors.bg} ${examColors.text}`}
@@ -125,7 +130,7 @@ export default function PaperCard({ paper, bookmarked, onToggleBookmark, listVie
               <line x1="8" y1="2" x2="8" y2="6" />
               <line x1="3" y1="10" x2="21" y2="10" />
             </svg>
-            {paper.year}
+            {formatYear(paper.year)}
           </span>
           <span className="w-0.5 h-0.5 rounded-full bg-[#a39e98]" />
           <span className="inline-flex items-center gap-1">
@@ -168,8 +173,11 @@ export default function PaperCard({ paper, bookmarked, onToggleBookmark, listVie
       </div>
 
       <div
-        className={`flex items-center justify-between gap-3 ${listView ? "shrink-0 ml-auto" : "mt-3 pt-3"}`}
-        style={!listView ? { borderTop: "1px solid rgba(0,0,0,0.06)" } : {}}
+        className={`flex justify-between gap-3 ${
+          listView 
+            ? "items-center sm:items-end sm:flex-col shrink-0 sm:ml-auto w-full sm:w-auto mt-2 sm:mt-0 pt-3 sm:pt-0 border-t border-slate-900/5 dark:border-white/5 sm:border-t-0" 
+            : "items-center mt-3 pt-3 border-t border-slate-900/5 dark:border-white/5"
+        }`}
       >
         <div className="flex items-center gap-3" style={{ color: "#a39e98" }}>
           <span className="inline-flex items-center gap-1 text-[11px]">
@@ -185,7 +193,7 @@ export default function PaperCard({ paper, bookmarked, onToggleBookmark, listVie
         <button
           onClick={handleDownloadClick}
           disabled={downloading}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-primary-600 text-white text-[12px] font-semibold rounded-[4px] transition-colors duration-150 cursor-pointer hover:bg-primary-700 active:scale-95 disabled:opacity-70 disabled:cursor-not-allowed"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#0075de] text-white text-[12px] font-semibold rounded-[4px] transition-colors duration-150 cursor-pointer hover:bg-[#005bab] active:scale-95 disabled:opacity-70 disabled:cursor-not-allowed"
         >
           <svg className="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />

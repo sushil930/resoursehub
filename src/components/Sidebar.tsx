@@ -13,9 +13,14 @@ function formatDownloads(n: number): string {
   return n.toString();
 }
 
+function formatYear(year: Paper["year"]): string {
+  return typeof year === "number" && Number.isFinite(year) ? String(year) : "Year not set";
+}
+
 const cardStyle = {
-  border: "1px solid rgba(0,0,0,0.07)",
+  border: "1px solid rgba(0,0,0,0.1)",
   boxShadow: "0px 0.175px 1.04px rgba(0,0,0,0.01), 0px 0.8px 2.925px rgba(0,0,0,0.02), 0px 2.025px 7.847px rgba(0,0,0,0.027), 0px 4px 18px rgba(0,0,0,0.04)",
+  borderRadius: "12px",
 };
 
 export default function Sidebar({ papers, onSearch }: SidebarProps) {
@@ -49,9 +54,9 @@ export default function Sidebar({ papers, onSearch }: SidebarProps) {
               className="flex items-center gap-3 py-2 px-2 rounded-lg transition-colors duration-150 cursor-pointer text-left w-full hover:bg-[#f6f5f4] dark:hover:bg-white/[0.04]"
             >
               <div
-                className="w-8 h-8 flex items-center justify-center rounded-lg shrink-0 bg-[#eef2ff] dark:bg-[rgba(99,102,241,0.12)]"
+                className="w-8 h-8 flex items-center justify-center rounded-[4px] shrink-0 bg-[#f2f9ff] text-[#0075de] dark:bg-[#0075de]/20"
               >
-                <svg className="w-4 h-4 text-primary-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><polyline points="14 2 14 8 20 8" />
                 </svg>
               </div>
@@ -60,7 +65,7 @@ export default function Sidebar({ papers, onSearch }: SidebarProps) {
                   {p.title}
                 </p>
                 <p className="text-[11px] mt-0.5 text-[#a39e98] dark:text-[rgba(240,238,234,0.35)]">
-                  {p.examType} · {p.year}
+                  {p.examType} · {formatYear(p.year)}
                 </p>
               </div>
             </button>

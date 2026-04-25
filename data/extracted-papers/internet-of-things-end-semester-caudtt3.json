@@ -1,0 +1,99 @@
+{
+  "sourceImage": "data/papers/IMG-20250510-WA0023.jpg",
+  "title": "Internet of Things End Semester",
+  "subject": "Internet of Things",
+  "department": "Computer Science",
+  "examType": "End Semester",
+  "courseType": "BCA",
+  "courseCode": "CAUDTT3",
+  "year": null,
+  "semester": 4,
+  "topics": [
+    "IoT Framework",
+    "IoT Architecture",
+    "Sensors",
+    "IPv6",
+    "6LoWPAN",
+    "WPAN",
+    "Big Data",
+    "Hadoop"
+  ],
+  "questionMarks": [
+    {
+      "question": "Q1(A)",
+      "marks": 2
+    },
+    {
+      "question": "Q1(B)",
+      "marks": 2
+    },
+    {
+      "question": "Q1(C)",
+      "marks": 2
+    },
+    {
+      "question": "Q1(D)",
+      "marks": 2
+    },
+    {
+      "question": "Q1(E)",
+      "marks": 2
+    },
+    {
+      "question": "Q1(F)",
+      "marks": 2
+    },
+    {
+      "question": "Q1(G)",
+      "marks": 2
+    },
+    {
+      "question": "Q1(H)",
+      "marks": 2
+    },
+    {
+      "question": "Q1(I)",
+      "marks": 2
+    },
+    {
+      "question": "Q1(J)",
+      "marks": 2
+    },
+    {
+      "question": "Q2",
+      "marks": 10
+    },
+    {
+      "question": "Q3",
+      "marks": 10
+    },
+    {
+      "question": "Q4",
+      "marks": 10
+    },
+    {
+      "question": "Q5",
+      "marks": 10
+    },
+    {
+      "question": "Q6",
+      "marks": 10
+    },
+    {
+      "question": "Q7",
+      "marks": 10
+    },
+    {
+      "question": "Q8",
+      "marks": 10
+    },
+    {
+      "question": "Q9",
+      "marks": 10
+    }
+  ],
+  "content": "# Internet of Things\n\n**Course:** BCA  \n**Semester:** 4  \n**Year:**  \n**Course Code:** CAUDTT3  \n**Exam Type:** End Semester  \n**Time:** 3 hours  \n**Max Marks:** 70\n\n---\n\n## Instructions\n\n- Section A consists of short answer type 10 questions; each question carries 2 marks.\n- Section B consists of long answer type 8 questions; attempt any 5 questions; each question carries 10 marks.\n\n## Section A (2 x 10 = 20 marks)\n\n### Q1(A) (2 marks)\nWrite the characteristics of IoT.\n\n### Q1(B) (2 marks)\nWhat are the key components of IoT framework?\n\n### Q1(C) (2 marks)\nExplain difference between IoT and M2M in brief.\n\n### Q1(D) (2 marks)\nExplain the concept of actuators in IoT.\n\n### Q1(E) (2 marks)\nExplain Arduino IDE.\n\n### Q1(F) (2 marks)\nWhat is the use of pin 13 in Arduino board?\n\n### Q1(G) (2 marks)\nWhat are the characteristics of Raspberry Pi board?\n\n### Q1(H) (2 marks)\nWrite about type of data in Big Data.\n\n### Q1(I) (2 marks)\nWrite about data acquisition.\n\n### Q1(J) (2 marks)\nWrite the merits of using IoT in medical field.\n\n## Section B (Attempt Any Five) (10 x 5 = 50 marks)\n\n### Q2 (10 marks)\nWhat is IoT? Explain the key component of IoT.\n\n### Q3 (10 marks)\nExplain the layers of IoT architecture.\n\n### Q4 (10 marks)\nExplain the concept of different sensors used in IoT.\n\n### Q5 (10 marks)\nExplain IPv6, 6LoWPAN, RPL.\n\n### Q6 (10 marks)\nExplain WPAN technologies for IoT.\n\n### Q7 (10 marks)\nWrite and explain different IoT development boards.\n\n### Q8 (10 marks)\nWhat is Big Data? Explain data handling techniques used in Big Data.\n\n### Q9 (10 marks)\nWhat is Hadoop? Explain Hadoop ecosystem.",
+  "downloads": 0,
+  "status": "active",
+  "uploadedBy": "admin"
+}

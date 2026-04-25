@@ -1,4 +1,4 @@
-import { Paper, ExamType, Department, CourseType, FileFormat } from "./types";
+import { Paper, ExamType, Department, CourseType } from "./types";
 
 // ── Mock Paper Data for Guru Ghasidas Vishwavidyalaya ──
 export const PAPERS: Paper[] = [];
@@ -25,8 +25,6 @@ export const DEPARTMENT_OPTIONS: Department[] = [
 export const COURSE_TYPE_OPTIONS: CourseType[] = [
   "B.Tech", "B.Sc", "BCA", "M.Tech", "M.Sc", "MCA", "MBA", "BA", "MA", "LLB",
 ];
-
-export const FORMAT_OPTIONS: FileFormat[] = ["PDF", "DOCX"];
 
 // Semesters per course type
 export const SEMESTERS_BY_COURSE: Record<CourseType, number> = {

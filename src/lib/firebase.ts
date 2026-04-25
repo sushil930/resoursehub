@@ -1,5 +1,5 @@
 import { initializeApp, getApps, getApp } from "firebase/app";
-import { getFirestore, initializeFirestore } from "firebase/firestore";
+import { getFirestore, initializeFirestore, type Firestore } from "firebase/firestore";
 
 const firebaseConfig = {
   apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
@@ -13,13 +13,14 @@ const firebaseConfig = {
 // Use long polling so Firestore can connect in environments where WebChannel stalls.
 const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
 
-let db;
+let db: Firestore;
 
 try {
-  db = initializeFirestore(app, {
+  const firestoreSettings = {
     experimentalAutoDetectLongPolling: true,
     useFetchStreams: false,
-  });
+  };
+  db = initializeFirestore(app, firestoreSettings);
 } catch {
   db = getFirestore(app);
 }

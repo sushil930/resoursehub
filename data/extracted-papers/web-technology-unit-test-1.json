@@ -1,0 +1,57 @@
+{
+  "sourceImage": "data/papers/IMG-20250510-WA0019.jpg",
+  "title": "Web Technology Unit Test I",
+  "subject": "Web Technology",
+  "department": "Computer Science",
+  "examType": "Class Test",
+  "courseType": "BCA",
+  "courseCode": "",
+  "year": 2024,
+  "semester": 4,
+  "topics": [
+    "HTML",
+    "CSS",
+    "Forms",
+    "Tables",
+    "Selectors",
+    "Background Color"
+  ],
+  "questionMarks": [
+    {
+      "question": "Q1(VII)",
+      "marks": 1
+    },
+    {
+      "question": "Q1(VIII)",
+      "marks": 1
+    },
+    {
+      "question": "Q1(IX)",
+      "marks": 1
+    },
+    {
+      "question": "Q2",
+      "marks": 4
+    },
+    {
+      "question": "Q3",
+      "marks": 4
+    },
+    {
+      "question": "Q4",
+      "marks": 4
+    },
+    {
+      "question": "Q5",
+      "marks": 4
+    },
+    {
+      "question": "Q6",
+      "marks": 4
+    }
+  ],
+  "content": "# Web Technology\n\n**Course:** BCA  \n**Semester:** 4  \n**Year:** 2024  \n**Course Code:**  \n**Exam Type:** Class Test  \n**Time:** 1 hour, 11:00 am to 12:00 PM  \n**Max Marks:** 15\n\n---\n\n## Instructions\n\n- Questions of Section A are compulsory.\n- Answer any three questions from the remaining questions under Section B (Q2-Q6).\n\n## Section A: All Questions Compulsory\n\n### Q1. Very Short Type Questions (1 x 3 = 3 marks)\n\n1. What is the full form of HTML and CSS?\n2. What is the meaning of cascading in CSS?\n3. What is the difference between internal and external CSS?\n\n## Section B: Attempt Any Three Out Of Five Questions (4 x 3 = 12 marks)\n\n### Q2 (4 marks)\nWrite HTML code for creating any example form with output.\n\n### Q3 (4 marks)\nWrite HTML code for creating table containing three columns and five rows with output.\n\n### Q4 (4 marks)\nExplain external CSS style with output.\n\n### Q5 (4 marks)\nWrite any example CSS code to explain `id` selector with output.\n\n### Q6 (4 marks)\nExplain CSS code for setting background color using any three color setting methods.",
+  "downloads": 0,
+  "status": "active",
+  "uploadedBy": "admin"
+}

@@ -27,7 +27,7 @@ export interface Paper {
   subject: string;
   department: Department;
   examType: ExamType;
-  year: number;
+  year: number | null;
   semester: number;
   courseType: CourseType;
   topics: string[];
@@ -52,6 +52,5 @@ export interface FilterState {
   yearMin: number;
   yearMax: number;
   semesters: number[];
-  formats: FileFormat[];
   sortBy: "Newest" | "Most Downloaded" | "Relevance" | "A-Z";
 }

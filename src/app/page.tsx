@@ -20,6 +20,10 @@ const PER_PAGE = 9;
 const DEFAULT_YEAR_MIN = 2010;
 const DEFAULT_YEAR_MAX = new Date().getFullYear();
 
+function hasKnownYear(year: Paper["year"]): year is number {
+  return typeof year === "number" && Number.isFinite(year);
+}
+
 export default function Home() {
   const [filters, setFilters] = useState<FilterState>({
     search: "",
@@ -29,7 +33,6 @@ export default function Home() {
     yearMin: DEFAULT_YEAR_MIN,
     yearMax: DEFAULT_YEAR_MAX,
     semesters: [],
-    formats: [],
     sortBy: "Newest",
   });
 
@@ -55,7 +58,7 @@ export default function Home() {
   }, []);
 
   const yearMaxLimit = useMemo(
-    () => papersList.reduce((max, paper) => Math.max(max, paper.year), DEFAULT_YEAR_MAX),
+    () => papersList.reduce((max, paper) => (hasKnownYear(paper.year) ? Math.max(max, paper.year) : max), DEFAULT_YEAR_MAX),
     [papersList]
   );
 
@@ -71,7 +74,7 @@ export default function Home() {
           p.department.toLowerCase().includes(q) ||
           (p.courseCode || "").toLowerCase().includes(q) ||
           p.topics.some((t) => t.toLowerCase().includes(q)) ||
-          String(p.year).includes(q)
+          (hasKnownYear(p.year) ? String(p.year).includes(q) : "year not set".includes(q))
       );
     }
 
@@ -87,19 +90,23 @@ export default function Home() {
       papers = papers.filter((p) => p.courseType === filters.courseType);
     }
 
-    papers = papers.filter((p) => p.year >= filters.yearMin && p.year <= filters.yearMax);
+    const yearFilterActive = filters.yearMin > DEFAULT_YEAR_MIN || filters.yearMax < yearMaxLimit;
+    papers = papers.filter((p) => {
+      if (!hasKnownYear(p.year)) return !yearFilterActive;
+      return p.year >= filters.yearMin && p.year <= filters.yearMax;
+    });
 
     if (filters.semesters.length > 0) {
       papers = papers.filter((p) => filters.semesters.includes(p.semester));
     }
 
-    if (filters.formats.length > 0) {
-      papers = papers.filter((p) => filters.formats.includes(p.fileFormat));
-    }
-
     switch (filters.sortBy) {
       case "Newest":
-        papers.sort((a, b) => b.year - a.year || new Date(b.addedDate).getTime() - new Date(a.addedDate).getTime());
+        papers.sort((a, b) => {
+          const yearA = hasKnownYear(a.year) ? a.year : Number.NEGATIVE_INFINITY;
+          const yearB = hasKnownYear(b.year) ? b.year : Number.NEGATIVE_INFINITY;
+          return yearB - yearA || new Date(b.addedDate).getTime() - new Date(a.addedDate).getTime();
+        });
         break;
       case "Most Downloaded":
         papers.sort((a, b) => b.downloads - a.downloads);
@@ -130,7 +137,6 @@ export default function Home() {
       yearMin: DEFAULT_YEAR_MIN,
       yearMax: yearMaxLimit,
       semesters: [],
-      formats: [],
       sortBy: "Newest",
     });
     setCurrentPage(1);
@@ -173,14 +179,6 @@ export default function Home() {
       onRemove: () => updateFilter("semesters", []),
     });
   }
-  if (filters.formats.length) {
-    filters.formats.forEach((f) =>
-      activeTags.push({
-        label: f,
-        onRemove: () => updateFilter("formats", filters.formats.filter((x) => x !== f)),
-      })
-    );
-  }
   if (filters.search) {
     activeTags.push({ label: `"${filters.search}"`, onRemove: () => updateFilter("search", "") });
   }
@@ -212,10 +210,11 @@ export default function Home() {
         onReset={resetFilters}
       />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-[104px] pb-8 min-h-screen">
-        {isLoading ? (
-          <ResultsBarSkeleton />
-        ) : (
+      <div className="bg-[#f6f5f4] dark:bg-[#111214] min-h-screen pb-16 pt-[104px]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-8">
+          {isLoading ? (
+            <ResultsBarSkeleton />
+          ) : (
           <ResultsBar
             count={filtered.length}
             view={view}
@@ -263,6 +262,7 @@ export default function Home() {
           </main>
 
           {isLoading ? <SidebarSkeleton /> : <Sidebar papers={papersList} onSearch={(q) => updateFilter("search", q)} />}
+        </div>
         </div>
       </div>
 

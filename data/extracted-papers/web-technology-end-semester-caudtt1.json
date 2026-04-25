@@ -1,0 +1,99 @@
+{
+  "sourceImage": "data/papers/IMG-20250510-WA0025.jpg",
+  "title": "Web Technology End Semester",
+  "subject": "Web Technology",
+  "department": "Computer Science",
+  "examType": "End Semester",
+  "courseType": "BCA",
+  "courseCode": "CAUDTT1",
+  "year": 2024,
+  "semester": 4,
+  "topics": [
+    "Domain Name",
+    "HTML",
+    "CSS",
+    "JavaScript",
+    "Client Server Architecture",
+    "XML",
+    "XSLT",
+    "Error Handling"
+  ],
+  "questionMarks": [
+    {
+      "question": "Q1(I)",
+      "marks": 2
+    },
+    {
+      "question": "Q1(II)",
+      "marks": 2
+    },
+    {
+      "question": "Q1(III)",
+      "marks": 2
+    },
+    {
+      "question": "Q1(IV)",
+      "marks": 2
+    },
+    {
+      "question": "Q1(V)",
+      "marks": 2
+    },
+    {
+      "question": "Q1(VI)",
+      "marks": 2
+    },
+    {
+      "question": "Q1(VII)",
+      "marks": 2
+    },
+    {
+      "question": "Q1(VIII)",
+      "marks": 2
+    },
+    {
+      "question": "Q1(IX)",
+      "marks": 2
+    },
+    {
+      "question": "Q1(X)",
+      "marks": 2
+    },
+    {
+      "question": "Q2",
+      "marks": 10
+    },
+    {
+      "question": "Q3",
+      "marks": 10
+    },
+    {
+      "question": "Q4",
+      "marks": 10
+    },
+    {
+      "question": "Q5",
+      "marks": 10
+    },
+    {
+      "question": "Q6",
+      "marks": 10
+    },
+    {
+      "question": "Q7",
+      "marks": 10
+    },
+    {
+      "question": "Q8",
+      "marks": 10
+    },
+    {
+      "question": "Q9",
+      "marks": 10
+    }
+  ],
+  "content": "# Web Technology\n\n**Course:** BCA  \n**Semester:** 4  \n**Year:** 2024  \n**Course Code:** CAUDTT1  \n**Exam Type:** End Semester  \n**Time:** 3 hours  \n**Max Marks:** 70\n\n---\n\n## Instructions\n\n- Questions under Section A are compulsory.\n- Answer any five questions from the remaining questions under Section B (Q2-Q9).\n\n## Section A: All Questions Compulsory (2 x 10 = 20 marks)\n\n### Q1(I) (2 marks)\nWhat is domain name? Give example of any four top-level domains.\n\n### Q1(II) (2 marks)\nDifferentiate between internet and intranet.\n\n### Q1(III) (2 marks)\nWrite the format of HTML program.\n\n### Q1(IV) (2 marks)\nWhat do you mean by HTML event? List out any four HTML events.\n\n### Q1(V) (2 marks)\nWhat is CSS? What are the advantages of CSS?\n\n### Q1(VI) (2 marks)\nList down any four font attributes permitted in style sheets.\n\n### Q1(VII) (2 marks)\nDescribe any four JavaScript operators in short.\n\n### Q1(VIII) (2 marks)\nWrite a JavaScript program to display current date.\n\n### Q1(IX) (2 marks)\nWhat is the difference between XSL and XSLT?\n\n### Q1(X) (2 marks)\nWhat do you mean by server-side scripting?\n\n## Section B: Attempt Any Five Out Of Eight Questions (10 x 5 = 50 marks)\n\n### Q2 (10 marks)\nDefine the following:\n\n1. IP address\n2. Dynamic webpage\n3. WWW\n4. Web browser\n5. URL\n\n### Q3 (10 marks)\nDescribe various types of client server architecture.\n\n### Q4 (10 marks)\n1. Write HTML example code for the attributes of table tag.\n2. Write HTML example code for any keyboard event.\n\n### Q5 (10 marks)\nDescribe any four form elements with HTML example code.\n\n### Q6 (10 marks)\n1. Describe CSS box model with example code.\n2. Write an example code for ID and class selector in CSS.\n\n### Q7 (10 marks)\nDescribe various types of CSS with example code.\n\n### Q8 (10 marks)\n1. Build a JavaScript program to display first 50 natural numbers using for loop.\n2. Explain the concept of error handling in JavaScript with an example code.\n\n### Q9 (10 marks)\nWhat is XML? What are the advantages of XML? Describe XML with an example code.",
+  "downloads": 0,
+  "status": "active",
+  "uploadedBy": "admin"
+}

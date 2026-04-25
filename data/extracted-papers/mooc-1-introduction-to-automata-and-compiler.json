@@ -1,0 +1,107 @@
+{
+  "sourceImage": "data/papers/IMG-20250510-WA0043.jpg",
+  "title": "MOOC-1 Introduction to Automata and Compiler",
+  "subject": "Introduction to Automata and Compiler",
+  "department": "Computer Science",
+  "examType": "End Semester",
+  "courseType": "BCA",
+  "courseCode": "MOOC-1",
+  "year": null,
+  "semester": 2,
+  "topics": [
+    "NFA",
+    "DFA",
+    "Compiler Phases",
+    "Semantic Analysis",
+    "FIRST and FOLLOW",
+    "Regular Expression",
+    "Parsing",
+    "Code Optimization"
+  ],
+  "questionMarks": [
+    {
+      "question": "Section 1 Q1",
+      "marks": 2
+    },
+    {
+      "question": "Section 1 Q2",
+      "marks": 2
+    },
+    {
+      "question": "Section 1 Q3",
+      "marks": 2
+    },
+    {
+      "question": "Section 1 Q4",
+      "marks": 2
+    },
+    {
+      "question": "Section 1 Q5",
+      "marks": 2
+    },
+    {
+      "question": "Section 1 Q6",
+      "marks": 2
+    },
+    {
+      "question": "Section 1 Q7",
+      "marks": 2
+    },
+    {
+      "question": "Section 1 Q8",
+      "marks": 2
+    },
+    {
+      "question": "Section 1 Q9",
+      "marks": 2
+    },
+    {
+      "question": "Section 1 Q10",
+      "marks": 2
+    },
+    {
+      "question": "Section 2 Q1",
+      "marks": 10
+    },
+    {
+      "question": "Section 2 Q2",
+      "marks": 10
+    },
+    {
+      "question": "Section 2 Q3",
+      "marks": 10
+    },
+    {
+      "question": "Section 2 Q4",
+      "marks": 10
+    },
+    {
+      "question": "Section 2 Q5",
+      "marks": 10
+    },
+    {
+      "question": "Section 2 Q6",
+      "marks": 10
+    },
+    {
+      "question": "Section 2 Q7",
+      "marks": 10
+    },
+    {
+      "question": "Section 2 Q8",
+      "marks": 10
+    },
+    {
+      "question": "Section 2 Q9",
+      "marks": 10
+    },
+    {
+      "question": "Section 2 Q10",
+      "marks": 10
+    }
+  ],
+  "content": "# MOOC-1: Introduction to Automata and Compiler\n\n**Course:** BCA  \n**Semester:** 2  \n**Year:**  \n**Course Code:** MOOC-1  \n**Exam Type:** End Semester  \n**Time:** 3 hours  \n**Max Marks:** 70\n\n---\n\n## Instructions\n\n- Answering Section 1 is compulsory; each question in Section 1 carries 2 marks each.\n- Answer any 5 from Section 2.\n\n## Section 1 (2 x 10 = 20 marks)\n\n### Q1 (2 marks)\nWrite difference between NFA and DFA.\n\n### Q2 (2 marks)\nDiscuss role of semantic analysis phase.\n\n### Q3 (2 marks)\nWhat is cross compiler?\n\n### Q4 (2 marks)\nWhat is FIRST and FOLLOW function?\n\n### Q5 (2 marks)\nWhat is intermediate code?\n\n### Q6 (2 marks)\nConstruct a DFA for regular expression `a*b+(b+aa)b*a`.\n\n### Q7 (2 marks)\nShow that grammar `G: E -> E+E | E*E | id` is ambiguous.\n\n### Q8 (2 marks)\nWhat is dead code elimination?\n\n### Q9 (2 marks)\nWhat language/grammar is accepted by LL(1) parser?\n\n### Q10 (2 marks)\nWhat is left factoring?\n\n## Section 2 (Attempt Any Five) (10 x 5 = 50 marks)\n\n### Q1 (10 marks)\nWhat is compiler? Explain analysis and synthesis phases of compiler.\n\n### Q2 (10 marks)\n1. How is stack allocation space managed during program execution?\n2. Explain the concept of accessing non-local data on the stack.\n\n### Q3 (10 marks)\nExplain input buffering and why it is important in lexical analysis.\n\n### Q4 (10 marks)\n1. Minimize the given DFA and describe the steps to minimize a DFA.\n\n```mermaid\nstateDiagram-v2\n    [*] --> q0\n    q0 --> q1: 0\n    q1 --> q0: 0\n    q0 --> q3: 1\n    q1 --> q2: 0\n    q1 --> q3: 1\n    q2 --> q4: 1\n    q4 --> q3: 0,1\n    q3 --> q5: 0,1\n    q5 --> q5: 0,1\n```\n\n2. Explain regular expression.\n\n### Q5 (10 marks)\nExplain formal grammar and its types. Let `G` be a context free grammar for which the production rules are given as: `S -> aB|bA`, `A -> a|aS|bAA`, `B -> b|bS|aBB`. Derive the string `aaabbabbba` using the above grammar.\n\n### Q6 (10 marks)\nExplain what are top down parsing techniques with an example (LL(1) or recursive descent).\n\n### Q7 (10 marks)\nDiscuss code optimization, peephole optimization, loop optimization.\n\n### Q8 (10 marks)\nExplain SDD and top down evaluation of L-attributed definitions.\n\n### Q9 (10 marks)\nExplain intermediate code and three address code and its types.\n\n### Q10 (10 marks)\nWrite the rules to construct the LR(1) items. Provide an example.",
+  "downloads": 0,
+  "status": "active",
+  "uploadedBy": "admin"
+}

@@ -1,0 +1,26 @@
+{
+  "sourceImage": "data/papers/image-file-name.jpg",
+  "title": "",
+  "subject": "",
+  "department": "",
+  "examType": "",
+  "courseType": "",
+  "courseCode": "",
+  "year": null,
+  "semester": null,
+  "topics": [],
+  "questionMarks": [
+    {
+      "question": "Q1",
+      "marks": null
+    },
+    {
+      "question": "Q2",
+      "marks": null
+    }
+  ],
+  "content": "# Subject Name\n\n**Course:**\n**Semester:**\n**Year:**\n**Course Code:**\n**Exam Type:**\n**Time:**\n**Max Marks:**\n\n---\n\n## Instructions\n\n- \n\n## Questions\n\n### Q1\n\n",
+  "downloads": 0,
+  "status": "active",
+  "uploadedBy": "admin"
+}

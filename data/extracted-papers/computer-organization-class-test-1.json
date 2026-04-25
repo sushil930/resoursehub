@@ -1,0 +1,49 @@
+{
+  "sourceImage": "data/papers/IMG-20250510-WA0002.jpg",
+  "title": "Computer Organization Class Test I",
+  "subject": "Computer Organization",
+  "department": "Computer Science",
+  "examType": "Class Test",
+  "courseType": "BCA",
+  "courseCode": "C-I",
+  "year": 2023,
+  "semester": 1,
+  "topics": [
+    "Number Systems",
+    "Boolean Algebra",
+    "De Morgan Theorem",
+    "Floating Point Representation",
+    "2s Complement",
+    "Logic Diagrams"
+  ],
+  "questionMarks": [
+    {
+      "question": "Q1",
+      "marks": 2
+    },
+    {
+      "question": "Q2",
+      "marks": 5
+    },
+    {
+      "question": "Q3(A)",
+      "marks": 2
+    },
+    {
+      "question": "Q3(B)",
+      "marks": 2
+    },
+    {
+      "question": "Q4(A)",
+      "marks": 3
+    },
+    {
+      "question": "Q4(B)",
+      "marks": 3
+    }
+  ],
+  "content": "# Computer Organization\n\n**Course:** BCA  \n**Semester:** 1  \n**Year:** 2023  \n**Course Code:** C-I  \n**Exam Type:** Class Test  \n**Time:** 1.5 hrs  \n**Max Marks:** 15\n\n---\n\n## Instructions\n\n- Attempt all the questions.\n\n## Questions\n\n### Q1 (1 + 1 = 2 marks)\nWhy do we have different number systems in Computer Organization? Explain the Demorgan theorem for Boolean algebra.\n\n### Q2 (5 marks)\nRepresent the following number in single precision floating point representation:\n\n`(75.99)10`\n\n### Q3 (2 + 2 = 4 marks)\nPerform the following arithmetic operation by 2's complement method:\n\n1. `98 - 45`\n2. `56 - 78`\n\n### Q4(A) (3 marks)\nSimplify the following Boolean expression and draw the logic diagram:\n\n`[unreadable]`\n\n### Q4(B) (3 marks)\nSimplify the following Boolean expression and draw the logic diagram:\n\n`[unreadable]`",
+  "downloads": 0,
+  "status": "active",
+  "uploadedBy": "admin"
+}

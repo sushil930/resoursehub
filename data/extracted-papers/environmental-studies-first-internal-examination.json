@@ -1,0 +1,62 @@
+{
+  "sourceImage": "data/papers/IMG-20250510-WA0039.jpg",
+  "title": "Environmental Studies First Internal Examination",
+  "subject": "Environmental Studies",
+  "department": "Environmental Science",
+  "examType": "Class Test",
+  "courseType": "BCA",
+  "courseCode": "AEC",
+  "year": null,
+  "semester": 2,
+  "topics": [
+    "Ozone Layer",
+    "Habitat",
+    "Aquatic Ecosystem",
+    "Ecological Pyramid",
+    "Succession",
+    "Biodiversity",
+    "Natural Resources"
+  ],
+  "questionMarks": [
+    {
+      "question": "Q1(I)",
+      "marks": 1
+    },
+    {
+      "question": "Q1(II)",
+      "marks": 1
+    },
+    {
+      "question": "Q1(III)",
+      "marks": 1
+    },
+    {
+      "question": "Q2(A)",
+      "marks": 1
+    },
+    {
+      "question": "Q2(B)",
+      "marks": 1
+    },
+    {
+      "question": "Q2(C)",
+      "marks": 1
+    },
+    {
+      "question": "Q3",
+      "marks": 5
+    },
+    {
+      "question": "Q4",
+      "marks": 5
+    },
+    {
+      "question": "Q5",
+      "marks": 5
+    }
+  ],
+  "content": "# Environmental Studies\n\n**Course:** BCA  \n**Semester:** 2  \n**Year:**  \n**Course Code:** AEC  \n**Exam Type:** Class Test  \n**Time:** 10:00 AM to 11:00 AM  \n**Max Marks:** 15\n\n---\n\n## Q1. Objective Questions (1 x 3 = 3 marks)\n\n### Q1(I) (1 mark)\nOzone layer is situated on which atmospheric layer?\n\n1. Troposphere at 12-20 km\n2. Biosphere\n3. Stratosphere at 30-50 km\n4. Stratosphere 20-30 km\n\n### Q1(II) (1 mark)\nA natural place of an organism or community is known as:\n\n1. Niche\n2. Biome\n3. Habitat\n4. Habit\n\n### Q1(III) (1 mark)\nIn an aquatic ecosystem the producers are:\n\n1. Zooplankton\n2. Phytoplankton\n3. Krill's\n4. All of the above\n\n## Q2. Short Answer Type Question (Any Two) (2 marks)\n\n### Q2(A) (1 mark)\nEcological pyramid.\n\n### Q2(B) (1 mark)\nSuccession.\n\n### Q2(C) (1 mark)\nNuclear energy.\n\n## Long Answer Type Question (Any Two)\n\n### Q3 (5 marks)\nWhat do you mean by biodiversity? Explain its types, value and method of conservation of biodiversity.\n\n### Q4 (5 marks)\nExplain the different types of ecosystem.\n\n### Q5 (5 marks)\nWhat are natural resources? Explain in detail about different types of natural resources.",
+  "downloads": 0,
+  "status": "active",
+  "uploadedBy": "admin"
+}

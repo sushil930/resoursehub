@@ -1,0 +1,59 @@
+{
+  "sourceImage": "data/papers/IMG-20250510-WA0038.jpg",
+  "title": "Introduction to Data Science Class Test",
+  "subject": "Introduction to Data Science",
+  "department": "Computer Science",
+  "examType": "Class Test",
+  "courseType": "BCA",
+  "courseCode": "",
+  "year": null,
+  "semester": 2,
+  "topics": [
+    "Overfitting",
+    "Hyperparameters",
+    "Confusion Matrix",
+    "Mean",
+    "Median",
+    "Decision Tree",
+    "KNN",
+    "Linear Regression"
+  ],
+  "questionMarks": [
+    {
+      "question": "Q1(I)",
+      "marks": 1
+    },
+    {
+      "question": "Q1(II)",
+      "marks": 1
+    },
+    {
+      "question": "Q1(III)",
+      "marks": 1
+    },
+    {
+      "question": "Q2",
+      "marks": 4
+    },
+    {
+      "question": "Q3 Decision Tree",
+      "marks": 4
+    },
+    {
+      "question": "Q3 KNN",
+      "marks": 4
+    },
+    {
+      "question": "Q4",
+      "marks": 4
+    },
+    {
+      "question": "Q5",
+      "marks": 4
+    }
+  ],
+  "content": "# Introduction to Data Science\n\n**Course:** BCA  \n**Semester:** 2  \n**Year:**  \n**Course Code:**  \n**Exam Type:** Class Test  \n**Time:** 1 hour  \n**Max Marks:** 15\n\n---\n\n## Section A (3 x 1 = 3 marks)\n\nThis section is compulsory.\n\n### Q1. Short Questions\n\n1. What is overfitting? (1 mark)\n2. What are hyperparameters? (1 mark)\n3. What is confusion matrix? (1 mark)\n\n## Section B (3 x 4 = 12 marks)\n\nAttempt any 03 from Section B.\n\n### Q2 (4 marks)\nExplain mean, median, mode and variance with example.\n\n### Q3 (4 marks)\nExplain decision tree algorithm.\n\n### Q3 (as printed) (4 marks)\nExplain KNN algorithm.\n\n### Q4 (4 marks)\nExplain linear regression.\n\n### Q5 (4 marks)\nExplain application areas of data science.",
+  "downloads": 0,
+  "status": "active",
+  "uploadedBy": "admin"
+}

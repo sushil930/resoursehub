@@ -1,11 +1,15 @@
 import { marked } from "marked";
 import { Paper } from "./types";
 
-function escapeHtml(value: string): string {
-  return value
+function escapeHtml(value: string | number): string {
+  return String(value)
     .replaceAll("&", "&amp;")
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;");
+}
+
+function formatYear(year: Paper["year"]): string {
+  return typeof year === "number" && Number.isFinite(year) ? String(year) : "Year not set";
 }
 
 export async function downloadPaperAsPdf(paper: Paper) {
@@ -20,7 +24,7 @@ export async function downloadPaperAsPdf(paper: Paper) {
       <div style="background: #ffffff; border-bottom: 1px solid #e5e7eb; padding-bottom: 16px; margin-bottom: 24px;">
         <h1 style="margin: 0 0 10px; font-size: 28px; line-height: 1.2;">${escapeHtml(paper.title)}</h1>
         <p style="margin: 0; font-size: 14px; color: #4b5563;">
-          ${escapeHtml(paper.subject)} | ${escapeHtml(paper.department)} | ${paper.year}
+          ${escapeHtml(paper.subject)} | ${escapeHtml(paper.department)} | ${escapeHtml(formatYear(paper.year))}
         </p>
       </div>
       <div class="pdf-paper-content">${parsedContent}</div>

@@ -1,0 +1,49 @@
+{
+  "sourceImage": "data/papers/IMG-20250510-WA0022.jpg",
+  "title": "Internet of Things Practical CT1",
+  "subject": "Internet of Things Practical",
+  "department": "Computer Science",
+  "examType": "Class Test",
+  "courseType": "BCA",
+  "courseCode": "",
+  "year": null,
+  "semester": 4,
+  "topics": [
+    "IR Sensor",
+    "Buzzer",
+    "LED",
+    "Motor",
+    "Sonar Sensor",
+    "IoT Programming"
+  ],
+  "questionMarks": [
+    {
+      "question": "Q1",
+      "marks": 5
+    },
+    {
+      "question": "Q2",
+      "marks": 5
+    },
+    {
+      "question": "Q3",
+      "marks": 5
+    },
+    {
+      "question": "Q4",
+      "marks": 5
+    },
+    {
+      "question": "Q5",
+      "marks": 5
+    },
+    {
+      "question": "Q6",
+      "marks": 5
+    }
+  ],
+  "content": "# Internet of Things Practical\n\n**Course:** BCA  \n**Semester:** 4  \n**Year:**  \n**Course Code:**  \n**Exam Type:** Class Test  \n**Time:** 1 hour  \n**Max Marks:** 15\n\n---\n\n## Instructions\n\n- Attempt any 3 questions.\n- Each question carries 5 marks.\n\n## Questions\n\n### Q1 (5 marks)\nWrite an IoT program for using buzzer with IR sensor.\n\n### Q2 (5 marks)\nWrite an IoT program for using LED with IR sensor.\n\n### Q3 (5 marks)\nWrite an IoT program for using motor with IR sensor.\n\n### Q4 (5 marks)\nWrite an IoT program for using buzzer with sonar sensor.\n\n### Q5 (5 marks)\nWrite an IoT program for using buzzer with sonar sensor.\n\n### Q6 (5 marks)\nWrite an IoT program for using motor with sonar sensor.",
+  "downloads": 0,
+  "status": "active",
+  "uploadedBy": "admin"
+}

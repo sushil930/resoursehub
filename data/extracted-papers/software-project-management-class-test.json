@@ -1,0 +1,62 @@
+{
+  "sourceImage": "data/papers/IMG-20250510-WA0020.jpg",
+  "title": "Software Project Management Class Test",
+  "subject": "Software Project Management",
+  "department": "Computer Science",
+  "examType": "Class Test",
+  "courseType": "BCA",
+  "courseCode": "",
+  "year": null,
+  "semester": 4,
+  "topics": [
+    "Waterfall Model",
+    "Agile Process",
+    "Size Estimation",
+    "COCOMO",
+    "Cohesion",
+    "Spiral Model",
+    "V-Model"
+  ],
+  "questionMarks": [
+    {
+      "question": "Q1(A)",
+      "marks": 1
+    },
+    {
+      "question": "Q1(B)",
+      "marks": 1
+    },
+    {
+      "question": "Q1(C)",
+      "marks": 1
+    },
+    {
+      "question": "Q1(D)",
+      "marks": 1
+    },
+    {
+      "question": "Q1(E)",
+      "marks": 1
+    },
+    {
+      "question": "Q2",
+      "marks": 5
+    },
+    {
+      "question": "Q3",
+      "marks": 5
+    },
+    {
+      "question": "Q4",
+      "marks": 5
+    },
+    {
+      "question": "Q5",
+      "marks": 5
+    }
+  ],
+  "content": "# Software Project Management\n\n**Course:** BCA  \n**Semester:** 4  \n**Year:**  \n**Course Code:**  \n**Exam Type:** Class Test  \n**Time:** 1 hour  \n**Max Marks:** 15\n\n---\n\n## Instructions\n\n- All questions of Section A are compulsory.\n- Answer any 2 questions from Section B.\n\n## Section A (1 x 5 = 5 marks)\n\n### Q1(A) (1 mark)\nWhy user requirements are fixed in waterfall model?\n\n### Q1(B) (1 mark)\nWhat do you mean by Agile process?\n\n### Q1(C) (1 mark)\nWhat are the decomposition techniques of size estimation?\n\n### Q1(D) (1 mark)\nWrite the formulas to find development time and effort for semi-detached software as per COCOMO model.\n\n### Q1(E) (1 mark)\nWhat do you mean by cohesion?\n\n## Section B (Answer Any Two) (2 x 5 = 10 marks)\n\n### Q2 (5 marks)\nExplain iterative waterfall model with suitable diagram.\n\n### Q3 (5 marks)\nDiscuss spiral model briefly.\n\n### Q4 (5 marks)\nExplain briefly about COCOMO.\n\n### Q5 (5 marks)\nExplain about the V-Model.",
+  "downloads": 0,
+  "status": "active",
+  "uploadedBy": "admin"
+}

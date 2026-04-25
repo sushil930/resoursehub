@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { isValidElement, useEffect, useState, type ReactNode } from "react";
 import { useParams, useRouter } from "next/navigation";
 import ReactMarkdown from "react-markdown";
 import { getPaper, incrementDownloadCount } from "@/lib/db";
@@ -8,7 +8,32 @@ import { Paper } from "@/lib/types";
 import { downloadPaperAsPdf } from "@/lib/pdf";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import MermaidDiagram from "@/components/MermaidDiagram";
 import { PaperDetailSkeleton } from "@/components/LoadingSkeletons";
+
+function formatYear(year: Paper["year"]): string {
+  return typeof year === "number" && Number.isFinite(year) ? String(year) : "Year not set";
+}
+
+const MERMAID_START_RE =
+  /^(graph|flowchart|sequenceDiagram|classDiagram|stateDiagram(?:-v2)?|erDiagram|journey|gantt|pie|mindmap|timeline|gitGraph|quadrantChart|requirementDiagram|block-beta|kanban|architecture)\b/;
+
+function extractMermaidCode(blockChildren: ReactNode): string | null {
+  if (!isValidElement<{ className?: string; children?: ReactNode }>(blockChildren)) {
+    return null;
+  }
+
+  const className = blockChildren.props.className ?? "";
+  const rawCode = String(blockChildren.props.children ?? "").replace(/\n$/, "");
+  const language = className.startsWith("language-") ? className.slice("language-".length) : "";
+  const firstLine = rawCode.split("\n")[0].trim();
+
+  if (language === "mermaid") return rawCode;
+  if (MERMAID_START_RE.test(firstLine)) return rawCode;
+  if (language && MERMAID_START_RE.test(language)) return `${language}\n${rawCode}`;
+
+  return null;
+}
 
 export default function PaperDetailPage() {
   const params = useParams();
@@ -137,7 +162,7 @@ export default function PaperDetailPage() {
                   <span className="px-3 py-1 bg-primary-50 text-primary-700 dark:bg-primary-900/30 dark:text-primary-400 text-xs font-bold rounded-full uppercase">
                     {paper.examType}
                   </span>
-                  <span className="text-sm font-medium text-warm-500">{paper.year}</span>
+                  <span className="text-sm font-medium text-warm-500">{formatYear(paper.year)}</span>
                   {paper.courseCode?.trim() && (
                     <span className="text-sm font-medium text-warm-500">Code: {paper.courseCode}</span>
                   )}
@@ -157,7 +182,20 @@ export default function PaperDetailPage() {
 
               <section id="paper-content-area" className="prose prose-slate dark:prose-invert prose-primary max-w-none break-words">
                 {paper.content ? (
-                  <ReactMarkdown>{paper.content}</ReactMarkdown>
+                  <ReactMarkdown
+                    components={{
+                      pre({ children, ...props }) {
+                        const mermaidCode = extractMermaidCode(children);
+                        if (mermaidCode) {
+                          return <MermaidDiagram code={mermaidCode} />;
+                        }
+
+                        return <pre {...props}>{children}</pre>;
+                      },
+                    }}
+                  >
+                    {paper.content}
+                  </ReactMarkdown>
                 ) : (
                   <div className="text-center py-12 text-warm-500 italic bg-canvas dark:bg-slate-800/50 rounded-lg">
                     <p>Markdown content has not been generated for this paper yet.</p>
@@ -202,7 +240,7 @@ export default function PaperDetailPage() {
                   <dt className="text-warm-500">Exam Type</dt>
                   <dd className="text-slate-800 dark:text-slate-100 break-words">{paper.examType}</dd>
                   <dt className="text-warm-500">Year</dt>
-                  <dd className="text-slate-800 dark:text-slate-100">{paper.year}</dd>
+                  <dd className="text-slate-800 dark:text-slate-100">{formatYear(paper.year)}</dd>
                   <dt className="text-warm-500">Course</dt>
                   <dd className="text-slate-800 dark:text-slate-100 break-words">{paper.courseType}</dd>
                   <dt className="text-warm-500">Semester</dt>

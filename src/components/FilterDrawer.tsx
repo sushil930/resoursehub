@@ -1,7 +1,7 @@
 "use client";
 
 import { FilterState } from "@/lib/types";
-import { DEPARTMENT_OPTIONS, COURSE_TYPE_OPTIONS, FORMAT_OPTIONS } from "@/lib/data";
+import { DEPARTMENT_OPTIONS, COURSE_TYPE_OPTIONS } from "@/lib/data";
 
 interface FilterDrawerProps {
   open: boolean;
@@ -36,14 +36,6 @@ export default function FilterDrawer({
     onUpdateFilter(
       "semesters",
       current.includes(sem) ? current.filter((s) => s !== sem) : [...current, sem]
-    );
-  };
-
-  const toggleFormat = (fmt: "PDF" | "DOCX") => {
-    const current = filters.formats;
-    onUpdateFilter(
-      "formats",
-      current.includes(fmt) ? current.filter((f) => f !== fmt) : [...current, fmt]
     );
   };
 
@@ -116,7 +108,7 @@ export default function FilterDrawer({
           </div>
         </div>
 
-        {/* Column 3: Semester + Format */}
+        {/* Column 3: Semester */}
         <div className="flex flex-col gap-4">
           <div>
             <label className={labelClass} style={labelStyle}>Semester</label>
@@ -140,23 +132,6 @@ export default function FilterDrawer({
                   </button>
                 );
               })}
-            </div>
-          </div>
-
-          <div>
-            <label className={labelClass} style={labelStyle}>File Format</label>
-            <div className="flex flex-col gap-2">
-              {FORMAT_OPTIONS.map((fmt) => (
-                <label key={fmt} className="flex items-center gap-2 text-[13px] cursor-pointer" style={{ color: "#615d59" }}>
-                  <input
-                    type="checkbox"
-                    checked={filters.formats.includes(fmt)}
-                    onChange={() => toggleFormat(fmt)}
-                    className="w-3.5 h-3.5 rounded accent-primary-600 cursor-pointer"
-                  />
-                  {fmt}
-                </label>
-              ))}
             </div>
           </div>
         </div>

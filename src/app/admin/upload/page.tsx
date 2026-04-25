@@ -40,7 +40,7 @@ function UploadFormInner() {
   const [examType,   setExamType]   = useState<ExamType | "">("");
   const [courseType, setCourseType] = useState<CourseType | "">("");
   const [courseCode, setCourseCode] = useState("");
-  const [year,       setYear]       = useState(2024);
+  const [year,       setYear]       = useState<number | null>(2024);
   const [semester,   setSemester]   = useState(1);
   const [fileFormat, setFileFormat] = useState<FileFormat>("PDF");
   const [fileSize,   setFileSize]   = useState("");
@@ -212,7 +212,13 @@ function UploadFormInner() {
 
             <div>
               <label className={labelClass} style={labelStyle}>Year</label>
-              <select value={year} onChange={(e) => setYear(parseInt(e.target.value))} className={inputClass} style={inputStyle}>
+              <select
+                value={year ?? ""}
+                onChange={(e) => setYear(e.target.value ? parseInt(e.target.value, 10) : null)}
+                className={inputClass}
+                style={inputStyle}
+              >
+                <option value="">Year not set</option>
                 {Array.from({ length: 15 }, (_, i) => 2024 - i).map((y) => (
                   <option key={y} value={y}>{y}</option>
                 ))}

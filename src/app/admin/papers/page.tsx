@@ -13,6 +13,10 @@ const cardStyle = {
   boxShadow: "0px 0.175px 1.04px rgba(0,0,0,0.01), 0px 0.8px 2.925px rgba(0,0,0,0.02), 0px 4px 18px rgba(0,0,0,0.04)",
 };
 
+function formatYear(year: AdminPaper["year"]): string {
+  return typeof year === "number" && Number.isFinite(year) ? String(year) : "Year not set";
+}
+
 function ConfirmModal({
   title, message, danger, onConfirm, onCancel,
 }: {
@@ -64,8 +68,8 @@ export default function AdminPapersPage() {
     });
 
     list.sort((a, b) => {
-      let av: string | number = a[sortKey] as string | number;
-      let bv: string | number = b[sortKey] as string | number;
+      let av: string | number = (sortKey === "year" ? a.year ?? Number.NEGATIVE_INFINITY : a[sortKey]) as string | number;
+      let bv: string | number = (sortKey === "year" ? b.year ?? Number.NEGATIVE_INFINITY : b[sortKey]) as string | number;
       if (typeof av === "string") av = av.toLowerCase();
       if (typeof bv === "string") bv = bv.toLowerCase();
       return sortAsc ? (av > bv ? 1 : -1) : (av < bv ? 1 : -1);
@@ -271,7 +275,7 @@ export default function AdminPapersPage() {
                     <td className="px-3 py-3">
                       <span className={`text-[11px] font-semibold px-2 py-0.5 rounded-full ${deptC.bg} ${deptC.text}`}>{p.department}</span>
                     </td>
-                    <td className="px-3 py-3 text-[13px]" style={{ color: "#615d59" }}>{p.year}</td>
+                    <td className="px-3 py-3 text-[13px]" style={{ color: "#615d59" }}>{formatYear(p.year)}</td>
                     <td className="px-3 py-3 text-[13px]" style={{ color: "#615d59" }}>{formatDl(p.downloads)}</td>
                     <td className="px-3 py-3 text-[13px]" style={{ color: "#a39e98" }}>{p.addedDate}</td>
                     <td className="px-3 py-3">

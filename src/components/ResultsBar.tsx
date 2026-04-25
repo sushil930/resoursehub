@@ -31,9 +31,9 @@ export default function ResultsBar({ count, view, onViewChange, activeTags }: Re
               onClick={() => onViewChange(v)}
               className={`w-8 h-7 flex items-center justify-center transition-colors duration-150 cursor-pointer ${
                 view === v
-                  ? "bg-primary-600 text-white"
-                  : "hover:text-primary-600"
-              } ${i > 0 ? "" : ""}`}
+                  ? "bg-[#0075de] text-white"
+                  : "hover:text-[#0075de]"
+              }`}
               style={view !== v ? { color: "#a39e98" } : {}}
               aria-label={`${v} view`}
             >
@@ -63,9 +63,9 @@ export default function ResultsBar({ count, view, onViewChange, activeTags }: Re
               onClick={tag.onRemove}
               className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold transition-colors duration-150 cursor-pointer hover:bg-primary-600 hover:text-white"
               style={{
-                background: "#eef2ff",
-                color: "#4f46e5",
-                letterSpacing: "0.05px",
+                background: "#f2f9ff",
+                color: "#097fe8",
+                letterSpacing: "0.125px",
               }}
             >
               {tag.label}
