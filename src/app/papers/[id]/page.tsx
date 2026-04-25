@@ -6,7 +6,6 @@ import ReactMarkdown from "react-markdown";
 import { getPaper, incrementDownloadCount } from "@/lib/db";
 import { Paper } from "@/lib/types";
 import { downloadPaperAsPdf } from "@/lib/pdf";
-import { renderMarkdownForExport } from "@/lib/markdown-export";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import MermaidDiagram from "@/components/MermaidDiagram";
@@ -45,7 +44,6 @@ export default function PaperDetailPage() {
   const [loading, setLoading] = useState(true);
   const [darkMode, setDarkMode] = useState(false);
   const [downloadingPdf, setDownloadingPdf] = useState(false);
-  const [downloadingDocx, setDownloadingDocx] = useState(false);
 
   useEffect(() => {
     if (!id) return;
@@ -80,38 +78,6 @@ export default function PaperDetailPage() {
       alert("Failed to generate PDF. Please try again.");
     } finally {
       setDownloadingPdf(false);
-    }
-  };
-
-  const handleDownloadDOCX = async () => {
-    if (!paper || !paper.content) return;
-    setDownloadingDocx(true);
-    try {
-      const renderedHtml = await renderMarkdownForExport(paper.content);
-
-      const res = await fetch("/api/export/docx", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ content: paper.content, html: renderedHtml, title: paper.title }),
-      });
-
-      if (!res.ok) throw new Error("Failed to generate DOCX");
-
-      const blob = await res.blob();
-      const url = window.URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `${paper.title.replace(/\s+/g, "_")}.docx`;
-      a.click();
-      window.URL.revokeObjectURL(url);
-
-      await incrementDownloadCount(paper.id);
-      setPaper((prev) => (prev ? { ...prev, downloads: prev.downloads + 1 } : prev));
-    } catch (error) {
-      console.error("DOCX generation failed:", error);
-      alert("Failed to generate DOCX. Please try again.");
-    } finally {
-      setDownloadingDocx(false);
     }
   };
 
@@ -210,7 +176,7 @@ export default function PaperDetailPage() {
             <aside className="min-w-0 h-fit xl:sticky xl:top-24 surface-raised rounded-xl border border-black/5 dark:border-white/10 shadow-card p-5 sm:p-6 animate-fade-in">
               <h2 className="text-lg font-bold tracking-heading text-slate-900 dark:text-white mb-2">Paper Tools</h2>
               <p className="text-sm text-warm-500 leading-relaxed mb-4">
-                Export this paper or copy a solver prompt in one click.
+                Download this paper as PDF or copy a solver prompt in one click.
               </p>
 
               <div className="flex flex-col gap-2.5">
@@ -227,13 +193,6 @@ export default function PaperDetailPage() {
                   className="w-full min-h-11 inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-primary-600 text-white font-semibold text-sm rounded-md hover:bg-primary-700 transition-colors disabled:opacity-70 disabled:cursor-not-allowed cursor-pointer"
                 >
                   {downloadingPdf ? "Generating PDF..." : "Download PDF"}
-                </button>
-                <button
-                  onClick={handleDownloadDOCX}
-                  disabled={!paper.content || downloadingDocx}
-                  className="w-full min-h-11 inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-white dark:bg-slate-800 text-slate-700 dark:text-white font-semibold text-sm rounded-md border border-black/10 dark:border-white/10 hover:border-black/20 transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
-                >
-                  {downloadingDocx ? "Generating DOCX..." : "Export DOCX"}
                 </button>
               </div>
 
