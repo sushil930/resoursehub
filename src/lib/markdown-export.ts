@@ -27,7 +27,7 @@ export async function renderMarkdownForExport(markdown: string): Promise<string>
   const container = document.createElement("div");
   container.innerHTML = parsedHtml;
 
-  const codeElements = Array.from(container.querySelectorAll("pre > code"));
+  const codeElements = Array.from(container.querySelectorAll<HTMLElement>("pre > code"));
   if (!codeElements.length) return container.innerHTML;
 
   const diagramBlocks = codeElements
@@ -47,6 +47,9 @@ export async function renderMarkdownForExport(markdown: string): Promise<string>
     startOnLoad: false,
     securityLevel: "strict",
     theme: "default",
+    // html2canvas drops labels embedded as foreignObject; force SVG-native text for exports.
+    htmlLabels: false,
+    markdownAutoWrap: false,
   });
 
   for (const [index, diagram] of diagramBlocks.entries()) {
