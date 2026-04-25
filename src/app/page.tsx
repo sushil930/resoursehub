@@ -73,6 +73,7 @@ export default function Home() {
           p.subject.toLowerCase().includes(q) ||
           p.department.toLowerCase().includes(q) ||
           (p.courseCode || "").toLowerCase().includes(q) ||
+          (p.courseType || "").toLowerCase().includes(q) ||
           p.topics.some((t) => t.toLowerCase().includes(q)) ||
           (hasKnownYear(p.year) ? String(p.year).includes(q) : "year not set".includes(q))
       );
