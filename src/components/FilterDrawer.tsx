@@ -14,12 +14,10 @@ interface FilterDrawerProps {
   onReset: () => void;
 }
 
-const labelClass = "text-[10px] font-semibold uppercase tracking-widest mb-1.5 block";
-const labelStyle = { color: "#a39e98" };
+const labelClass = "text-[10px] font-semibold uppercase tracking-widest mb-1.5 block text-[#a39e98] dark:text-slate-400";
 
 const selectClass =
-  "w-full px-3 py-2 rounded-lg text-[13px] bg-[#f6f5f4] dark:bg-slate-800 dark:text-slate-200 outline-none transition-all duration-150 focus:ring-2 focus:ring-primary-500/20 cursor-pointer";
-const selectStyle = { border: "1px solid rgba(0,0,0,0.09)", color: "rgba(0,0,0,0.85)" };
+  "w-full px-3 py-2 rounded-lg text-[13px] bg-[#f6f5f4] dark:bg-slate-800 text-slate-900 dark:text-slate-200 border border-black/[0.09] dark:border-white/[0.09] outline-none transition-all duration-150 focus:ring-2 focus:ring-primary-500/20 cursor-pointer";
 
 export default function FilterDrawer({
   open,
@@ -57,19 +55,18 @@ export default function FilterDrawer({
         {/* Column 1: Department + Course */}
         <div className="flex flex-col gap-4">
           <div>
-            <label className={labelClass} style={labelStyle}>Department</label>
+            <label className={labelClass}>Department</label>
             <select
               value={filters.department}
               onChange={(e) => onUpdateFilter("department", e.target.value as FilterState["department"])}
               className={selectClass}
-              style={selectStyle}
             >
-              <option value="">All Departments</option>
-              {DEPARTMENT_OPTIONS.map((d) => <option key={d} value={d}>{d}</option>)}
+              <option value="" className="bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-200">All Departments</option>
+              {DEPARTMENT_OPTIONS.map((d) => <option key={d} value={d} className="bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-200">{d}</option>)}
             </select>
           </div>
           <div>
-            <label className={labelClass} style={labelStyle}>Course</label>
+            <label className={labelClass}>Course</label>
             <select
               value={filters.courseType}
               onChange={(e) => {
@@ -77,17 +74,16 @@ export default function FilterDrawer({
                 onUpdateFilter("semesters", []);
               }}
               className={selectClass}
-              style={selectStyle}
             >
-              <option value="">All Courses</option>
-              {COURSE_TYPE_OPTIONS.map((c) => <option key={c} value={c}>{c}</option>)}
+              <option value="" className="bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-200">All Courses</option>
+              {COURSE_TYPE_OPTIONS.map((c) => <option key={c} value={c} className="bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-200">{c}</option>)}
             </select>
           </div>
         </div>
 
         {/* Column 2: Year Range */}
         <div>
-          <label className={labelClass} style={labelStyle}>Year Range</label>
+          <label className={labelClass}>Year Range</label>
           <div className="flex justify-between text-[12px] font-semibold mb-2 text-primary-600 dark:text-primary-400">
             <span>{filters.yearMin}</span>
             <span>{filters.yearMax}</span>
@@ -111,7 +107,7 @@ export default function FilterDrawer({
         {/* Column 3: Semester */}
         <div className="flex flex-col gap-4">
           <div>
-            <label className={labelClass} style={labelStyle}>Semester</label>
+            <label className={labelClass}>Semester</label>
             <div className="flex flex-wrap gap-1.5">
               {Array.from({ length: maxSemesters }, (_, i) => i + 1).map((sem) => {
                 const active = filters.semesters.includes(sem);
@@ -120,13 +116,10 @@ export default function FilterDrawer({
                     key={sem}
                     onClick={() => toggleSemester(sem)}
                     className={`w-8 h-8 flex items-center justify-center rounded-lg text-[12px] font-semibold transition-all duration-150 cursor-pointer ${
-                      active ? "bg-primary-600 text-white" : "hover:border-primary-400 hover:text-primary-600"
+                      active 
+                        ? "bg-primary-600 text-white" 
+                        : "bg-[#f6f5f4] dark:bg-slate-800 text-[#615d59] dark:text-slate-300 border border-black/[0.09] dark:border-white/[0.09] hover:border-primary-400 hover:text-primary-600 dark:hover:border-primary-400 dark:hover:text-primary-400"
                     }`}
-                    style={
-                      !active
-                        ? { background: "#f6f5f4", border: "1px solid rgba(0,0,0,0.09)", color: "#615d59" }
-                        : {}
-                    }
                   >
                     {sem}
                   </button>
@@ -138,17 +131,16 @@ export default function FilterDrawer({
 
         {/* Column 4: Sort */}
         <div>
-          <label className={labelClass} style={labelStyle}>Sort By</label>
+          <label className={labelClass}>Sort By</label>
           <select
             value={filters.sortBy}
             onChange={(e) => onUpdateFilter("sortBy", e.target.value as FilterState["sortBy"])}
             className={selectClass}
-            style={selectStyle}
           >
-            <option value="Newest">Newest</option>
-            <option value="Most Downloaded">Most Downloaded</option>
-            <option value="Relevance">Relevance</option>
-            <option value="A-Z">A – Z</option>
+            <option value="Newest" className="bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-200">Newest</option>
+            <option value="Most Downloaded" className="bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-200">Most Downloaded</option>
+            <option value="Relevance" className="bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-200">Relevance</option>
+            <option value="A-Z" className="bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-200">A – Z</option>
           </select>
         </div>
       </div>
@@ -160,8 +152,7 @@ export default function FilterDrawer({
       >
         <button
           onClick={onReset}
-          className="px-4 py-1.5 text-[13px] font-medium rounded-lg transition-colors duration-150 cursor-pointer hover:bg-[#f6f5f4]"
-          style={{ color: "#615d59" }}
+          className="px-4 py-1.5 text-[13px] font-medium rounded-lg transition-colors duration-150 cursor-pointer hover:bg-[#f6f5f4] dark:hover:bg-slate-800 text-[#615d59] dark:text-slate-300"
         >
           Reset All
         </button>
