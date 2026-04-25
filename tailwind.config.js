@@ -5,81 +5,75 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        // Primary indigo scale
+        // Cal.com grayscale palette
         primary: {
-          50:  '#eef2ff',
-          100: '#e0e7ff',
-          200: '#c7d2fe',
-          300: '#a5b4fc',
-          400: '#818cf8',
-          500: '#6366f1',
-          600: '#4f46e5',
-          700: '#4338ca',
-          800: '#3730a3',
-          900: '#312e81',
+          50:  '#f5f5f5',
+          100: '#e5e5e5',
+          200: '#d4d4d4',
+          300: '#a3a3a3',
+          400: '#737373',
+          500: '#525252',
+          600: '#242424',   // Primary CTA — Cal.com signature charcoal
+          700: '#1e1f23',
+          800: '#171717',
+          900: '#111111',   // Midnight — deepest text
         },
-        // Warm neutral scale (yellow-brown undertones, per DESIGN.md)
-        warm: {
-          white: '#f6f5f4',       // warm white — section alternation bg
-          dark:  '#31302e',       // warm dark surface
-          500:   '#615d59',       // secondary text / descriptions
-          300:   '#a39e98',       // placeholder / muted / disabled
-        },
+        // Mid-gray for secondary text
+        mid: '#898989',
         // Surface tokens
         surface: '#ffffff',
-        canvas:  '#f8f9fa',       // off-white page canvas
+        canvas:  '#ffffff',    // Pure white canvas per Cal.com
       },
       fontFamily: {
         sans: ['Inter', '-apple-system', 'system-ui', 'Segoe UI', 'Helvetica', 'Arial', 'sans-serif'],
       },
-      // Multi-layer shadow stacks with sub-0.05 opacity per DESIGN.md
+      // Cal.com multi-layered shadow system
       boxShadow: {
-        // 4-layer card shadow — "felt rather than seen"
+        // Level 2 — Ring + Soft (workhorse card shadow)
         'card': [
-          '0px 0.175px 1.04px rgba(0,0,0,0.01)',
-          '0px 0.8px 2.925px rgba(0,0,0,0.02)',
-          '0px 2.025px 7.847px rgba(0,0,0,0.027)',
-          '0px 4px 18px rgba(0,0,0,0.04)',
+          'rgba(19,19,22,0.7) 0px 1px 5px -4px',
+          'rgba(34,42,53,0.08) 0px 0px 0px 1px',
+          'rgba(34,42,53,0.05) 0px 4px 8px 0px',
         ].join(', '),
-        // 5-layer deep shadow for hover state
+        // Level 2 hover — deeper
         'card-hover': [
-          '0px 1px 3px rgba(0,0,0,0.01)',
-          '0px 3px 7px rgba(0,0,0,0.02)',
-          '0px 7px 15px rgba(0,0,0,0.02)',
-          '0px 14px 28px rgba(0,0,0,0.04)',
-          '0px 23px 52px rgba(0,0,0,0.05)',
+          'rgba(19,19,22,0.7) 0px 2px 8px -4px',
+          'rgba(34,42,53,0.10) 0px 0px 0px 1px',
+          'rgba(34,42,53,0.08) 0px 8px 16px 0px',
         ].join(', '),
-        // Navbar — subtle ambient
+        // Level 3 — Ring + Soft Alt
+        'card-alt': [
+          'rgba(36,36,36,0.7) 0px 1px 5px -4px',
+          'rgba(36,36,36,0.05) 0px 4px 8px',
+        ].join(', '),
+        // Level 5 — Soft Only
+        'soft': 'rgba(34,42,53,0.05) 0px 4px 8px',
+        // Navbar — subtle
         'nav': [
-          '0px 1px 2px rgba(0,0,0,0.02)',
-          '0px 2px 6px rgba(0,0,0,0.03)',
+          'rgba(34,42,53,0.08) 0px 0px 0px 1px',
+          'rgba(34,42,53,0.03) 0px 1px 2px',
         ].join(', '),
         // Dropdown drawer
         'dropdown': [
-          '0px 4px 6px rgba(0,0,0,0.03)',
-          '0px 10px 24px rgba(0,0,0,0.05)',
-          '0px 20px 48px rgba(0,0,0,0.04)',
+          'rgba(19,19,22,0.7) 0px 1px 5px -4px',
+          'rgba(34,42,53,0.08) 0px 0px 0px 1px',
+          'rgba(34,42,53,0.05) 0px 4px 8px',
+          'rgba(34,42,53,0.04) 0px 10px 24px',
         ].join(', '),
+        // Inset highlight for buttons
+        'inset-highlight': 'rgba(255,255,255,0.15) 0px 2px 0px inset',
       },
       letterSpacing: {
-        // Compressed display heads per DESIGN.md
-        'display':    '-2.125px',
-        'display-sm': '-1.875px',
-        'section':    '-1.5px',
-        'heading':    '-0.625px',
-        'card':       '-0.25px',
-        'body-lg':    '-0.125px',
-        // Badge micro-tracking
-        'badge':      '0.125px',
+        'tight-display': '-0.5px',
+        'tight':         '-0.25px',
       },
       borderRadius: {
         'pill': '9999px',
-        // Scale per DESIGN.md
-        'micro':  '4px',   // buttons, inputs
-        'sm':     '5px',   // list items, menus
-        'md':     '8px',   // small cards
-        'lg':     '12px',  // standard cards
-        'xl':     '16px',  // hero cards
+        'micro':  '4px',
+        'sm':     '6px',
+        'md':     '8px',
+        'lg':     '12px',
+        'xl':     '16px',
       },
       animation: {
         'fade-in-up': 'fadeInUp 280ms ease both',
@@ -87,7 +81,7 @@ module.exports = {
       },
       keyframes: {
         fadeInUp: {
-          '0%':   { opacity: '0', transform: 'translateY(10px)' },
+          '0%':   { opacity: '0', transform: 'translateY(8px)' },
           '100%': { opacity: '1', transform: 'translateY(0)' },
         },
         fadeIn: {

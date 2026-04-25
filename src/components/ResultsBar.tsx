@@ -12,9 +12,9 @@ export default function ResultsBar({ count, view, onViewChange, activeTags }: Re
     <div className="mb-5">
       <div className="flex items-center justify-between flex-wrap gap-3 mb-3">
         {/* Count */}
-        <span className="text-[13px]" style={{ color: "#a39e98" }}>
+        <span className="text-[13px] text-[#898989]">
           Showing{" "}
-          <strong className="font-bold" style={{ color: "rgba(0,0,0,0.85)" }}>
+          <strong className="font-bold text-[#242424] dark:text-white">
             {count}
           </strong>{" "}
           paper{count !== 1 && "s"}
@@ -23,18 +23,17 @@ export default function ResultsBar({ count, view, onViewChange, activeTags }: Re
         {/* View toggle */}
         <div
           className="flex overflow-hidden rounded-lg"
-          style={{ border: "1px solid rgba(0,0,0,0.09)" }}
+          style={{ boxShadow: "rgba(34,42,53,0.08) 0px 0px 0px 1px" }}
         >
-          {(["grid", "list"] as const).map((v, i) => (
+          {(["grid", "list"] as const).map((v) => (
             <button
               key={v}
               onClick={() => onViewChange(v)}
               className={`w-8 h-7 flex items-center justify-center transition-colors duration-150 cursor-pointer ${
                 view === v
-                  ? "bg-[#0075de] text-white"
-                  : "hover:text-[#0075de]"
+                  ? "bg-[#242424] text-white dark:bg-white dark:text-[#111]"
+                  : "text-[#898989] hover:text-[#242424] dark:hover:text-white"
               }`}
-              style={view !== v ? { color: "#a39e98" } : {}}
               aria-label={`${v} view`}
             >
               {v === "grid" ? (
@@ -61,12 +60,7 @@ export default function ResultsBar({ count, view, onViewChange, activeTags }: Re
             <button
               key={i}
               onClick={tag.onRemove}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold transition-colors duration-150 cursor-pointer hover:bg-primary-600 hover:text-white"
-              style={{
-                background: "#f2f9ff",
-                color: "#097fe8",
-                letterSpacing: "0.125px",
-              }}
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-semibold transition-colors duration-150 cursor-pointer bg-[#f5f5f5] text-[#525252] hover:bg-[#242424] hover:text-white dark:bg-white/5 dark:text-[#a3a3a3] dark:hover:bg-white dark:hover:text-[#111]"
             >
               {tag.label}
               <svg className="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">

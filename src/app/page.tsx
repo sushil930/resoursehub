@@ -211,7 +211,7 @@ export default function Home() {
         onReset={resetFilters}
       />
 
-      <div className="bg-[#f6f5f4] dark:bg-[#111214] min-h-screen pb-16 pt-[104px]">
+      <div className="bg-white dark:bg-[#111] min-h-screen pb-16 pt-[104px]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-8">
           {isLoading ? (
             <ResultsBarSkeleton />

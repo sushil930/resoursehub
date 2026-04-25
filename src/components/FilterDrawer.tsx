@@ -14,10 +14,14 @@ interface FilterDrawerProps {
   onReset: () => void;
 }
 
-const labelClass = "text-[10px] font-semibold uppercase tracking-widest mb-1.5 block text-[#a39e98] dark:text-slate-400";
+const labelClass = "text-[10px] font-semibold uppercase tracking-widest mb-1.5 block text-[#898989]";
 
 const selectClass =
-  "w-full px-3 py-2 rounded-lg text-[13px] bg-[#f6f5f4] dark:bg-slate-800 text-slate-900 dark:text-slate-200 border border-black/[0.09] dark:border-white/[0.09] outline-none transition-all duration-150 focus:ring-2 focus:ring-primary-500/20 cursor-pointer";
+  "w-full px-3 py-2 rounded-lg text-[13px] text-[#242424] dark:text-white bg-[#f5f5f5] dark:bg-white/5 outline-none transition-all duration-150 focus:ring-2 focus:ring-[#242424]/10 dark:focus:ring-white/10 cursor-pointer";
+
+const selectShadow = { boxShadow: "rgba(34,42,53,0.08) 0px 0px 0px 1px" };
+
+const optionClass = "bg-white dark:bg-[#222] text-[#242424] dark:text-white";
 
 export default function FilterDrawer({
   open,
@@ -39,14 +43,13 @@ export default function FilterDrawer({
 
   return (
     <div
-      className={`fixed left-0 right-0 bg-white dark:bg-slate-900 z-30 overflow-hidden transition-all duration-300 ease-in-out ${
+      className={`fixed left-0 right-0 bg-white dark:bg-[#1a1a1a] z-30 overflow-hidden transition-all duration-300 ease-in-out ${
         open ? "max-h-[420px] py-5 opacity-100" : "max-h-0 py-0 opacity-0"
       }`}
       style={{
         top: "calc(3.5rem + 40px)",
-        borderBottom: "1px solid rgba(0,0,0,0.07)",
         boxShadow: open
-          ? "0px 4px 6px rgba(0,0,0,0.03), 0px 10px 24px rgba(0,0,0,0.05), 0px 20px 48px rgba(0,0,0,0.04)"
+          ? "rgba(19,19,22,0.7) 0px 1px 5px -4px, rgba(34,42,53,0.08) 0px 0px 0px 1px, rgba(34,42,53,0.05) 0px 4px 8px, rgba(34,42,53,0.04) 0px 10px 24px"
           : "none",
       }}
     >
@@ -60,9 +63,10 @@ export default function FilterDrawer({
               value={filters.department}
               onChange={(e) => onUpdateFilter("department", e.target.value as FilterState["department"])}
               className={selectClass}
+              style={selectShadow}
             >
-              <option value="" className="bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-200">All Departments</option>
-              {DEPARTMENT_OPTIONS.map((d) => <option key={d} value={d} className="bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-200">{d}</option>)}
+              <option value="" className={optionClass}>All Departments</option>
+              {DEPARTMENT_OPTIONS.map((d) => <option key={d} value={d} className={optionClass}>{d}</option>)}
             </select>
           </div>
           <div>
@@ -74,9 +78,10 @@ export default function FilterDrawer({
                 onUpdateFilter("semesters", []);
               }}
               className={selectClass}
+              style={selectShadow}
             >
-              <option value="" className="bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-200">All Courses</option>
-              {COURSE_TYPE_OPTIONS.map((c) => <option key={c} value={c} className="bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-200">{c}</option>)}
+              <option value="" className={optionClass}>All Courses</option>
+              {COURSE_TYPE_OPTIONS.map((c) => <option key={c} value={c} className={optionClass}>{c}</option>)}
             </select>
           </div>
         </div>
@@ -84,7 +89,7 @@ export default function FilterDrawer({
         {/* Column 2: Year Range */}
         <div>
           <label className={labelClass}>Year Range</label>
-          <div className="flex justify-between text-[12px] font-semibold mb-2 text-primary-600 dark:text-primary-400">
+          <div className="flex justify-between text-[12px] font-semibold mb-2 text-[#242424] dark:text-white">
             <span>{filters.yearMin}</span>
             <span>{filters.yearMax}</span>
           </div>
@@ -92,14 +97,14 @@ export default function FilterDrawer({
             <input
               type="range" min={yearMinLimit} max={yearMaxLimit} value={filters.yearMin}
               onChange={(e) => onUpdateFilter("yearMin", Math.min(parseInt(e.target.value), filters.yearMax))}
-              className="w-full h-1 rounded-full accent-primary-600 cursor-pointer"
-              style={{ background: "#f6f5f4" }}
+              className="w-full h-1 rounded-full accent-[#242424] dark:accent-white cursor-pointer"
+              style={{ background: "#f5f5f5" }}
             />
             <input
               type="range" min={yearMinLimit} max={yearMaxLimit} value={filters.yearMax}
               onChange={(e) => onUpdateFilter("yearMax", Math.max(parseInt(e.target.value), filters.yearMin))}
-              className="w-full h-1 rounded-full accent-primary-600 cursor-pointer"
-              style={{ background: "#f6f5f4" }}
+              className="w-full h-1 rounded-full accent-[#242424] dark:accent-white cursor-pointer"
+              style={{ background: "#f5f5f5" }}
             />
           </div>
         </div>
@@ -116,10 +121,11 @@ export default function FilterDrawer({
                     key={sem}
                     onClick={() => toggleSemester(sem)}
                     className={`w-8 h-8 flex items-center justify-center rounded-lg text-[12px] font-semibold transition-all duration-150 cursor-pointer ${
-                      active 
-                        ? "bg-primary-600 text-white" 
-                        : "bg-[#f6f5f4] dark:bg-slate-800 text-[#615d59] dark:text-slate-300 border border-black/[0.09] dark:border-white/[0.09] hover:border-primary-400 hover:text-primary-600 dark:hover:border-primary-400 dark:hover:text-primary-400"
+                      active
+                        ? "bg-[#242424] text-white dark:bg-white dark:text-[#111]"
+                        : "bg-[#f5f5f5] dark:bg-white/5 text-[#525252] dark:text-[#a3a3a3] hover:text-[#242424] dark:hover:text-white"
                     }`}
+                    style={!active ? selectShadow : {}}
                   >
                     {sem}
                   </button>
@@ -136,11 +142,12 @@ export default function FilterDrawer({
             value={filters.sortBy}
             onChange={(e) => onUpdateFilter("sortBy", e.target.value as FilterState["sortBy"])}
             className={selectClass}
+            style={selectShadow}
           >
-            <option value="Newest" className="bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-200">Newest</option>
-            <option value="Most Downloaded" className="bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-200">Most Downloaded</option>
-            <option value="Relevance" className="bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-200">Relevance</option>
-            <option value="A-Z" className="bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-200">A – Z</option>
+            <option value="Newest" className={optionClass}>Newest</option>
+            <option value="Most Downloaded" className={optionClass}>Most Downloaded</option>
+            <option value="Relevance" className={optionClass}>Relevance</option>
+            <option value="A-Z" className={optionClass}>A – Z</option>
           </select>
         </div>
       </div>
@@ -148,17 +155,17 @@ export default function FilterDrawer({
       {/* Action row */}
       <div
         className="flex justify-end gap-3 mt-5 pt-4 max-w-7xl mx-auto px-4 sm:px-6"
-        style={{ borderTop: "1px solid rgba(0,0,0,0.06)" }}
+        style={{ borderTop: "1px solid rgba(34,42,53,0.06)" }}
       >
         <button
           onClick={onReset}
-          className="px-4 py-1.5 text-[13px] font-medium rounded-lg transition-colors duration-150 cursor-pointer hover:bg-[#f6f5f4] dark:hover:bg-slate-800 text-[#615d59] dark:text-slate-300"
+          className="px-4 py-1.5 text-[13px] font-medium rounded-lg transition-colors duration-150 cursor-pointer text-[#898989] hover:text-[#242424] dark:hover:text-white hover:bg-[#f5f5f5] dark:hover:bg-white/5"
         >
           Reset All
         </button>
         <button
           onClick={onApply}
-          className="px-5 py-1.5 text-[13px] font-semibold text-white bg-primary-600 rounded-[4px] hover:bg-primary-700 transition-colors duration-150 cursor-pointer"
+          className="px-5 py-1.5 text-[13px] font-semibold text-white bg-[#242424] dark:bg-white dark:text-[#111] rounded-md hover:opacity-80 transition-all duration-150 cursor-pointer"
         >
           Apply Filters
         </button>

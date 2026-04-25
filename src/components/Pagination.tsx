@@ -20,16 +20,13 @@ export default function Pagination({ currentPage, totalPages, onPageChange }: Pa
   return (
     <nav
       className="flex items-center justify-center gap-1.5 mt-8 pt-6"
-      style={{ borderTop: "1px solid rgba(0,0,0,0.06)" }}
+      style={{ borderTop: "1px solid rgba(34,42,53,0.06)" }}
       aria-label="Page navigation"
     >
       <button
         onClick={() => onPageChange(currentPage - 1)}
         disabled={currentPage === 1}
-        className={`${btnBase} disabled:opacity-30 disabled:cursor-not-allowed`}
-        style={{ color: "#a39e98" }}
-        onMouseEnter={(e) => { if (currentPage !== 1) (e.currentTarget as HTMLElement).style.background = "#f6f5f4"; }}
-        onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.background = ""; }}
+        className={`${btnBase} text-[#898989] hover:bg-[#f5f5f5] dark:hover:bg-white/5 disabled:opacity-30 disabled:cursor-not-allowed`}
         aria-label="Previous page"
       >
         <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -39,21 +36,18 @@ export default function Pagination({ currentPage, totalPages, onPageChange }: Pa
 
       {getRange().map((p, i) =>
         p === "..." ? (
-          <span key={`e${i}`} className="w-8 text-center text-[13px]" style={{ color: "#a39e98" }}>
+          <span key={`e${i}`} className="w-8 text-center text-[13px] text-[#898989]">
             …
           </span>
         ) : (
           <button
             key={p}
             onClick={() => onPageChange(p as number)}
-            className={`${btnBase} ${p === currentPage ? "bg-primary-600 text-white" : ""}`}
-            style={p !== currentPage ? { color: "#615d59" } : {}}
-            onMouseEnter={(e) => {
-              if (p !== currentPage) (e.currentTarget as HTMLElement).style.background = "#f6f5f4";
-            }}
-            onMouseLeave={(e) => {
-              if (p !== currentPage) (e.currentTarget as HTMLElement).style.background = "";
-            }}
+            className={`${btnBase} ${
+              p === currentPage
+                ? "bg-[#242424] text-white dark:bg-white dark:text-[#111]"
+                : "text-[#525252] dark:text-[#a3a3a3] hover:bg-[#f5f5f5] dark:hover:bg-white/5"
+            }`}
           >
             {p}
           </button>
@@ -63,10 +57,7 @@ export default function Pagination({ currentPage, totalPages, onPageChange }: Pa
       <button
         onClick={() => onPageChange(currentPage + 1)}
         disabled={currentPage === totalPages}
-        className={`${btnBase} disabled:opacity-30 disabled:cursor-not-allowed`}
-        style={{ color: "#a39e98" }}
-        onMouseEnter={(e) => { if (currentPage !== totalPages) (e.currentTarget as HTMLElement).style.background = "#f6f5f4"; }}
-        onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.background = ""; }}
+        className={`${btnBase} text-[#898989] hover:bg-[#f5f5f5] dark:hover:bg-white/5 disabled:opacity-30 disabled:cursor-not-allowed`}
         aria-label="Next page"
       >
         <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

@@ -24,10 +24,13 @@ function formatYear(year: Paper["year"]): string {
   return typeof year === "number" && Number.isFinite(year) ? String(year) : "Year not set";
 }
 
+const cardShadow = "rgba(19,19,22,0.7) 0px 1px 5px -4px, rgba(34,42,53,0.08) 0px 0px 0px 1px, rgba(34,42,53,0.05) 0px 4px 8px 0px";
+const cardHoverShadow = "rgba(19,19,22,0.7) 0px 2px 8px -4px, rgba(34,42,53,0.10) 0px 0px 0px 1px, rgba(34,42,53,0.08) 0px 8px 16px 0px";
+
 export default function PaperCard({ paper, bookmarked, onToggleBookmark, listView, index }: PaperCardProps) {
   const router = useRouter();
   const examColors = EXAM_TYPE_COLORS[paper.examType];
-  const deptColors = DEPT_COLORS[paper.department] || { bg: "bg-slate-50", text: "text-[#615d59]" };
+  const deptColors = DEPT_COLORS[paper.department] || { bg: "bg-[#f5f5f5] dark:bg-white/5", text: "text-[#525252] dark:text-[#a3a3a3]" };
   const courseCode = (paper.courseCode || "").trim();
   const [localDownloads, setLocalDownloads] = useState(paper.downloads);
   const [downloading, setDownloading] = useState(false);
@@ -53,26 +56,20 @@ export default function PaperCard({ paper, bookmarked, onToggleBookmark, listVie
   return (
     <article
       onClick={() => router.push(`/papers/${paper.id}`)}
-      className={`bg-white dark:bg-[#14161a] rounded-xl relative transition-all duration-200 cursor-pointer animate-fade-in-up group ${
+      className={`bg-white dark:bg-[#1a1a1a] rounded-xl relative transition-all duration-200 cursor-pointer animate-fade-in-up group ${
         listView ? "flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-5 p-4" : "flex flex-col p-5 h-full"
       }`}
       style={{
-        border: "1px solid rgba(0,0,0,0.1)",
-        boxShadow: "0px 0.175px 1.04px rgba(0,0,0,0.01), 0px 0.8px 2.925px rgba(0,0,0,0.02), 0px 2.025px 7.847px rgba(0,0,0,0.027), 0px 4px 18px rgba(0,0,0,0.04)",
+        boxShadow: cardShadow,
         animationDelay: `${index * 40}ms`,
         borderRadius: "12px",
       }}
       onMouseEnter={(e) => {
-        (e.currentTarget as HTMLElement).style.boxShadow =
-          "0px 1px 3px rgba(0,0,0,0.01), 0px 3px 7px rgba(0,0,0,0.02), 0px 7px 15px rgba(0,0,0,0.02), 0px 14px 28px rgba(0,0,0,0.04), 0px 23px 52px rgba(0,0,0,0.05)";
+        (e.currentTarget as HTMLElement).style.boxShadow = cardHoverShadow;
         (e.currentTarget as HTMLElement).style.transform = "translateY(-2px)";
-        (e.currentTarget as HTMLElement).style.borderColor = document.documentElement.classList.contains("dark")
-          ? "rgba(255,255,255,0.10)"
-          : "rgba(0,0,0,0.10)";
       }}
       onMouseLeave={(e) => {
-        (e.currentTarget as HTMLElement).style.boxShadow =
-          "0px 0.175px 1.04px rgba(0,0,0,0.01), 0px 0.8px 2.925px rgba(0,0,0,0.02), 0px 2.025px 7.847px rgba(0,0,0,0.027), 0px 4px 18px rgba(0,0,0,0.04)";
+        (e.currentTarget as HTMLElement).style.boxShadow = cardShadow;
         (e.currentTarget as HTMLElement).style.transform = "translateY(0)";
       }}
     >
@@ -83,8 +80,8 @@ export default function PaperCard({ paper, bookmarked, onToggleBookmark, listVie
         }}
         className={`absolute top-3.5 right-3.5 w-7 h-7 flex items-center justify-center rounded-lg transition-colors duration-150 cursor-pointer z-10 ${
           bookmarked
-            ? "text-amber-500"
-            : "text-slate-300 dark:text-slate-600 hover:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-900/10"
+            ? "text-[#242424] dark:text-white"
+            : "text-[#d4d4d4] dark:text-[#525252] hover:text-[#242424] dark:hover:text-white hover:bg-[#f5f5f5] dark:hover:bg-white/5"
         }`}
         aria-label={bookmarked ? "Remove bookmark" : "Add bookmark"}
       >
@@ -102,27 +99,25 @@ export default function PaperCard({ paper, bookmarked, onToggleBookmark, listVie
       <div className={listView ? "flex flex-col gap-2 flex-1 min-w-0 pr-8 sm:pr-0" : "flex flex-col gap-2.5 flex-1"}>
         <div className="flex items-center gap-1.5 flex-wrap">
           <span
-            className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold ${examColors.bg} ${examColors.text}`}
-            style={{ letterSpacing: "0.125px" }}
+            className={`inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold ${examColors.bg} ${examColors.text}`}
           >
             {paper.examType}
           </span>
           <span
-            className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold ${deptColors.bg} ${deptColors.text}`}
-            style={{ letterSpacing: "0.125px" }}
+            className={`inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold ${deptColors.bg} ${deptColors.text}`}
           >
             {paper.department}
           </span>
         </div>
 
         <h3
-          className="text-[15px] font-bold leading-snug pr-7 text-slate-900 dark:text-[rgba(240,238,234,0.92)]"
+          className="text-[15px] font-bold leading-snug pr-7 text-[#242424] dark:text-white"
           style={{ letterSpacing: "-0.25px" }}
         >
           {paper.title}
         </h3>
 
-        <div className="flex items-center gap-2 flex-wrap text-[12px]" style={{ color: "#a39e98" }}>
+        <div className="flex items-center gap-2 flex-wrap text-[12px] text-[#898989]">
           <span className="inline-flex items-center gap-1">
             <svg className="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
@@ -132,7 +127,7 @@ export default function PaperCard({ paper, bookmarked, onToggleBookmark, listVie
             </svg>
             {formatYear(paper.year)}
           </span>
-          <span className="w-0.5 h-0.5 rounded-full bg-[#a39e98]" />
+          <span className="w-0.5 h-0.5 rounded-full bg-[#d4d4d4] dark:bg-[#525252]" />
           <span className="inline-flex items-center gap-1">
             <svg className="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
@@ -140,7 +135,7 @@ export default function PaperCard({ paper, bookmarked, onToggleBookmark, listVie
             </svg>
             Sem {paper.semester}
           </span>
-          <span className="w-0.5 h-0.5 rounded-full bg-[#a39e98]" />
+          <span className="w-0.5 h-0.5 rounded-full bg-[#d4d4d4] dark:bg-[#525252]" />
           <span className="inline-flex items-center gap-1">
             <svg className="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
@@ -154,18 +149,14 @@ export default function PaperCard({ paper, bookmarked, onToggleBookmark, listVie
           {paper.topics.slice(0, 4).map((t) => (
             <span
               key={t}
-              className="px-1.5 py-0.5 text-[11px] font-medium rounded-full transition-colors duration-150 bg-[#f6f5f4] text-[#615d59] hover:bg-primary-50 hover:text-primary-700 dark:bg-white/5 dark:text-white/55 dark:hover:bg-primary-900/20 dark:hover:text-primary-300"
-              style={{
-                letterSpacing: "0.05px",
-              }}
+              className="px-1.5 py-0.5 text-[11px] font-medium rounded-md transition-colors duration-150 bg-[#f5f5f5] text-[#525252] hover:bg-[#e5e5e5] hover:text-[#242424] dark:bg-white/5 dark:text-[#898989] dark:hover:bg-white/10 dark:hover:text-white"
             >
               {t}
             </span>
           ))}
           {paper.topics.length > 4 && (
-            <span 
-              className="px-1.5 py-0.5 text-[11px] font-medium rounded-full bg-[#f6f5f4] text-[#a39e98] dark:bg-white/5 dark:text-white/40" 
-              style={{ letterSpacing: "0.05px" }}
+            <span
+              className="px-1.5 py-0.5 text-[11px] font-medium rounded-md bg-[#f5f5f5] text-[#a3a3a3] dark:bg-white/5 dark:text-[#525252]"
             >
               +{paper.topics.length - 4}
             </span>
@@ -175,12 +166,13 @@ export default function PaperCard({ paper, bookmarked, onToggleBookmark, listVie
 
       <div
         className={`flex justify-between gap-3 ${
-          listView 
-            ? "items-center sm:items-end sm:flex-col shrink-0 sm:ml-auto w-full sm:w-auto mt-2 sm:mt-0 pt-3 sm:pt-0 border-t border-slate-900/5 dark:border-white/5 sm:border-t-0" 
-            : "items-center mt-3 pt-3 border-t border-slate-900/5 dark:border-white/5"
+          listView
+            ? "items-center sm:items-end sm:flex-col shrink-0 sm:ml-auto w-full sm:w-auto mt-2 sm:mt-0 pt-3 sm:pt-0 sm:border-t-0"
+            : "items-center mt-3 pt-3"
         }`}
+        style={{ borderTop: "1px solid rgba(34,42,53,0.06)" }}
       >
-        <div className="flex items-center gap-3" style={{ color: "#a39e98" }}>
+        <div className="flex items-center gap-3 text-[#898989]">
           <span className="inline-flex items-center gap-1 text-[11px]">
             <svg className="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
@@ -194,7 +186,8 @@ export default function PaperCard({ paper, bookmarked, onToggleBookmark, listVie
         <button
           onClick={handleDownloadClick}
           disabled={downloading}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#0075de] text-white text-[12px] font-semibold rounded-[4px] transition-colors duration-150 cursor-pointer hover:bg-[#005bab] active:scale-95 disabled:opacity-70 disabled:cursor-not-allowed"
+          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-[#242424] dark:bg-white text-white dark:text-[#111] text-[12px] font-semibold rounded-md transition-all duration-150 cursor-pointer hover:opacity-80 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
+          style={{ boxShadow: "rgba(255,255,255,0.15) 0px 2px 0px inset" }}
         >
           <svg className="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />

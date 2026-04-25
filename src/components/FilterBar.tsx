@@ -27,8 +27,10 @@ const chipIcons: Record<string, React.ReactNode> = {
 export default function FilterBar({ activeExam, onExamChange, drawerOpen, onToggleDrawer }: FilterBarProps) {
   return (
     <div
-      className="fixed top-14 left-0 right-0 bg-white dark:bg-slate-900 z-40 px-4 sm:px-6 py-2 flex items-center gap-2.5"
-      style={{ borderBottom: "1px solid rgba(0,0,0,0.07)" }}
+      className="fixed top-14 left-0 right-0 bg-white dark:bg-[#111] z-40 px-4 sm:px-6 py-2 flex items-center gap-2.5"
+      style={{
+        boxShadow: "rgba(34,42,53,0.06) 0px 1px 0px",
+      }}
     >
       {/* Exam type chips */}
       <div
@@ -41,12 +43,12 @@ export default function FilterBar({ activeExam, onExamChange, drawerOpen, onTogg
             <button
               key={exam}
               onClick={() => onExamChange(exam)}
-              className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[12px] font-semibold whitespace-nowrap transition-all duration-150 cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-[12px] font-semibold whitespace-nowrap transition-all duration-150 cursor-pointer ${
                 isActive
-                  ? "bg-primary-600 text-white"
-                  : "bg-[#f6f5f4] dark:bg-slate-800 text-[#615d59] dark:text-slate-400 hover:bg-primary-50 hover:text-primary-700"
+                  ? "bg-[#242424] text-white dark:bg-white dark:text-[#111]"
+                  : "text-[#898989] hover:text-[#242424] dark:hover:text-white hover:bg-[#f5f5f5] dark:hover:bg-white/5"
               }`}
-              style={!isActive ? { border: "1px solid rgba(0,0,0,0.08)" } : {}}
+              style={!isActive ? { boxShadow: "rgba(34,42,53,0.08) 0px 0px 0px 1px" } : {}}
             >
               {chipIcons[exam]}
               {exam}
@@ -58,11 +60,12 @@ export default function FilterBar({ activeExam, onExamChange, drawerOpen, onTogg
       {/* Advanced filter button */}
       <button
         onClick={onToggleDrawer}
-        className={`inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-[12px] font-semibold whitespace-nowrap shrink-0 transition-all duration-150 cursor-pointer ${
+        className={`inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-[12px] font-semibold whitespace-nowrap shrink-0 transition-all duration-150 cursor-pointer ${
           drawerOpen
-            ? "bg-primary-600 text-white"
-            : "bg-primary-50 dark:bg-primary-900/20 text-primary-600 dark:text-primary-400 hover:bg-primary-600 hover:text-white"
+            ? "bg-[#242424] text-white dark:bg-white dark:text-[#111]"
+            : "text-[#242424] dark:text-white hover:bg-[#f5f5f5] dark:hover:bg-white/5"
         }`}
+        style={!drawerOpen ? { boxShadow: "rgba(34,42,53,0.08) 0px 0px 0px 1px" } : {}}
       >
         <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
           <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" />
