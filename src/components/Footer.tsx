@@ -82,6 +82,12 @@ export default function Footer() {
                 >
                   Browse All Papers
                 </Link>
+                <Link
+                  href="/contributions"
+                  className="text-[13px] w-fit text-[#737373] transition-colors duration-150 hover:text-[#242424] dark:hover:text-white"
+                >
+                  Contributors
+                </Link>
                 <button
                   onClick={() => setIsRequestModalOpen(true)}
                   className="text-[13px] w-fit text-left text-[#737373] transition-colors duration-150 hover:text-[#242424] dark:hover:text-white cursor-pointer"

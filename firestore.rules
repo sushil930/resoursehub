@@ -33,6 +33,12 @@ service cloud.firestore {
       allow read, update, delete: if isAdminUser();
     }
     
+    // Contributors collection
+    match /contributors/{document=**} {
+      allow read: if true;
+      allow write: if isAdminUser();
+    }
+    
     // Secure default (deny all other collections)
     match /{document=**} {
       allow read, write: if false;
