@@ -68,17 +68,9 @@ export default function ContributionsPage() {
     });
   };
 
-  // Group by first letter
-  const grouped = useMemo(() => {
-    const map = new Map<string, Contributor[]>();
-    [...contributors]
-      .sort((a, b) => a.name.localeCompare(b.name))
-      .forEach((c) => {
-        const letter = c.name[0]?.toUpperCase() || "#";
-        if (!map.has(letter)) map.set(letter, []);
-        map.get(letter)!.push(c);
-      });
-    return map;
+  // Sort alphabetically
+  const sortedContributors = useMemo(() => {
+    return [...contributors].sort((a, b) => a.name.localeCompare(b.name));
   }, [contributors]);
 
   return (
@@ -174,7 +166,7 @@ export default function ContributionsPage() {
       {/* Contributors Grid */}
       <section className="max-w-4xl mx-auto px-4 sm:px-6 pb-20">
         {isLoading ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
             {Array.from({ length: 6 }).map((_, i) => (
               <div
                 key={i}
@@ -203,63 +195,49 @@ export default function ContributionsPage() {
             <p className="text-[13px] text-[#737373] mt-1">Check back soon!</p>
           </div>
         ) : (
-          <div className="flex flex-col gap-8">
-            {Array.from(grouped.entries()).map(([letter, group]) => (
-              <div key={letter}>
-                {/* Letter divider */}
-                <div className="flex items-center gap-3 mb-4">
-                  <span className="text-[11px] font-bold uppercase tracking-widest text-[#a3a3a3] dark:text-[#525252]">
-                    {letter}
-                  </span>
-                  <div className="flex-1 h-px bg-[#f5f5f5] dark:bg-white/5" />
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
+            {sortedContributors.map((contributor, idx) => {
+              const color = nameToColor(contributor.name);
+              return (
+                <div
+                  key={contributor.id}
+                  className="group bg-white dark:bg-[#1a1a1a] rounded-xl p-4 transition-all duration-200 hover:translate-y-[-2px] animate-fade-in-up"
+                  style={{
+                    boxShadow: cardShadow,
+                    animationDelay: `${(idx % 12) * 30}ms`,
+                  }}
+                >
+                  <div className="flex items-center gap-3">
+                    {/* Avatar */}
+                    <div
+                      className="w-10 h-10 rounded-full flex items-center justify-center text-[13px] font-bold shrink-0 transition-transform duration-200 group-hover:scale-110"
+                      style={{ backgroundColor: color.bg, color: color.text }}
+                    >
+                      {getInitials(contributor.name)}
+                    </div>
+
+                    <div className="min-w-0 flex-1">
+                      <p className="text-[14px] font-semibold text-[#242424] dark:text-white truncate">
+                        {contributor.name}
+                      </p>
+                      {(contributor.department || contributor.course) && (
+                        <p className="text-[11px] text-[#737373] mt-0.5 truncate">
+                          {[contributor.course, contributor.department].filter(Boolean).join(" · ")}
+                        </p>
+                      )}
+                    </div>
+
+                    {/* Thank you icon */}
+                    <svg
+                      className="w-4 h-4 text-[#d4d4d4] dark:text-[#525252] group-hover:text-[#242424] dark:group-hover:text-white transition-colors shrink-0"
+                      viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
+                    >
+                      <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+                    </svg>
+                  </div>
                 </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                  {group.map((contributor, idx) => {
-                    const color = nameToColor(contributor.name);
-                    return (
-                      <div
-                        key={contributor.id}
-                        className="group bg-white dark:bg-[#1a1a1a] rounded-xl p-4 transition-all duration-200 hover:translate-y-[-2px] animate-fade-in-up"
-                        style={{
-                          boxShadow: cardShadow,
-                          animationDelay: `${idx * 30}ms`,
-                        }}
-                      >
-                        <div className="flex items-center gap-3">
-                          {/* Avatar */}
-                          <div
-                            className="w-10 h-10 rounded-full flex items-center justify-center text-[13px] font-bold shrink-0 transition-transform duration-200 group-hover:scale-110"
-                            style={{ backgroundColor: color.bg, color: color.text }}
-                          >
-                            {getInitials(contributor.name)}
-                          </div>
-
-                          <div className="min-w-0 flex-1">
-                            <p className="text-[14px] font-semibold text-[#242424] dark:text-white truncate">
-                              {contributor.name}
-                            </p>
-                            {(contributor.department || contributor.course) && (
-                              <p className="text-[11px] text-[#737373] mt-0.5 truncate">
-                                {[contributor.course, contributor.department].filter(Boolean).join(" · ")}
-                              </p>
-                            )}
-                          </div>
-
-                          {/* Thank you icon */}
-                          <svg
-                            className="w-4 h-4 text-[#d4d4d4] dark:text-[#525252] group-hover:text-[#242424] dark:group-hover:text-white transition-colors shrink-0"
-                            viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
-                          >
-                            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
-                          </svg>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
 
