@@ -53,7 +53,7 @@ function UploadFormInner() {
   const [errors,     setErrors]     = useState<Record<string, string>>({});
   const [saved,      setSaved]      = useState(false);
 
-  const maxSem = courseType ? SEMESTERS_BY_COURSE[courseType as CourseType] : 8;
+  const maxSem = (courseType ? SEMESTERS_BY_COURSE[courseType as CourseType] : 8) || 8;
 
   // Pre-fill for edit mode
   useEffect(() => {
@@ -182,10 +182,17 @@ function UploadFormInner() {
 
               <div>
                 <label className={labelClass} style={labelStyle}>Department <span className="text-red-400">*</span></label>
-                <select value={department} onChange={(e) => setDepartment(e.target.value as Department)} className={inputClass} style={inputStyle}>
-                  <option value="">Select…</option>
-                  {DEPARTMENT_OPTIONS.map((d) => <option key={d} value={d}>{d}</option>)}
-                </select>
+                <input
+                  list="departmentList"
+                  value={department}
+                  onChange={(e) => setDepartment(e.target.value as Department)}
+                  className={inputClass}
+                  style={inputStyle}
+                  placeholder="Select or type..."
+                />
+                <datalist id="departmentList">
+                  {DEPARTMENT_OPTIONS.map((d) => <option key={d} value={d} />)}
+                </datalist>
                 {errors.department && <p className="text-[11px] text-red-500 mt-1">{errors.department}</p>}
               </div>
 
@@ -199,10 +206,17 @@ function UploadFormInner() {
 
               <div>
                 <label className={labelClass} style={labelStyle}>Course Type</label>
-                <select value={courseType} onChange={(e) => { setCourseType(e.target.value as CourseType); setSemester(1); }} className={inputClass} style={inputStyle}>
-                  <option value="">Select…</option>
-                  {COURSE_TYPE_OPTIONS.map((c) => <option key={c} value={c}>{c}</option>)}
-                </select>
+                <input
+                  list="courseTypeList"
+                  value={courseType}
+                  onChange={(e) => { setCourseType(e.target.value as CourseType); setSemester(1); }}
+                  className={inputClass}
+                  style={inputStyle}
+                  placeholder="Select or type..."
+                />
+                <datalist id="courseTypeList">
+                  {COURSE_TYPE_OPTIONS.map((c) => <option key={c} value={c} />)}
+                </datalist>
               </div>
 
               <div>
