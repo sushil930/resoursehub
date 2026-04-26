@@ -146,17 +146,17 @@ function UploadFormInner() {
   // Pre-fill for edit mode
   useEffect(() => {
     if (editPaper) {
-      setTitle(editPaper.title);
-      setSubject(editPaper.subject);
-      setDepartment(editPaper.department);
-      setExamType(editPaper.examType);
-      setCourseType(editPaper.courseType);
-      setCourseCode(editPaper.courseCode);
-      setYear(editPaper.year);
-      setSemester(editPaper.semester);
-      setFileFormat(editPaper.fileFormat);
-      setFileSize(editPaper.fileSize);
-      setTopics(editPaper.topics);
+      setTitle(editPaper.title || "");
+      setSubject(editPaper.subject || "");
+      setDepartment(editPaper.department || "");
+      setExamType(editPaper.examType || "");
+      setCourseType(editPaper.courseType || "");
+      setCourseCode(editPaper.courseCode || "");
+      setYear(editPaper.year ?? 2024);
+      setSemester(editPaper.semester || 1);
+      setFileFormat(editPaper.fileFormat || "PDF");
+      setFileSize(editPaper.fileSize || "0 MB");
+      setTopics(editPaper.topics || []);
       setContent(editPaper.content || "");
     }
   }, [editPaper]);
@@ -184,12 +184,19 @@ function UploadFormInner() {
     e.preventDefault();
     if (!validate()) return;
     const payload = {
-      title, subject,
+      title: title || "", 
+      subject: subject || "",
       department: department as Department,
       examType:   (examType || "Class Test") as ExamType,
       courseType: (courseType || "BCA") as CourseType,
-      courseCode, year, semester, fileFormat,
-      fileSize: fileSize || "0 MB", topics, content, downloads: editPaper?.downloads ?? 0,
+      courseCode: courseCode || "", 
+      year: year ?? 2024, 
+      semester: semester || 1, 
+      fileFormat: fileFormat || "PDF",
+      fileSize: fileSize || "0 MB", 
+      topics: topics || [], 
+      content: content || "", 
+      downloads: editPaper?.downloads ?? 0,
       addedDate: editPaper?.addedDate ?? new Date().toISOString().split("T")[0],
       status: editPaper?.status ?? "active",
       uploadedBy: "admin",
