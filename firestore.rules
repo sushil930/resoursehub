@@ -24,7 +24,12 @@ service cloud.firestore {
     // Papers collection
     match /questionPapers/{document=**} {
       allow read: if true;
-      allow write: if isAdminUser();
+      allow create, delete: if isAdminUser();
+      allow update: if isAdminUser() || 
+        (
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['downloads']) &&
+          request.resource.data.downloads == resource.data.downloads + 1
+        );
     }
     
     // Paper requests from the public site
