@@ -12,7 +12,7 @@ export default function ResultsBar({ count, view, onViewChange, activeTags }: Re
     <div className="mb-5">
       <div className="flex items-center justify-between flex-wrap gap-3 mb-3">
         {/* Count */}
-        <span className="text-[13px] text-[#898989]">
+        <span className="text-[13px] text-[#737373]">
           Showing{" "}
           <strong className="font-bold text-[#242424] dark:text-white">
             {count}
@@ -32,7 +32,7 @@ export default function ResultsBar({ count, view, onViewChange, activeTags }: Re
               className={`w-8 h-7 flex items-center justify-center transition-colors duration-150 cursor-pointer ${
                 view === v
                   ? "bg-[#242424] text-white dark:bg-white dark:text-[#111]"
-                  : "text-[#898989] hover:text-[#242424] dark:hover:text-white"
+                  : "text-[#737373] hover:text-[#242424] dark:hover:text-white"
               }`}
               aria-label={`${v} view`}
             >
@@ -60,6 +60,7 @@ export default function ResultsBar({ count, view, onViewChange, activeTags }: Re
             <button
               key={i}
               onClick={tag.onRemove}
+              aria-label={`Remove filter: ${tag.label}`}
               className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-semibold transition-colors duration-150 cursor-pointer bg-[#f5f5f5] text-[#525252] hover:bg-[#242424] hover:text-white dark:bg-white/5 dark:text-[#a3a3a3] dark:hover:bg-white dark:hover:text-[#111]"
             >
               {tag.label}

@@ -60,6 +60,10 @@ export default function PaperCard({ paper, bookmarked, onToggleBookmark, listVie
   return (
     <article
       onClick={() => router.push(`/papers/${paper.id}`)}
+      onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); router.push(`/papers/${paper.id}`); } }}
+      tabIndex={0}
+      role="link"
+      aria-label={`View ${paper.title}`}
       className={`bg-white dark:bg-[#1a1a1a] rounded-xl relative transition-all duration-200 cursor-pointer animate-fade-in-up group ${
         listView ? "flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-5 p-4" : "flex flex-col p-5 h-full"
       }`}
@@ -121,7 +125,7 @@ export default function PaperCard({ paper, bookmarked, onToggleBookmark, listVie
           {paper.title}
         </h3>
 
-        <div className="flex items-center gap-2 flex-wrap text-[12px] text-[#898989]">
+        <div className="flex items-center gap-2 flex-wrap text-[12px] text-[#737373]">
           <span className="inline-flex items-center gap-1">
             <svg className="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
@@ -153,7 +157,7 @@ export default function PaperCard({ paper, bookmarked, onToggleBookmark, listVie
           {paper.topics.slice(0, 4).map((t) => (
             <span
               key={t}
-              className="px-1.5 py-0.5 text-[11px] font-medium rounded-md transition-colors duration-150 bg-[#f5f5f5] text-[#525252] hover:bg-[#e5e5e5] hover:text-[#242424] dark:bg-white/5 dark:text-[#898989] dark:hover:bg-white/10 dark:hover:text-white"
+              className="px-1.5 py-0.5 text-[11px] font-medium rounded-md transition-colors duration-150 bg-[#f5f5f5] text-[#525252] hover:bg-[#e5e5e5] hover:text-[#242424] dark:bg-white/5 dark:text-[#737373] dark:hover:bg-white/10 dark:hover:text-white"
             >
               {t}
             </span>
@@ -176,7 +180,7 @@ export default function PaperCard({ paper, bookmarked, onToggleBookmark, listVie
         }`}
         style={{ borderTop: "1px solid rgba(34,42,53,0.06)" }}
       >
-        <div className="flex items-center gap-3 text-[#898989]">
+        <div className="flex items-center gap-3 text-[#737373]">
           <span className="inline-flex items-center gap-1 text-[11px]">
             <svg className="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
@@ -192,6 +196,7 @@ export default function PaperCard({ paper, bookmarked, onToggleBookmark, listVie
           disabled={downloading}
           className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-[#242424] dark:bg-white text-white dark:text-[#111] text-[12px] font-semibold rounded-md transition-all duration-150 cursor-pointer hover:opacity-80 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
           style={{ boxShadow: "rgba(255,255,255,0.15) 0px 2px 0px inset" }}
+          aria-label={`Download ${paper.title} as PDF`}
         >
           <svg className="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />

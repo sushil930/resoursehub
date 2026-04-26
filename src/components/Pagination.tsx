@@ -26,7 +26,7 @@ export default function Pagination({ currentPage, totalPages, onPageChange }: Pa
       <button
         onClick={() => onPageChange(currentPage - 1)}
         disabled={currentPage === 1}
-        className={`${btnBase} text-[#898989] hover:bg-[#f5f5f5] dark:hover:bg-white/5 disabled:opacity-30 disabled:cursor-not-allowed`}
+        className={`${btnBase} text-[#737373] hover:bg-[#f5f5f5] dark:hover:bg-white/5 disabled:opacity-30 disabled:cursor-not-allowed`}
         aria-label="Previous page"
       >
         <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -36,7 +36,7 @@ export default function Pagination({ currentPage, totalPages, onPageChange }: Pa
 
       {getRange().map((p, i) =>
         p === "..." ? (
-          <span key={`e${i}`} className="w-8 text-center text-[13px] text-[#898989]">
+          <span key={`e${i}`} className="w-8 text-center text-[13px] text-[#737373]">
             …
           </span>
         ) : (
@@ -57,7 +57,7 @@ export default function Pagination({ currentPage, totalPages, onPageChange }: Pa
       <button
         onClick={() => onPageChange(currentPage + 1)}
         disabled={currentPage === totalPages}
-        className={`${btnBase} text-[#898989] hover:bg-[#f5f5f5] dark:hover:bg-white/5 disabled:opacity-30 disabled:cursor-not-allowed`}
+        className={`${btnBase} text-[#737373] hover:bg-[#f5f5f5] dark:hover:bg-white/5 disabled:opacity-30 disabled:cursor-not-allowed`}
         aria-label="Next page"
       >
         <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

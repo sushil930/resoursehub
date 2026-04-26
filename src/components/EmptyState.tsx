@@ -62,7 +62,7 @@ export default function EmptyState({ onReset }: EmptyStateProps) {
       <h2 className="text-[18px] font-bold text-[#242424] dark:text-white" style={{ letterSpacing: "-0.25px" }}>
         No papers found
       </h2>
-      <p className="text-[13px] max-w-xs leading-relaxed text-[#898989]">
+      <p className="text-[13px] max-w-xs leading-relaxed text-[#737373]">
         Try adjusting your filters or search term to find what you&apos;re looking for.
       </p>
       <button

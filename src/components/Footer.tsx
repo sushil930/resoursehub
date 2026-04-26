@@ -64,7 +64,7 @@ export default function Footer() {
                   GGV PYQ Hub
                 </h3>
               </div>
-              <p className="text-[13px] leading-relaxed max-w-sm text-[#898989]">
+              <p className="text-[13px] leading-relaxed max-w-sm text-[#737373]">
                 An academic resource hub for Guru Ghasidas Vishwavidyalaya students. Browse, filter, and download
                 Previous Year Question papers for end semester exams and class tests across all departments.
               </p>
@@ -78,13 +78,13 @@ export default function Footer() {
               <nav className="flex flex-col gap-2" aria-label="Footer navigation">
                 <Link
                   href="/"
-                  className="text-[13px] w-fit text-[#898989] transition-colors duration-150 hover:text-[#242424] dark:hover:text-white"
+                  className="text-[13px] w-fit text-[#737373] transition-colors duration-150 hover:text-[#242424] dark:hover:text-white"
                 >
                   Browse All Papers
                 </Link>
                 <button
                   onClick={() => setIsRequestModalOpen(true)}
-                  className="text-[13px] w-fit text-left text-[#898989] transition-colors duration-150 hover:text-[#242424] dark:hover:text-white cursor-pointer"
+                  className="text-[13px] w-fit text-left text-[#737373] transition-colors duration-150 hover:text-[#242424] dark:hover:text-white cursor-pointer"
                 >
                   Request a Paper
                 </button>
@@ -206,7 +206,7 @@ export default function Footer() {
                 <button
                   type="button"
                   onClick={() => setIsRequestModalOpen(false)}
-                  className="px-4 py-2 text-sm font-medium text-[#898989] hover:text-[#242424] dark:hover:text-white hover:bg-[#f5f5f5] dark:hover:bg-white/5 rounded-lg transition-colors cursor-pointer"
+                  className="px-4 py-2 text-sm font-medium text-[#737373] hover:text-[#242424] dark:hover:text-white hover:bg-[#f5f5f5] dark:hover:bg-white/5 rounded-lg transition-colors cursor-pointer"
                 >
                   Cancel
                 </button>

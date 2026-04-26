@@ -28,6 +28,8 @@ export default function FilterBar({ activeExam, onExamChange, drawerOpen, onTogg
   return (
     <div
       className="fixed top-14 left-0 right-0 bg-white dark:bg-[#111] z-40 px-4 sm:px-6 py-2 flex items-center gap-2.5"
+      role="toolbar"
+      aria-label="Filter papers by exam type"
       style={{
         boxShadow: "rgba(34,42,53,0.06) 0px 1px 0px",
       }}
@@ -46,7 +48,7 @@ export default function FilterBar({ activeExam, onExamChange, drawerOpen, onTogg
               className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-[12px] font-semibold whitespace-nowrap transition-all duration-150 cursor-pointer ${
                 isActive
                   ? "bg-[#242424] text-white dark:bg-white dark:text-[#111]"
-                  : "text-[#898989] hover:text-[#242424] dark:hover:text-white hover:bg-[#f5f5f5] dark:hover:bg-white/5"
+                  : "text-[#737373] hover:text-[#242424] dark:hover:text-white hover:bg-[#f5f5f5] dark:hover:bg-white/5"
               }`}
               style={!isActive ? { boxShadow: "rgba(34,42,53,0.08) 0px 0px 0px 1px" } : {}}
             >

@@ -26,7 +26,7 @@ export default function Sidebar({ papers, onSearch }: SidebarProps) {
         style={{ boxShadow: cardShadow, borderRadius: "12px" }}
       >
         <h2 className="text-[13px] font-bold mb-4 flex items-center gap-2 text-[#242424] dark:text-white">
-          <svg className="w-3.5 h-3.5 text-[#898989]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <svg className="w-3.5 h-3.5 text-[#737373]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" />
           </svg>
           Recently Added
@@ -48,7 +48,7 @@ export default function Sidebar({ papers, onSearch }: SidebarProps) {
                 <p className="text-[12px] font-semibold truncate text-[#242424] dark:text-white">
                   {p.title}
                 </p>
-                <p className="text-[11px] mt-0.5 text-[#898989]">
+                <p className="text-[11px] mt-0.5 text-[#737373]">
                   {p.examType} · {formatYear(p.year)}
                 </p>
               </div>

@@ -51,7 +51,7 @@ export default function Navbar({ search, onSearchChange, darkMode, onToggleDark 
       {/* Search */}
       <div className="flex-1 max-w-xl mx-auto relative">
         <svg
-          className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 pointer-events-none text-[#898989]"
+          className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 pointer-events-none text-[#737373]"
           viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
         >
           <circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" />
@@ -70,7 +70,7 @@ export default function Navbar({ search, onSearchChange, darkMode, onToggleDark 
           aria-label="Search papers"
         />
         <kbd
-          className="absolute right-3.5 top-1/2 -translate-y-1/2 hidden sm:inline-flex items-center px-1.5 py-0.5 text-[10px] font-medium rounded text-[#898989]"
+          className="absolute right-3.5 top-1/2 -translate-y-1/2 hidden sm:inline-flex items-center px-1.5 py-0.5 text-[10px] font-medium rounded text-[#737373]"
           style={{ boxShadow: "rgba(34,42,53,0.10) 0px 0px 0px 1px" }}
         >
           /
@@ -80,7 +80,7 @@ export default function Navbar({ search, onSearchChange, darkMode, onToggleDark 
       {/* Dark mode toggle */}
       <button
         onClick={onToggleDark}
-        className="w-8 h-8 flex items-center justify-center rounded-lg transition-colors duration-150 cursor-pointer text-[#898989] hover:text-[#242424] dark:hover:text-white hover:bg-[#f5f5f5] dark:hover:bg-white/5"
+        className="w-8 h-8 flex items-center justify-center rounded-lg transition-colors duration-150 cursor-pointer text-[#737373] hover:text-[#242424] dark:hover:text-white hover:bg-[#f5f5f5] dark:hover:bg-white/5"
         aria-label="Toggle dark mode"
         title="Toggle theme"
       >
@@ -102,7 +102,7 @@ export default function Navbar({ search, onSearchChange, darkMode, onToggleDark 
       {/* Saved Papers Link */}
       <Link
         href="/saved"
-        className="w-8 h-8 flex items-center justify-center rounded-lg transition-colors duration-150 cursor-pointer text-[#898989] hover:text-[#242424] dark:hover:text-white hover:bg-[#f5f5f5] dark:hover:bg-white/5"
+        className="w-8 h-8 flex items-center justify-center rounded-lg transition-colors duration-150 cursor-pointer text-[#737373] hover:text-[#242424] dark:hover:text-white hover:bg-[#f5f5f5] dark:hover:bg-white/5"
         aria-label="View saved papers"
         title="Saved Papers"
       >

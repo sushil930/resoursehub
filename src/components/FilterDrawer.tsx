@@ -14,7 +14,7 @@ interface FilterDrawerProps {
   onReset: () => void;
 }
 
-const labelClass = "text-[10px] font-semibold uppercase tracking-widest mb-1.5 block text-[#898989]";
+const labelClass = "text-[10px] font-semibold uppercase tracking-widest mb-1.5 block text-[#737373]";
 
 const selectClass =
   "w-full px-3 py-2 rounded-lg text-[13px] text-[#242424] dark:text-white bg-[#f5f5f5] dark:bg-white/5 outline-none transition-all duration-150 focus:ring-2 focus:ring-[#242424]/10 dark:focus:ring-white/10 cursor-pointer";
@@ -46,6 +46,7 @@ export default function FilterDrawer({
       className={`fixed left-0 right-0 bg-white dark:bg-[#1a1a1a] z-30 overflow-hidden transition-all duration-300 ease-in-out ${
         open ? "max-h-[420px] py-5 opacity-100" : "max-h-0 py-0 opacity-0"
       }`}
+      aria-hidden={!open}
       style={{
         top: "calc(3.5rem + 40px)",
         boxShadow: open
@@ -99,12 +100,14 @@ export default function FilterDrawer({
               onChange={(e) => onUpdateFilter("yearMin", Math.min(parseInt(e.target.value), filters.yearMax))}
               className="w-full h-1 rounded-full accent-[#242424] dark:accent-white cursor-pointer"
               style={{ background: "#f5f5f5" }}
+              aria-label="Minimum year"
             />
             <input
               type="range" min={yearMinLimit} max={yearMaxLimit} value={filters.yearMax}
               onChange={(e) => onUpdateFilter("yearMax", Math.max(parseInt(e.target.value), filters.yearMin))}
               className="w-full h-1 rounded-full accent-[#242424] dark:accent-white cursor-pointer"
               style={{ background: "#f5f5f5" }}
+              aria-label="Maximum year"
             />
           </div>
         </div>
@@ -120,6 +123,8 @@ export default function FilterDrawer({
                   <button
                     key={sem}
                     onClick={() => toggleSemester(sem)}
+                    aria-label={`Semester ${sem}`}
+                    aria-pressed={active}
                     className={`w-8 h-8 flex items-center justify-center rounded-lg text-[12px] font-semibold transition-all duration-150 cursor-pointer ${
                       active
                         ? "bg-[#242424] text-white dark:bg-white dark:text-[#111]"
@@ -159,7 +164,7 @@ export default function FilterDrawer({
       >
         <button
           onClick={onReset}
-          className="px-4 py-1.5 text-[13px] font-medium rounded-lg transition-colors duration-150 cursor-pointer text-[#898989] hover:text-[#242424] dark:hover:text-white hover:bg-[#f5f5f5] dark:hover:bg-white/5"
+          className="px-4 py-1.5 text-[13px] font-medium rounded-lg transition-colors duration-150 cursor-pointer text-[#737373] hover:text-[#242424] dark:hover:text-white hover:bg-[#f5f5f5] dark:hover:bg-white/5"
         >
           Reset All
         </button>
