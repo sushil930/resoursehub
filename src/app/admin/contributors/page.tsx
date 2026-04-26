@@ -55,11 +55,13 @@ export default function AdminContributorsPage() {
 
     setSubmitting(true);
     try {
-      await addContributor({
+      const newContributor: { name: string; department?: string; course?: string } = {
         name: name.trim(),
-        department: department.trim() || undefined,
-        course: course.trim() || undefined,
-      });
+      };
+      if (department.trim()) newContributor.department = department.trim();
+      if (course.trim()) newContributor.course = course.trim();
+
+      await addContributor(newContributor);
       showToast(`${name.trim()} added as a contributor!`, "success");
       setName("");
       setDepartment("");
