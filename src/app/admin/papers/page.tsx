@@ -17,6 +17,8 @@ function formatYear(year: AdminPaper["year"]): string {
   return typeof year === "number" && Number.isFinite(year) ? String(year) : "Year not set";
 }
 
+import { AdminPreviewDetailedView } from "@/components/AdminPreviewDetailedView";
+
 function ConfirmModal({
   title, message, danger, onConfirm, onCancel,
 }: {
@@ -53,6 +55,7 @@ export default function AdminPapersPage() {
   const [sortAsc, setSortAsc]         = useState(false);
   const [selected, setSelected]       = useState<Set<string>>(new Set());
   const [modal, setModal]             = useState<{ type: "delete" | "archive" | "bulk-delete" | "bulk-archive"; ids: string[] } | null>(null);
+  const [previewPaper, setPreviewPaper] = useState<AdminPaper | null>(null);
 
   // Filtered + sorted
   const rows = useMemo(() => {
@@ -127,6 +130,37 @@ export default function AdminPapersPage() {
           onConfirm={handleModalConfirm}
           onCancel={() => setModal(null)}
         />
+      )}
+
+      {/* Preview Modal */}
+      {previewPaper && (
+        <div className="fixed inset-0 z-50 flex flex-col p-4 sm:p-8 bg-black/50 backdrop-blur-sm overflow-hidden">
+          <div className="flex justify-end mb-4">
+            <button
+              onClick={() => setPreviewPaper(null)}
+              className="bg-white/10 hover:bg-white/20 text-white rounded-full p-2 transition-colors cursor-pointer"
+              title="Close Preview"
+            >
+              <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
+              </svg>
+            </button>
+          </div>
+          <div className="flex-1 overflow-y-auto bg-canvas rounded-2xl shadow-2xl mx-auto w-full max-w-6xl p-4 sm:p-8">
+            <AdminPreviewDetailedView
+              title={previewPaper.title}
+              subject={previewPaper.subject}
+              department={previewPaper.department}
+              examType={previewPaper.examType}
+              courseType={previewPaper.courseType}
+              courseCode={previewPaper.courseCode}
+              year={previewPaper.year}
+              semester={previewPaper.semester}
+              topics={previewPaper.topics}
+              content={previewPaper.content || ""}
+            />
+          </div>
+        </div>
       )}
 
       {/* Header */}
@@ -286,10 +320,8 @@ export default function AdminPapersPage() {
                     <td className="px-3 py-3">
                       <div className="flex items-center gap-1">
                         {/* Preview */}
-                        <Link
-                          href={`/papers/${p.id}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
+                        <button
+                          onClick={() => setPreviewPaper(p)}
                           className="w-7 h-7 flex items-center justify-center rounded-lg hover:bg-slate-100 hover:text-slate-900 transition-colors cursor-pointer"
                           style={{ color: "#a39e98" }}
                           title="Preview"
@@ -298,7 +330,7 @@ export default function AdminPapersPage() {
                             <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
                             <circle cx="12" cy="12" r="3" />
                           </svg>
-                        </Link>
+                        </button>
                         {/* Edit */}
                         <Link
                           href={`/admin/upload?id=${p.id}`}
