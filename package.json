@@ -7,8 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "validate:papers": "node import-extracted-papers.mjs --dry-run",
-    "import:papers": "node import-extracted-papers.mjs"
+    "validate:papers": "node scripts/import-papers.mjs --dry-run",
+    "import:papers": "node scripts/import-papers.mjs"
   },
   "dependencies": {
     "@tailwindcss/typography": "^0.5.19",

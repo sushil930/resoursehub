@@ -51,3 +51,6 @@ next-env.d.ts
 # IDE / Editors
 .vscode/
 .idea/
+
+# local data
+data/

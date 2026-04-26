@@ -30,7 +30,7 @@ const cardHoverShadow = "rgba(19,19,22,0.7) 0px 2px 8px -4px, rgba(34,42,53,0.10
 
 export default function PaperCard({ paper, bookmarked, onToggleBookmark, listView, index }: PaperCardProps) {
   const router = useRouter();
-  const examColors = EXAM_TYPE_COLORS[paper.examType];
+  const examColors = EXAM_TYPE_COLORS[paper.examType as keyof typeof EXAM_TYPE_COLORS] ?? { bg: "bg-[#f5f5f5] dark:bg-white/10", text: "text-[#737373] dark:text-[#a3a3a3]" };
   const deptColors = DEPT_COLORS[paper.department] || { bg: "bg-[#f5f5f5] dark:bg-white/5", text: "text-[#525252] dark:text-[#a3a3a3]" };
   const courseCode = (paper.courseCode || "").trim();
   const [localDownloads, setLocalDownloads] = useState(paper.downloads);
@@ -106,11 +106,11 @@ export default function PaperCard({ paper, bookmarked, onToggleBookmark, listVie
 
       <div className={listView ? "flex flex-col gap-2 flex-1 min-w-0 pr-8 sm:pr-0" : "flex flex-col gap-2.5 flex-1"}>
         <div className="flex items-center gap-1.5 flex-wrap">
-          <span
-            className={`inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold ${examColors.bg} ${examColors.text}`}
-          >
-            {paper.examType}
-          </span>
+          {paper.examType && (
+            <span className={`inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold ${examColors.bg} ${examColors.text}`}>
+              {paper.examType}
+            </span>
+          )}
           <span
             className={`inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold ${deptColors.bg} ${deptColors.text}`}
           >

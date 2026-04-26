@@ -249,7 +249,7 @@ export default function AdminPapersPage() {
                 </tr>
               )}
               {rows.map((p) => {
-                const examC = EXAM_TYPE_COLORS[p.examType];
+                const examC = EXAM_TYPE_COLORS[p.examType as keyof typeof EXAM_TYPE_COLORS] ?? { bg: "bg-[#f5f5f5]", text: "text-[#737373]" };
                 const deptC = DEPT_COLORS[p.department] || { bg: "bg-slate-50", text: "text-slate-600" };
                 return (
                   <tr
@@ -268,7 +268,7 @@ export default function AdminPapersPage() {
                     <td className="px-3 py-3 max-w-[200px]">
                       <p className="text-[13px] font-semibold truncate" style={{ color: "rgba(0,0,0,0.9)" }}>{p.title}</p>
                       <div className="flex items-center gap-1 mt-0.5">
-                        <span className={`text-[10px] font-semibold px-1.5 py-0.5 rounded-full ${examC.bg} ${examC.text}`}>{p.examType}</span>
+                        {p.examType && <span className={`text-[10px] font-semibold px-1.5 py-0.5 rounded-full ${examC.bg} ${examC.text}`}>{p.examType}</span>}
                         <span className="text-[10px]" style={{ color: "#a39e98" }}>· {p.courseCode}</span>
                       </div>
                     </td>
