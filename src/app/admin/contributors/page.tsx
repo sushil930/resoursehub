@@ -5,6 +5,7 @@ import {
   getAllContributors,
   addContributor,
   removeContributor,
+  updateContributor,
   Contributor,
 } from "@/lib/contributors";
 import { useToast } from "@/components/Toast";
@@ -25,6 +26,7 @@ export default function AdminContributorsPage() {
   const [submitting, setSubmitting] = useState(false);
 
   // Form state
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [name, setName] = useState("");
   const [department, setDepartment] = useState("");
   const [course, setCourse] = useState("");
@@ -49,31 +51,51 @@ export default function AdminContributorsPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const handleCancel = () => {
+    setShowForm(false);
+    setEditingId(null);
+    setName("");
+    setDepartment("");
+    setCourse("");
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim()) return;
 
     setSubmitting(true);
     try {
-      const newContributor: { name: string; department?: string; course?: string } = {
+      const data: { name: string; department?: string; course?: string } = {
         name: name.trim(),
       };
-      if (department.trim()) newContributor.department = department.trim();
-      if (course.trim()) newContributor.course = course.trim();
+      if (department.trim()) data.department = department.trim();
+      if (course.trim()) data.course = course.trim();
 
-      await addContributor(newContributor);
-      showToast(`${name.trim()} added as a contributor!`, "success");
-      setName("");
-      setDepartment("");
-      setCourse("");
-      setShowForm(false);
+      if (editingId) {
+        await updateContributor(editingId, data);
+        showToast(`${name.trim()} updated!`, "success");
+      } else {
+        await addContributor(data);
+        showToast(`${name.trim()} added as a contributor!`, "success");
+      }
+      
+      handleCancel();
       await fetchContributors();
     } catch (err) {
       console.error(err);
-      showToast("Failed to add contributor", "error");
+      showToast("Failed to save contributor", "error");
     } finally {
       setSubmitting(false);
     }
+  };
+
+  const handleEdit = (c: Contributor) => {
+    setName(c.name);
+    setDepartment(c.department || "");
+    setCourse(c.course || "");
+    setEditingId(c.id);
+    setShowForm(true);
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   const handleRemove = async (id: string, contributorName: string) => {
@@ -115,7 +137,10 @@ export default function AdminContributorsPage() {
             Refresh
           </button>
           <button
-            onClick={() => setShowForm(!showForm)}
+            onClick={() => {
+              handleCancel();
+              setShowForm(true);
+            }}
             className="inline-flex items-center gap-2 px-4 py-2 bg-primary-600 text-white text-[13px] font-semibold rounded-lg hover:bg-primary-700 transition-colors duration-150 cursor-pointer"
             style={{ boxShadow: "rgba(255,255,255,0.15) 0px 2px 0px inset" }}
           >
@@ -134,7 +159,7 @@ export default function AdminContributorsPage() {
             className="text-[15px] font-bold mb-4"
             style={{ color: "rgba(0,0,0,0.9)", letterSpacing: "-0.25px" }}
           >
-            Add New Contributor
+            {editingId ? "Edit Contributor" : "Add New Contributor"}
           </h2>
           <form onSubmit={handleSubmit} className="flex flex-col gap-4">
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -183,7 +208,7 @@ export default function AdminContributorsPage() {
             <div className="flex justify-end gap-3 pt-2" style={{ borderTop: "1px solid rgba(0,0,0,0.05)" }}>
               <button
                 type="button"
-                onClick={() => { setShowForm(false); setName(""); setDepartment(""); setCourse(""); }}
+                onClick={handleCancel}
                 className="px-4 py-2 text-[13px] font-medium rounded-lg text-slate-500 hover:bg-[#f6f5f4] transition-colors cursor-pointer"
               >
                 Cancel
@@ -201,7 +226,7 @@ export default function AdminContributorsPage() {
                     <polyline points="20 6 9 17 4 12" />
                   </svg>
                 )}
-                {submitting ? "Adding..." : "Add Contributor"}
+                {submitting ? "Saving..." : editingId ? "Save Changes" : "Add Contributor"}
               </button>
             </div>
           </form>
@@ -261,7 +286,17 @@ export default function AdminContributorsPage() {
                       {new Date(c.addedDate).toLocaleDateString()}
                     </td>
                     <td className="px-3 py-3">
-                      <div className="flex justify-end">
+                      <div className="flex justify-end gap-1">
+                        <button
+                          onClick={() => handleEdit(c)}
+                          className="w-7 h-7 flex items-center justify-center rounded-lg hover:bg-blue-50 hover:text-blue-500 transition-colors cursor-pointer text-[#a39e98]"
+                          title="Edit contributor"
+                          aria-label={`Edit ${c.name}`}
+                        >
+                          <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                            <path d="M12 20h9" /><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+                          </svg>
+                        </button>
                         <button
                           onClick={() => handleRemove(c.id, c.name)}
                           className="w-7 h-7 flex items-center justify-center rounded-lg hover:bg-red-50 hover:text-red-500 transition-colors cursor-pointer text-[#a39e98]"

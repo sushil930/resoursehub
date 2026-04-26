@@ -4,6 +4,7 @@ import {
   getDocs,
   addDoc,
   deleteDoc,
+  updateDoc,
   doc,
   query,
   orderBy,
@@ -57,5 +58,22 @@ export async function addContributor(data: {
 
 export async function removeContributor(id: string) {
   await deleteDoc(doc(db, COLLECTION, id));
+  invalidateContributorsCache();
+}
+
+export async function updateContributor(
+  id: string,
+  data: {
+    name?: string;
+    department?: string;
+    course?: string;
+  }
+) {
+  const updateData: any = {};
+  if (data.name !== undefined) updateData.name = data.name;
+  updateData.department = data.department || null;
+  updateData.course = data.course || null;
+
+  await updateDoc(doc(db, COLLECTION, id), updateData);
   invalidateContributorsCache();
 }
