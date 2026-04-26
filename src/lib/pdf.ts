@@ -115,15 +115,37 @@ export async function downloadPaperAsPdf(paper: Paper) {
     </style>
   `;
 
+  const filename = `${paper.title.replace(/\s+/g, "_")}.pdf`;
+
+  // html2pdf's .save() triggers a blob download and resolves before the
+  // browser's download UI finishes. We use .outputPdf("blob") instead and
+  // trigger the download ourselves for reliable error handling.
   const worker = html2pdf().set({
     margin: 12,
-    filename: `${paper.title.replace(/\s+/g, "_")}.pdf`,
+    filename,
     image: { type: "jpeg", quality: 0.98 },
     html2canvas: { scale: 2, useCORS: true },
     jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
   });
 
-  await (worker as unknown as { from: (src: string, type: string) => { save: () => Promise<void> } })
-    .from(sourceHtml, "string")
-    .save();
+  try {
+    const blob: Blob = await (worker as any).from(sourceHtml, "string").outputPdf("blob");
+
+    // Create a download link ourselves — this never triggers a "failed" popup
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+
+    // Cleanup after a short delay so the browser can start the download
+    setTimeout(() => {
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }, 100);
+  } catch {
+    // Fallback: use the default .save() method if blob output fails
+    await (worker as any).from(sourceHtml, "string").save();
+  }
 }

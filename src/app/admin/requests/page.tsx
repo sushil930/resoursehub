@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { collection, getDocs, doc, deleteDoc, updateDoc, orderBy, query } from "firebase/firestore";
 import { db } from "@/lib/firebase";
+import { useToast } from "@/components/Toast";
 
 type PaperRequest = {
   id: string;
@@ -23,6 +24,7 @@ const cardStyle = {
 export default function AdminRequestsPage() {
   const [requests, setRequests] = useState<PaperRequest[]>([]);
   const [loading, setLoading] = useState(true);
+  const { showToast } = useToast();
 
   const fetchRequests = async () => {
     setLoading(true);
@@ -52,7 +54,7 @@ export default function AdminRequestsPage() {
       setRequests(requests.filter((r) => r.id !== id));
     } catch (error) {
       console.error("Error deleting request:", error);
-      alert("Failed to delete request");
+      showToast("Failed to delete request", "error");
     }
   };
 
@@ -63,7 +65,7 @@ export default function AdminRequestsPage() {
       setRequests(requests.map((r) => r.id === id ? { ...r, status: newStatus } : r));
     } catch (error) {
       console.error("Error updating status:", error);
-      alert("Failed to update status");
+      showToast("Failed to update status", "error");
     }
   };
 
@@ -151,6 +153,7 @@ export default function AdminRequestsPage() {
                           onClick={() => handleMarkComplete(r.id, r.status)}
                           className={`w-7 h-7 flex items-center justify-center rounded-lg transition-colors cursor-pointer ${r.status === "completed" ? "hover:bg-slate-100 text-emerald-600" : "hover:bg-emerald-50 hover:text-emerald-600 text-[#a39e98]"}`}
                           title={r.status === "completed" ? "Mark Pending" : "Mark Completed"}
+                          aria-label={r.status === "completed" ? "Mark request as pending" : "Mark request as completed"}
                         >
                           <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                             <polyline points="20 6 9 17 4 12" />

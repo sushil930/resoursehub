@@ -6,6 +6,7 @@ import ReactMarkdown from "react-markdown";
 import { getPaper, incrementDownloadCount } from "@/lib/db";
 import { Paper } from "@/lib/types";
 import { downloadPaperAsPdf } from "@/lib/pdf";
+import { useToast } from "@/components/Toast";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import MermaidDiagram from "@/components/MermaidDiagram";
@@ -66,6 +67,8 @@ export default function PaperDetailPage() {
     });
   };
 
+  const { showToast } = useToast();
+
   const handleDownloadPDF = async () => {
     if (!paper) return;
     setDownloadingPdf(true);
@@ -73,9 +76,10 @@ export default function PaperDetailPage() {
       await downloadPaperAsPdf(paper);
       await incrementDownloadCount(paper.id);
       setPaper((prev) => (prev ? { ...prev, downloads: prev.downloads + 1 } : prev));
+      showToast("PDF downloaded successfully", "success");
     } catch (error) {
       console.error("PDF generation failed:", error);
-      alert("Failed to generate PDF. Please try again.");
+      showToast("Failed to generate PDF. Please try again.", "error");
     } finally {
       setDownloadingPdf(false);
     }
@@ -86,11 +90,11 @@ export default function PaperDetailPage() {
     const prompt = `Can you please solve this exam paper? Please provide step-by-step solutions for each question:\n\n${paper.content}`;
     try {
       await navigator.clipboard.writeText(prompt);
-      alert("Prompt copied to clipboard. Paste it into Gemini to get solutions.");
+      showToast("Prompt copied! Paste it into Gemini to get solutions.", "success");
       window.open("https://gemini.google.com/app", "_blank");
     } catch (err) {
       console.error("Failed to copy prompt:", err);
-      alert("Failed to copy prompt to clipboard. Please try again.");
+      showToast("Failed to copy prompt. Please try again.", "error");
     }
   };
 

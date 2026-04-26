@@ -25,7 +25,7 @@ module.exports = {
         canvas:  '#ffffff',    // Pure white canvas per Cal.com
       },
       fontFamily: {
-        sans: ['Inter', '-apple-system', 'system-ui', 'Segoe UI', 'Helvetica', 'Arial', 'sans-serif'],
+        sans: ['var(--font-inter)', '-apple-system', 'system-ui', 'Segoe UI', 'Helvetica', 'Arial', 'sans-serif'],
       },
       // Cal.com multi-layered shadow system
       boxShadow: {

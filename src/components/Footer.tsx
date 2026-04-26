@@ -4,10 +4,12 @@ import { useState } from "react";
 import Link from "next/link";
 import { collection, addDoc, serverTimestamp } from "firebase/firestore";
 import { db } from "@/lib/firebase";
+import { useToast } from "@/components/Toast";
 
 export default function Footer() {
   const [isRequestModalOpen, setIsRequestModalOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const { showToast } = useToast();
 
   const handleSubmitRequest = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -28,10 +30,10 @@ export default function Footer() {
       await addDoc(collection(db, "paperRequests"), requestData);
       
       setIsRequestModalOpen(false);
-      alert("Your request has been submitted! We will try to add this paper soon.");
+      showToast("Your request has been submitted! We'll try to add this paper soon.", "success");
     } catch (error) {
       console.error("Error submitting request:", error);
-      alert("There was an error submitting your request. Please try again.");
+      showToast("There was an error submitting your request. Please try again.", "error");
     } finally {
       setIsSubmitting(false);
     }
@@ -106,10 +108,11 @@ export default function Footer() {
 
       {/* Request Paper Modal */}
       {isRequestModalOpen && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center px-4">
+        <div className="fixed inset-0 z-[100] flex items-center justify-center px-4" role="dialog" aria-modal="true" aria-label="Request a paper">
           <div 
             className="absolute inset-0 bg-black/40 backdrop-blur-sm transition-opacity"
             onClick={() => setIsRequestModalOpen(false)}
+            aria-label="Close modal"
           />
           <div
             className="relative bg-white dark:bg-[#1a1a1a] w-full max-w-md rounded-xl overflow-hidden animate-fade-in-up"

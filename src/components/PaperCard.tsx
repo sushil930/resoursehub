@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { incrementDownloadCount } from "@/lib/db";
 import { useState } from "react";
 import { downloadPaperAsPdf } from "@/lib/pdf";
+import { useToast } from "@/components/Toast";
 
 interface PaperCardProps {
   paper: Paper;
@@ -35,6 +36,8 @@ export default function PaperCard({ paper, bookmarked, onToggleBookmark, listVie
   const [localDownloads, setLocalDownloads] = useState(paper.downloads);
   const [downloading, setDownloading] = useState(false);
 
+  const { showToast } = useToast();
+
   const handleDownloadClick = async (e: React.MouseEvent) => {
     e.stopPropagation();
 
@@ -45,9 +48,10 @@ export default function PaperCard({ paper, bookmarked, onToggleBookmark, listVie
       await downloadPaperAsPdf(paper);
       await incrementDownloadCount(paper.id);
       setLocalDownloads((prev) => prev + 1);
+      showToast("PDF downloaded successfully", "success");
     } catch (err) {
       console.error(err);
-      alert("Failed to download PDF. Please try again.");
+      showToast("Failed to download PDF. Please try again.", "error");
     } finally {
       setDownloading(false);
     }
