@@ -1,0 +1,9 @@
+flowchart LR
+    A["User clicks Sign In"] --> B["Firebase Auth<br/>(Google Provider)"]
+    B --> C{"Email in admins<br/>collection?"}
+    C -- Yes --> D["Admin session<br/>established"]
+    C -- No --> E["Redirected to<br/>public site"]
+
+    style B fill:#e8f4fd,stroke:#0d6efd
+    style D fill:#d1e7dd,stroke:#198754
+    style E fill:#f8d7da,stroke:#dc3545

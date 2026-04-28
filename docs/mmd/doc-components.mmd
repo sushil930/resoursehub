@@ -1,0 +1,30 @@
+graph TD
+    subgraph Layout["Layout Components"]
+        Navbar
+        Footer
+        Sidebar
+    end
+
+    subgraph PaperDisplay["Paper Display"]
+        PaperCard
+        AdminPreview["AdminPreviewDetailedView"]
+        MermaidDiagram
+    end
+
+    subgraph Filtering["Filter System"]
+        FilterBar
+        FilterDrawer
+        ResultsBar
+    end
+
+    subgraph Feedback["Feedback and State"]
+        Toast
+        EmptyState
+        LoadingSkeletons
+        Pagination
+    end
+
+    style Layout fill:#f8f9fa,stroke:#dee2e6
+    style PaperDisplay fill:#e8f4fd,stroke:#0d6efd
+    style Filtering fill:#fff3cd,stroke:#ffc107
+    style Feedback fill:#d1e7dd,stroke:#198754

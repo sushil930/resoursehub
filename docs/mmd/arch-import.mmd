@@ -1,0 +1,13 @@
+flowchart LR
+    A["Raw images in<br/>data/papers/"] --> B["AI extraction"]
+    B --> C["JSON files in<br/>data/extracted-papers/"]
+    C --> D["npm run<br/>validate:papers"]
+    D --> E{"Valid?"}
+    E -- No --> F["Fix JSON errors"]
+    F --> D
+    E -- Yes --> G["npm run<br/>import:papers"]
+    G --> H["Upsert to Firestore"]
+    H --> I["Papers live on<br/>public site"]
+
+    style E fill:#fff3cd,stroke:#ffc107
+    style I fill:#d1e7dd,stroke:#198754

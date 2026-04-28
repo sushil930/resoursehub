@@ -51,18 +51,7 @@ This is the core content pipeline — converting question paper images into stru
 
 ### Overview
 
-```mermaid
-flowchart LR
-    A["Source image/PDF"] --> B["AI extraction"]
-    B --> C["JSON file"]
-    C --> D["Validation"]
-    D --> E["Firestore import"]
-    E --> F["Live on site"]
-
-    style A fill:#f8f9fa,stroke:#dee2e6
-    style E fill:#e8f4fd,stroke:#0d6efd
-    style F fill:#d1e7dd,stroke:#198754
-```
+![Paper Extraction Pipeline](./images/wf-pipeline.png)
 
 ### Step-by-Step
 
@@ -213,22 +202,7 @@ export const COURSE_TYPE_OPTIONS: CourseType[] = [
 
 ## 5. Deployment Workflow
 
-```mermaid
-flowchart TD
-    A["Code changes ready"] --> B["npm run build"]
-    B --> C{"Build passes?"}
-    C -- No --> D["Fix build errors"]
-    D --> B
-    C -- Yes --> E["vercel --prod"]
-    E --> F["App deployed"]
-
-    G["Rules changed?"] --> H["firebase deploy<br/>--only firestore:rules"]
-    H --> I["Rules deployed"]
-
-    style C fill:#fff3cd,stroke:#ffc107
-    style F fill:#d1e7dd,stroke:#198754
-    style I fill:#d1e7dd,stroke:#198754
-```
+![Deployment Workflow](./images/wf-deploy.png)
 
 ### Build
 

@@ -1,0 +1,10 @@
+flowchart LR
+    A["Source image/PDF"] --> B["AI extraction"]
+    B --> C["JSON file"]
+    C --> D["Validation"]
+    D --> E["Firestore import"]
+    E --> F["Live on site"]
+
+    style A fill:#f8f9fa,stroke:#dee2e6
+    style E fill:#e8f4fd,stroke:#0d6efd
+    style F fill:#d1e7dd,stroke:#198754

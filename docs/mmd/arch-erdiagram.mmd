@@ -1,0 +1,32 @@
+erDiagram
+    questionPapers {
+        string id PK
+        string title
+        string subject
+        string department
+        string examType
+        string courseType
+        string courseCode
+        int year
+        int semester
+        string content
+        int downloads
+        string status
+        string addedDate
+    }
+    admins {
+        string email PK
+        timestamp addedAt
+        string addedBy
+    }
+    paperRequests {
+        string id PK
+        string title
+        string description
+        timestamp createdAt
+    }
+    contributors {
+        string id PK
+        string name
+        string email
+    }

@@ -1,0 +1,14 @@
+flowchart TD
+    A["Code changes ready"] --> B["npm run build"]
+    B --> C{"Build passes?"}
+    C -- No --> D["Fix build errors"]
+    D --> B
+    C -- Yes --> E["vercel --prod"]
+    E --> F["App deployed"]
+
+    G["Rules changed?"] --> H["firebase deploy<br/>--only firestore:rules"]
+    H --> I["Rules deployed"]
+
+    style C fill:#fff3cd,stroke:#ffc107
+    style F fill:#d1e7dd,stroke:#198754
+    style I fill:#d1e7dd,stroke:#198754

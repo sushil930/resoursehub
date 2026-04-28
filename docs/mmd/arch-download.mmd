@@ -1,0 +1,9 @@
+flowchart LR
+    A["User clicks Download"] --> B["incrementDownloadCount(id)<br/>Firestore increment +1"]
+    B --> C{"Format?"}
+    C -- PDF --> D["html2pdf.js generates PDF"]
+    C -- Markdown --> E["Export .md file"]
+    D --> F["File downloaded<br/>to device"]
+    E --> F
+
+    style F fill:#d1e7dd,stroke:#198754

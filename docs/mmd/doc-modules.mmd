@@ -1,0 +1,41 @@
+graph TD
+    subgraph Pages["Pages - src/app"]
+        Home["/ Home"]
+        Detail["/ papers/id"]
+        Admin["/ admin/*"]
+    end
+
+    subgraph Components["Components"]
+        PaperCard
+        FilterBar
+        Navbar
+        AdminPreview["AdminPreviewDetailedView"]
+        Toast
+    end
+
+    subgraph Lib["Library - src/lib"]
+        Firebase["firebase.ts"]
+        DB["db.ts"]
+        AdminAuth["admin-auth.ts"]
+        AdminCtx["admin-context.tsx"]
+        Types["types.ts"]
+        Data["data.ts"]
+        PDF["pdf.ts"]
+    end
+
+    Home --> PaperCard
+    Home --> FilterBar
+    Home --> Navbar
+    Detail --> PDF
+    Admin --> AdminPreview
+    Admin --> AdminCtx
+    AdminCtx --> DB
+    DB --> Firebase
+    AdminAuth --> Firebase
+    PaperCard --> Types
+    PaperCard --> Data
+    DB --> Types
+
+    style Pages fill:#e8f4fd,stroke:#0d6efd
+    style Lib fill:#fff3cd,stroke:#ffc107
+    style Components fill:#d1e7dd,stroke:#198754

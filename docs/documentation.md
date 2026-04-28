@@ -6,49 +6,7 @@
 
 ## Module Dependency Graph
 
-```mermaid
-graph TD
-    subgraph Pages["Pages (src/app)"]
-        Home["/ Home"]
-        Detail["/ papers/id"]
-        Admin["/ admin/*"]
-    end
-
-    subgraph Components["Components"]
-        PaperCard
-        FilterBar
-        Navbar
-        AdminPreview["AdminPreviewDetailedView"]
-        Toast
-    end
-
-    subgraph Lib["Library (src/lib)"]
-        Firebase["firebase.ts"]
-        DB["db.ts"]
-        AdminAuth["admin-auth.ts"]
-        AdminCtx["admin-context.tsx"]
-        Types["types.ts"]
-        Data["data.ts"]
-        PDF["pdf.ts"]
-    end
-
-    Home --> PaperCard
-    Home --> FilterBar
-    Home --> Navbar
-    Detail --> PDF
-    Admin --> AdminPreview
-    Admin --> AdminCtx
-    AdminCtx --> DB
-    DB --> Firebase
-    AdminAuth --> Firebase
-    PaperCard --> Types
-    PaperCard --> Data
-    DB --> Types
-
-    style Pages fill:#e8f4fd,stroke:#0d6efd
-    style Lib fill:#fff3cd,stroke:#ffc107
-    style Components fill:#d1e7dd,stroke:#198754
-```
+![Module Dependency Graph](./images/doc-modules.png)
 
 ---
 
@@ -143,38 +101,7 @@ Dropdown options (`DEPARTMENT_OPTIONS`, `COURSE_TYPE_OPTIONS`, `EXAM_TYPE_OPTION
 
 ## 2. Components (`src/components/`)
 
-```mermaid
-graph TD
-    subgraph Layout["Layout Components"]
-        Navbar
-        Footer
-        Sidebar
-    end
-
-    subgraph PaperDisplay["Paper Display"]
-        PaperCard
-        AdminPreview["AdminPreviewDetailedView"]
-        MermaidDiagram
-    end
-
-    subgraph Filtering["Filter System"]
-        FilterBar
-        FilterDrawer
-        ResultsBar
-    end
-
-    subgraph Feedback["Feedback / State"]
-        Toast
-        EmptyState
-        LoadingSkeletons
-        Pagination
-    end
-
-    style Layout fill:#f8f9fa,stroke:#dee2e6
-    style PaperDisplay fill:#e8f4fd,stroke:#0d6efd
-    style Filtering fill:#fff3cd,stroke:#ffc107
-    style Feedback fill:#d1e7dd,stroke:#198754
-```
+![Component Hierarchy](./images/doc-components.png)
 
 | Component | Description |
 |-----------|-------------|

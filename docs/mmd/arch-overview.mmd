@@ -1,0 +1,16 @@
+graph TD
+    subgraph Browser["Client - Browser"]
+        PS["Public Site<br/>(Next.js)"]
+        AP["Admin Panel<br/>(Next.js)"]
+        FA["Firebase Auth<br/>(Google Sign-In)"]
+        SDK["Firebase SDK<br/>(Client-side)"]
+    end
+
+    PS --> SDK
+    AP --> SDK
+    FA --> SDK
+    SDK --> FS[("Cloud Firestore<br/>(NoSQL DB)")]
+
+    style Browser fill:#f8f9fa,stroke:#dee2e6,stroke-width:2px
+    style FS fill:#fff3cd,stroke:#ffc107,stroke-width:2px
+    style SDK fill:#e8f4fd,stroke:#0d6efd,stroke-width:1px

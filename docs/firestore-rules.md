@@ -10,39 +10,7 @@ All authorization is enforced through Firestore Security Rules. There is no cust
 
 ### Access Control Overview
 
-```mermaid
-flowchart TD
-    subgraph Roles
-        SA["Super Admin"]
-        AD["Admin"]
-        PU["Public User"]
-    end
-
-    subgraph Collections
-        QP[("questionPapers")]
-        AM[("admins")]
-        PR[("paperRequests")]
-        CO[("contributors")]
-    end
-
-    SA -- "Full CRUD" --> QP
-    SA -- "Read / Write" --> AM
-    SA -- "Full CRUD" --> PR
-    SA -- "Full CRUD" --> CO
-
-    AD -- "Full CRUD" --> QP
-    AD -- "Read only" --> AM
-    AD -- "Read / Update / Delete" --> PR
-    AD -- "Full CRUD" --> CO
-
-    PU -- "Read + download increment" --> QP
-    PU -- "Create only" --> PR
-    PU -- "Read only" --> CO
-
-    style SA fill:#dc3545,stroke:#dc3545,color:#fff
-    style AD fill:#0d6efd,stroke:#0d6efd,color:#fff
-    style PU fill:#198754,stroke:#198754,color:#fff
-```
+![Access Control Overview](./images/rules-access.png)
 
 ## Helper Functions
 

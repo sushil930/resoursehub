@@ -6,24 +6,7 @@
 
 ## 1. High-Level Overview
 
-```mermaid
-graph TD
-    subgraph Browser["Client - Browser"]
-        PS["Public Site<br/>(Next.js)"]
-        AP["Admin Panel<br/>(Next.js)"]
-        FA["Firebase Auth<br/>(Google Sign-In)"]
-        SDK["Firebase SDK<br/>(Client-side)"]
-    end
-
-    PS --> SDK
-    AP --> SDK
-    FA --> SDK
-    SDK --> FS[("Cloud Firestore<br/>(NoSQL DB)")]
-
-    style Browser fill:#f8f9fa,stroke:#dee2e6,stroke-width:2px
-    style FS fill:#fff3cd,stroke:#ffc107,stroke-width:2px
-    style SDK fill:#e8f4fd,stroke:#0d6efd,stroke-width:1px
-```
+![System Overview](./images/arch-overview.png)
 
 GGV PYQ Hub is a **fully client-side rendered** Next.js application. There is no custom backend server — all data persistence happens directly through the Firebase SDK talking to Cloud Firestore. Authentication is handled by Firebase Auth with Google Sign-In. Security is enforced entirely through Firestore Security Rules.
 
@@ -119,40 +102,7 @@ resoursehub/
 
 ### Firestore Collections
 
-```mermaid
-erDiagram
-    questionPapers {
-        string id PK
-        string title
-        string subject
-        string department
-        string examType
-        string courseType
-        string courseCode
-        int year
-        int semester
-        string content
-        int downloads
-        string status
-        string addedDate
-    }
-    admins {
-        string email PK
-        timestamp addedAt
-        string addedBy
-    }
-    paperRequests {
-        string id PK
-        string title
-        string description
-        timestamp createdAt
-    }
-    contributors {
-        string id PK
-        string name
-        string email
-    }
-```
+![Firestore Collections](./images/arch-erdiagram.png)
 
 ### Paper Document Schema
 
@@ -184,17 +134,7 @@ interface AdminPaper {
 
 ### Flow
 
-```mermaid
-flowchart LR
-    A["User clicks Sign In"] --> B["Firebase Auth<br/>(Google Provider)"]
-    B --> C{"Email in admins<br/>collection?"}
-    C -- Yes --> D["Admin session<br/>established"]
-    C -- No --> E["Redirected to<br/>public site"]
-
-    style B fill:#e8f4fd,stroke:#0d6efd
-    style D fill:#d1e7dd,stroke:#198754
-    style E fill:#f8d7da,stroke:#dc3545
-```
+![Auth Flow](./images/arch-auth.png)
 
 ### Role Hierarchy
 
@@ -219,54 +159,15 @@ flowchart LR
 
 ### Paper Upload Flow
 
-```mermaid
-flowchart TD
-    A["Admin fills upload form"] --> B{"Validate:<br/>title, subject, dept"}
-    B -- Invalid --> C["Show errors"]
-    B -- Valid --> D["Sanitize payload<br/>(fallback defaults)"]
-    D --> E{"Edit mode?"}
-    E -- Yes --> F["updateDoc()"]
-    E -- No --> G["addDoc()"]
-    F --> H["Invalidate papers cache"]
-    G --> H
-    H --> I["Redirect to Manage Papers"]
-
-    style B fill:#fff3cd,stroke:#ffc107
-    style H fill:#e8f4fd,stroke:#0d6efd
-    style I fill:#d1e7dd,stroke:#198754
-```
+![Paper Upload Flow](./images/arch-upload.png)
 
 ### Paper Import Flow (Bulk)
 
-```mermaid
-flowchart LR
-    A["Raw images in<br/>data/papers/"] --> B["AI extraction"]
-    B --> C["JSON files in<br/>data/extracted-papers/"]
-    C --> D["npm run<br/>validate:papers"]
-    D --> E{"Valid?"}
-    E -- No --> F["Fix JSON errors"]
-    F --> D
-    E -- Yes --> G["npm run<br/>import:papers"]
-    G --> H["Upsert to Firestore"]
-    H --> I["Papers live on<br/>public site"]
-
-    style E fill:#fff3cd,stroke:#ffc107
-    style I fill:#d1e7dd,stroke:#198754
-```
+![Bulk Import Flow](./images/arch-import.png)
 
 ### Public Download Flow
 
-```mermaid
-flowchart LR
-    A["User clicks Download"] --> B["incrementDownloadCount(id)<br/>Firestore increment +1"]
-    B --> C{"Format?"}
-    C -- PDF --> D["html2pdf.js generates PDF"]
-    C -- Markdown --> E["Export .md file"]
-    D --> F["File downloaded<br/>to device"]
-    E --> F
-
-    style F fill:#d1e7dd,stroke:#198754
-```
+![Download Flow](./images/arch-download.png)
 
 ---
 

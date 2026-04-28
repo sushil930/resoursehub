@@ -1,0 +1,14 @@
+flowchart TD
+    A["Admin fills upload form"] --> B{"Validate:<br/>title, subject, dept"}
+    B -- Invalid --> C["Show errors"]
+    B -- Valid --> D["Sanitize payload<br/>(fallback defaults)"]
+    D --> E{"Edit mode?"}
+    E -- Yes --> F["updateDoc()"]
+    E -- No --> G["addDoc()"]
+    F --> H["Invalidate papers cache"]
+    G --> H
+    H --> I["Redirect to Manage Papers"]
+
+    style B fill:#fff3cd,stroke:#ffc107
+    style H fill:#e8f4fd,stroke:#0d6efd
+    style I fill:#d1e7dd,stroke:#198754

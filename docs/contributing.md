@@ -6,19 +6,7 @@
 
 ## Getting Started
 
-```mermaid
-flowchart LR
-    A["Fork repo"] --> B["Clone & setup"]
-    B --> C["Create feature branch"]
-    C --> D["Make changes"]
-    D --> E["Test locally"]
-    E --> F["Submit PR"]
-    F --> G["Review & merge"]
-
-    style A fill:#f8f9fa,stroke:#dee2e6
-    style F fill:#e8f4fd,stroke:#0d6efd
-    style G fill:#d1e7dd,stroke:#198754
-```
+![Contribution Workflow](./images/contrib-flow.png)
 
 1. Fork the repository
 2. Clone your fork and set up the dev environment (see [workflows.md](./workflows.md#1-development-setup))
