@@ -53,7 +53,55 @@ function UploadFormInner() {
   const [errors,     setErrors]     = useState<Record<string, string>>({});
   const [saved,      setSaved]      = useState(false);
 
+  // AI Extraction state
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [previewUrl, setPreviewUrl]     = useState<string | null>(null);
+  const [extracting, setExtracting]     = useState(false);
+  const [extractSuccess, setExtractSuccess] = useState(false);
+  const [extractError, setExtractError] = useState<string | null>(null);
+
   const maxSem = (courseType ? SEMESTERS_BY_COURSE[courseType as CourseType] : 8) || 8;
+
+  const handleExtractAI = async () => {
+    if (!selectedFile) return;
+    setExtracting(true);
+    setExtractError(null);
+    setExtractSuccess(false);
+
+    try {
+      const formData = new FormData();
+      formData.append("file", selectedFile);
+
+      const res = await fetch("/api/extract-paper", {
+        method: "POST",
+        body: formData,
+      });
+
+      const json = await res.json();
+      if (!res.ok || !json.success) {
+        throw new Error(json.error || "Failed to extract paper data with AI");
+      }
+
+      const data = json.data;
+      if (data.title) setTitle(data.title);
+      if (data.subject) setSubject(data.subject);
+      if (data.department) setDepartment(data.department);
+      if (data.examType) setExamType(data.examType);
+      if (data.courseType) setCourseType(data.courseType);
+      if (data.courseCode) setCourseCode(data.courseCode);
+      if (data.year) setYear(data.year);
+      if (data.semester) setSemester(data.semester);
+      if (Array.isArray(data.topics) && data.topics.length > 0) setTopics(data.topics);
+      if (data.content) setContent(data.content);
+
+      setExtractSuccess(true);
+    } catch (err: any) {
+      console.error(err);
+      setExtractError(err.message || "An error occurred during AI extraction.");
+    } finally {
+      setExtracting(false);
+    }
+  };
 
   // Pre-fill for edit mode
   useEffect(() => {
@@ -145,6 +193,108 @@ function UploadFormInner() {
       <div className="flex flex-col lg:flex-row gap-6">
         {/* ── Left: Form ── */}
         <form onSubmit={handleSubmit} className="flex flex-col gap-5 min-w-0 w-full lg:w-1/2">
+
+          {/* ── AI Auto-Extract Paper Details Card ── */}
+          {!editId && (
+            <div className="bg-white rounded-xl p-5 flex flex-col gap-4" style={cardStyle}>
+              <div className="flex items-center gap-2">
+                <div className="w-7 h-7 rounded-lg bg-primary-50 text-primary-600 flex items-center justify-center font-bold text-xs shrink-0">
+                  ✨
+                </div>
+                <div>
+                  <h2 className="text-[13px] font-bold" style={{ color: "rgba(0,0,0,0.85)" }}>
+                    Auto-Extract Paper with AI
+                  </h2>
+                  <p className="text-[11px]" style={{ color: "#a39e98" }}>
+                    Upload a paper image or PDF to extract details & markdown automatically
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex flex-col sm:flex-row items-center gap-3">
+                <input
+                  type="file"
+                  id="ai-paper-upload"
+                  accept="image/*,.pdf"
+                  className="hidden"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (file) {
+                      setSelectedFile(file);
+                      if (file.type.startsWith("image/")) {
+                        setPreviewUrl(URL.createObjectURL(file));
+                      } else {
+                        setPreviewUrl(null);
+                      }
+                      setExtractSuccess(false);
+                      setExtractError(null);
+                    }
+                  }}
+                />
+                <label
+                  htmlFor="ai-paper-upload"
+                  className="flex-1 w-full min-h-[44px] px-4 py-2.5 rounded-lg border border-dashed border-gray-300 dark:border-white/10 hover:border-primary-500 bg-gray-50/50 hover:bg-primary-50/20 flex items-center justify-center gap-2 cursor-pointer transition-all text-[13px] font-medium text-gray-700"
+                >
+                  <svg className="w-4 h-4 text-primary-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                    <polyline points="17 8 12 3 7 8" />
+                    <line x1="12" y1="3" x2="12" y2="15" />
+                  </svg>
+                  <span className="truncate">
+                    {selectedFile ? selectedFile.name : "Choose paper image or drag file here"}
+                  </span>
+                </label>
+
+                <button
+                  type="button"
+                  onClick={handleExtractAI}
+                  disabled={!selectedFile || extracting}
+                  className="w-full sm:w-auto h-11 px-5 rounded-lg bg-primary-600 text-white text-[13px] font-semibold hover:bg-primary-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors shrink-0 flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  {extracting ? (
+                    <>
+                      <svg className="w-4 h-4 animate-spin text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                        <circle cx="12" cy="12" r="10" strokeOpacity="0.25" />
+                        <path d="M12 2a10 10 0 0 1 10 10" strokeOpacity="1" />
+                      </svg>
+                      Extracting...
+                    </>
+                  ) : (
+                    <>
+                      ✨ Extract with AI
+                    </>
+                  )}
+                </button>
+              </div>
+
+              {extractError && (
+                <div className="p-3 rounded-lg bg-red-50 text-red-700 text-[12px] flex items-center gap-2">
+                  <svg className="w-4 h-4 shrink-0 text-red-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <circle cx="12" cy="12" r="10" />
+                    <line x1="12" y1="8" x2="12" y2="12" />
+                    <line x1="12" y1="16" x2="12.01" y2="16" />
+                  </svg>
+                  <span>{extractError}</span>
+                </div>
+              )}
+
+              {extractSuccess && (
+                <div className="p-3 rounded-lg bg-emerald-50 text-emerald-700 text-[12px] flex items-center gap-2">
+                  <svg className="w-4 h-4 shrink-0 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                    <polyline points="20 6 9 17 4 12" />
+                  </svg>
+                  <span>AI extraction complete! All fields have been populated. Please verify below.</span>
+                </div>
+              )}
+
+              {previewUrl && (
+                <div className="mt-1 relative w-full h-36 rounded-lg overflow-hidden border border-gray-200 bg-gray-100 flex items-center justify-center">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={previewUrl} alt="Uploaded paper preview" className="h-full object-contain" />
+                </div>
+              )}
+            </div>
+          )}
 
           {/* Markdown Content */}
           <div className="bg-white rounded-xl p-5 flex flex-col gap-3" style={cardStyle}>
