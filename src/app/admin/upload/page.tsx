@@ -31,6 +31,7 @@ interface UploadPageItem {
   id: string;
   file: File;
   previewUrl: string | null;
+  status: "pending" | "extracted";
 }
 
 /* ── Main form ── */
@@ -60,10 +61,10 @@ function UploadFormInner() {
   const [saved,      setSaved]      = useState(false);
 
   // AI Extraction state with Multi-Page support
-  const [selectedPages, setSelectedPages] = useState<UploadPageItem[]>([]);
-  const [extracting, setExtracting]       = useState(false);
-  const [extractSuccess, setExtractSuccess] = useState(false);
-  const [extractError, setExtractError]   = useState<string | null>(null);
+  const [selectedPages, setSelectedPages]   = useState<UploadPageItem[]>([]);
+  const [extracting, setExtracting]         = useState(false);
+  const [extractSuccessMsg, setExtractSuccessMsg] = useState<string | null>(null);
+  const [extractError, setExtractError]     = useState<string | null>(null);
 
   const maxSem = (courseType ? SEMESTERS_BY_COURSE[courseType as CourseType] : 8) || 8;
 
@@ -82,9 +83,10 @@ function UploadFormInner() {
       id: `${Date.now()}-${Math.random().toString(36).substring(2, 9)}`,
       file,
       previewUrl: file.type.startsWith("image/") ? URL.createObjectURL(file) : null,
+      status: "pending",
     }));
     setSelectedPages((prev) => [...prev, ...newItems]);
-    setExtractSuccess(false);
+    setExtractSuccessMsg(null);
     setExtractError(null);
   };
 
@@ -92,9 +94,13 @@ function UploadFormInner() {
     setSelectedPages((prev) => {
       const item = prev.find((p) => p.id === id);
       if (item?.previewUrl) URL.revokeObjectURL(item.previewUrl);
-      return prev.filter((p) => p.id !== id);
+      const remaining = prev.filter((p) => p.id !== id);
+      const totalBytes = remaining.reduce((acc, p) => acc + p.file.size, 0);
+      const sizeInMB = (totalBytes / (1024 * 1024)).toFixed(1);
+      setFileSize(remaining.length > 0 ? `${sizeInMB} MB` : "0 MB");
+      return remaining;
     });
-    setExtractSuccess(false);
+    setExtractSuccessMsg(null);
     setExtractError(null);
   };
 
@@ -114,19 +120,48 @@ function UploadFormInner() {
       if (p.previewUrl) URL.revokeObjectURL(p.previewUrl);
     });
     setSelectedPages([]);
-    setExtractSuccess(false);
+    setExtractSuccessMsg(null);
     setExtractError(null);
   };
 
-  const handleExtractAI = async () => {
+  const handleExtractAI = async (scope: "auto" | "all" | "single" = "auto", singleId?: string) => {
     if (selectedPages.length === 0) return;
     setExtracting(true);
     setExtractError(null);
-    setExtractSuccess(false);
+    setExtractSuccessMsg(null);
 
     try {
+      const pendingPages = selectedPages.filter((p) => p.status === "pending");
+      const extractedPages = selectedPages.filter((p) => p.status === "extracted");
+
+      let pagesToScan: UploadPageItem[] = [];
+      let mode: "full" | "append" = "full";
+
+      if (scope === "single" && singleId) {
+        pagesToScan = selectedPages.filter((p) => p.id === singleId);
+        mode = content.trim() ? "append" : "full";
+      } else if (scope === "all") {
+        pagesToScan = selectedPages;
+        mode = "full";
+      } else {
+        // "auto" mode: if some pages are already extracted and some are new, scan only the new/pending pages!
+        if (extractedPages.length > 0 && pendingPages.length > 0) {
+          pagesToScan = pendingPages;
+          mode = "append";
+        } else {
+          pagesToScan = selectedPages;
+          mode = "full";
+        }
+      }
+
+      if (pagesToScan.length === 0) {
+        pagesToScan = selectedPages;
+        mode = "full";
+      }
+
       const formData = new FormData();
-      selectedPages.forEach((p) => {
+      formData.append("mode", mode);
+      pagesToScan.forEach((p) => {
         formData.append("files", p.file);
       });
 
@@ -141,23 +176,54 @@ function UploadFormInner() {
       }
 
       const data = json.data;
-      if (data.title) setTitle(data.title);
-      if (data.subject) setSubject(data.subject);
-      if (data.department) setDepartment(data.department);
-      if (data.examType) setExamType(data.examType);
-      if (data.courseType) setCourseType(data.courseType);
-      if (data.courseCode) setCourseCode(data.courseCode);
-      if (data.year) setYear(data.year);
-      if (data.semester) setSemester(data.semester);
-      if (Array.isArray(data.topics) && data.topics.length > 0) setTopics(data.topics);
-      if (data.content) setContent(data.content);
+
+      if (mode === "append") {
+        // Incrementally append new questions and merge topics
+        if (data.content?.trim()) {
+          setContent((prev) => (prev.trim() ? `${prev.trim()}\n\n${data.content.trim()}` : data.content.trim()));
+        }
+        if (Array.isArray(data.topics) && data.topics.length > 0) {
+          setTopics((prev) => Array.from(new Set([...prev, ...data.topics])));
+        }
+        // Fill empty metadata if missing
+        if (!title && data.title) setTitle(data.title);
+        if (!subject && data.subject) setSubject(data.subject);
+        if (!department && data.department) setDepartment(data.department);
+        if (!courseCode && data.courseCode) setCourseCode(data.courseCode);
+      } else {
+        // Full extraction for all pages
+        if (data.title) setTitle(data.title);
+        if (data.subject) setSubject(data.subject);
+        if (data.department) setDepartment(data.department);
+        if (data.examType) setExamType(data.examType);
+        if (data.courseType) setCourseType(data.courseType);
+        if (data.courseCode) setCourseCode(data.courseCode);
+        if (data.year) setYear(data.year);
+        if (data.semester) setSemester(data.semester);
+        if (Array.isArray(data.topics) && data.topics.length > 0) setTopics(data.topics);
+        if (data.content) setContent(data.content);
+      }
+
+      // Mark the scanned pages as extracted
+      const scannedIds = new Set(pagesToScan.map((p) => p.id));
+      setSelectedPages((prev) =>
+        prev.map((p) => (scannedIds.has(p.id) ? { ...p, status: "extracted" } : p))
+      );
 
       // Auto-calculate cumulative file size
       const totalBytes = selectedPages.reduce((acc, p) => acc + p.file.size, 0);
       const sizeInMB = (totalBytes / (1024 * 1024)).toFixed(1);
       setFileSize(`${sizeInMB} MB`);
 
-      setExtractSuccess(true);
+      if (mode === "append") {
+        setExtractSuccessMsg(
+          `Successfully scanned ${pagesToScan.length} added page(s) and appended to the paper content!`
+        );
+      } else {
+        setExtractSuccessMsg(
+          `AI extraction complete across ${pagesToScan.length} page(s)! All fields and markdown have been populated.`
+        );
+      }
     } catch (err: any) {
       console.error(err);
       setExtractError(err.message || "An error occurred during AI extraction.");
@@ -276,9 +342,16 @@ function UploadFormInner() {
                 </div>
 
                 {selectedPages.length > 0 && (
-                  <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-primary-50 text-primary-700 border border-primary-200/50 shrink-0">
-                    {selectedPages.length} {selectedPages.length === 1 ? "Page" : "Pages"}
-                  </span>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-primary-50 text-primary-700 border border-primary-200/50">
+                      {selectedPages.length} {selectedPages.length === 1 ? "Page" : "Pages"}
+                    </span>
+                    {selectedPages.some((p) => p.status === "pending") && selectedPages.some((p) => p.status === "extracted") && (
+                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200/50">
+                        {selectedPages.filter((p) => p.status === "pending").length} new
+                      </span>
+                    )}
+                  </div>
                 )}
               </div>
 
@@ -321,93 +394,129 @@ function UploadFormInner() {
                 <div className="flex flex-col gap-3">
                   {/* Pages Grid */}
                   <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5">
-                    {selectedPages.map((pageItem, idx) => (
-                      <div
-                        key={pageItem.id}
-                        className="relative rounded-lg border border-gray-200 bg-gray-50/80 p-2 flex flex-col gap-1.5 group transition-all hover:border-gray-300"
-                      >
-                        {/* Page Header Bar */}
-                        <div className="flex items-center justify-between gap-1">
-                          <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-white text-gray-700 border border-gray-200 shadow-xs">
-                            Page {idx + 1}
-                          </span>
+                    {selectedPages.map((pageItem, idx) => {
+                      const isPending = pageItem.status === "pending";
+                      return (
+                        <div
+                          key={pageItem.id}
+                          className={`relative rounded-lg border p-2 flex flex-col gap-1.5 group transition-all ${
+                            isPending
+                              ? "border-blue-300/80 bg-blue-50/20 hover:border-blue-400"
+                              : "border-gray-200 bg-gray-50/80 hover:border-gray-300"
+                          }`}
+                        >
+                          {/* Page Header Bar */}
+                          <div className="flex items-center justify-between gap-1">
+                            <div className="flex items-center gap-1">
+                              <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-white text-gray-700 border border-gray-200 shadow-xs">
+                                Page {idx + 1}
+                              </span>
+                              {isPending ? (
+                                <span className="text-[9px] font-semibold px-1.5 py-0.5 rounded bg-blue-100/70 text-blue-700">
+                                  New
+                                </span>
+                              ) : (
+                                <span className="text-[9px] font-semibold px-1.5 py-0.5 rounded bg-emerald-100/70 text-emerald-700 flex items-center gap-0.5">
+                                  ✓ Scanned
+                                </span>
+                              )}
+                            </div>
 
-                          <div className="flex items-center gap-0.5">
-                            {/* Move left */}
-                            <button
-                              type="button"
-                              onClick={() => handleMovePage(idx, "prev")}
-                              disabled={idx === 0}
-                              title="Move page left"
-                              className="p-1 rounded hover:bg-gray-200 disabled:opacity-30 disabled:hover:bg-transparent cursor-pointer disabled:cursor-not-allowed text-gray-600"
-                            >
-                              <svg className="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                                <polyline points="15 18 9 12 15 6" />
-                              </svg>
-                            </button>
+                            <div className="flex items-center gap-0.5">
+                              {/* Move left */}
+                              <button
+                                type="button"
+                                onClick={() => handleMovePage(idx, "prev")}
+                                disabled={idx === 0 || extracting}
+                                title="Move page left"
+                                className="p-1 rounded hover:bg-gray-200 disabled:opacity-30 disabled:hover:bg-transparent cursor-pointer disabled:cursor-not-allowed text-gray-600"
+                              >
+                                <svg className="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                                  <polyline points="15 18 9 12 15 6" />
+                                </svg>
+                              </button>
 
-                            {/* Move right */}
-                            <button
-                              type="button"
-                              onClick={() => handleMovePage(idx, "next")}
-                              disabled={idx === selectedPages.length - 1}
-                              title="Move page right"
-                              className="p-1 rounded hover:bg-gray-200 disabled:opacity-30 disabled:hover:bg-transparent cursor-pointer disabled:cursor-not-allowed text-gray-600"
-                            >
-                              <svg className="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                                <polyline points="9 18 15 12 9 6" />
-                              </svg>
-                            </button>
+                              {/* Move right */}
+                              <button
+                                type="button"
+                                onClick={() => handleMovePage(idx, "next")}
+                                disabled={idx === selectedPages.length - 1 || extracting}
+                                title="Move page right"
+                                className="p-1 rounded hover:bg-gray-200 disabled:opacity-30 disabled:hover:bg-transparent cursor-pointer disabled:cursor-not-allowed text-gray-600"
+                              >
+                                <svg className="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                                  <polyline points="9 18 15 12 9 6" />
+                                </svg>
+                              </button>
 
-                            {/* Remove page */}
-                            <button
-                              type="button"
-                              onClick={() => handleRemovePage(pageItem.id)}
-                              title="Remove page"
-                              className="p-1 rounded hover:bg-red-100 text-gray-400 hover:text-red-600 cursor-pointer transition-colors ml-0.5"
-                            >
-                              <svg className="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                                <line x1="18" y1="6" x2="6" y2="18" />
-                                <line x1="6" y1="6" x2="18" y2="18" />
-                              </svg>
-                            </button>
+                              {/* Remove page button */}
+                              <button
+                                type="button"
+                                onClick={() => handleRemovePage(pageItem.id)}
+                                disabled={extracting}
+                                title={`Remove Page ${idx + 1}`}
+                                className="p-1 rounded-md text-gray-400 hover:text-red-600 hover:bg-red-50 cursor-pointer transition-colors ml-0.5"
+                              >
+                                <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                                  <path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                                </svg>
+                              </button>
+                            </div>
+                          </div>
+
+                          {/* Thumbnail */}
+                          <div className="w-full h-24 rounded bg-white border border-gray-100 flex items-center justify-center overflow-hidden">
+                            {pageItem.previewUrl ? (
+                              // eslint-disable-next-line @next/next/no-img-element
+                              <img
+                                src={pageItem.previewUrl}
+                                alt={`Page ${idx + 1}`}
+                                className="w-full h-full object-contain"
+                              />
+                            ) : (
+                              <div className="flex flex-col items-center justify-center gap-1 text-gray-400">
+                                <svg className="w-6 h-6 text-red-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                                  <polyline points="14 2 14 8 20 8" />
+                                  <line x1="16" y1="13" x2="8" y2="13" />
+                                  <line x1="16" y1="17" x2="8" y2="17" />
+                                  <polyline points="10 9 9 9 8 9" />
+                                </svg>
+                                <span className="text-[9px] font-medium text-gray-500">PDF Document</span>
+                              </div>
+                            )}
+                          </div>
+
+                          {/* File Name, Scan button, & Remove option */}
+                          <div className="flex items-center justify-between text-[10px] text-gray-500 pt-1 border-t border-gray-100/80">
+                            <span className="truncate max-w-[55px]" title={pageItem.file.name}>
+                              {pageItem.file.name}
+                            </span>
+                            <div className="flex items-center gap-1.5 shrink-0">
+                              <button
+                                type="button"
+                                onClick={() => handleExtractAI("single", pageItem.id)}
+                                disabled={extracting}
+                                className="text-[10px] font-semibold text-primary-600 hover:text-primary-800 disabled:opacity-50 cursor-pointer"
+                                title={isPending ? "Scan only this page" : "Re-scan only this page"}
+                              >
+                                {isPending ? "Scan" : "Re-scan"}
+                              </button>
+                              <span className="text-gray-300">•</span>
+                              <button
+                                type="button"
+                                onClick={() => handleRemovePage(pageItem.id)}
+                                disabled={extracting}
+                                className="text-[10px] font-medium text-red-500 hover:text-red-700 hover:underline disabled:opacity-50 cursor-pointer"
+                                title={`Remove Page ${idx + 1}`}
+                              >
+                                Remove
+                              </button>
+                            </div>
                           </div>
                         </div>
-
-                        {/* Thumbnail */}
-                        <div className="w-full h-24 rounded bg-white border border-gray-100 flex items-center justify-center overflow-hidden">
-                          {pageItem.previewUrl ? (
-                            // eslint-disable-next-line @next/next/no-img-element
-                            <img
-                              src={pageItem.previewUrl}
-                              alt={`Page ${idx + 1}`}
-                              className="w-full h-full object-contain"
-                            />
-                          ) : (
-                            <div className="flex flex-col items-center justify-center gap-1 text-gray-400">
-                              <svg className="w-6 h-6 text-red-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                                <polyline points="14 2 14 8 20 8" />
-                                <line x1="16" y1="13" x2="8" y2="13" />
-                                <line x1="16" y1="17" x2="8" y2="17" />
-                                <polyline points="10 9 9 9 8 9" />
-                              </svg>
-                              <span className="text-[9px] font-medium text-gray-500">PDF Document</span>
-                            </div>
-                          )}
-                        </div>
-
-                        {/* File Name & Size */}
-                        <div className="flex items-center justify-between text-[10px] text-gray-500">
-                          <span className="truncate max-w-[70px]" title={pageItem.file.name}>
-                            {pageItem.file.name}
-                          </span>
-                          <span className="text-[9px] text-gray-400 shrink-0">
-                            {(pageItem.file.size / 1024).toFixed(0)} KB
-                          </span>
-                        </div>
-                      </div>
-                    ))}
+                      );
+                    })}
 
                     {/* Add Page Card Tile */}
                     <label
@@ -427,49 +536,77 @@ function UploadFormInner() {
                   </div>
 
                   {/* Actions Bar */}
-                  <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-                    <div className="flex items-center gap-2">
-                      <label
-                        htmlFor="ai-paper-upload"
-                        className="px-3 py-1.5 rounded-lg border border-gray-200 hover:border-primary-400 bg-gray-50 hover:bg-primary-50/30 text-gray-700 hover:text-primary-700 text-[12px] font-medium cursor-pointer transition-colors flex items-center gap-1.5"
-                      >
-                        <svg className="w-3.5 h-3.5 text-primary-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                          <line x1="12" y1="5" x2="12" y2="19" />
-                          <line x1="5" y1="12" x2="19" y2="12" />
-                        </svg>
-                        Add Page
-                      </label>
+                  {(() => {
+                    const pendingCount = selectedPages.filter((p) => p.status === "pending").length;
+                    const extractedCount = selectedPages.filter((p) => p.status === "extracted").length;
+                    const isIncremental = extractedCount > 0 && pendingCount > 0;
 
-                      <button
-                        type="button"
-                        onClick={handleClearAllPages}
-                        className="px-3 py-1.5 rounded-lg text-gray-500 hover:text-red-600 hover:bg-red-50 text-[12px] font-medium transition-colors cursor-pointer"
-                      >
-                        Clear all
-                      </button>
-                    </div>
+                    return (
+                      <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                        <div className="flex items-center gap-2">
+                          <label
+                            htmlFor="ai-paper-upload"
+                            className="px-3 py-1.5 rounded-lg border border-gray-200 hover:border-primary-400 bg-gray-50 hover:bg-primary-50/30 text-gray-700 hover:text-primary-700 text-[12px] font-medium cursor-pointer transition-colors flex items-center gap-1.5"
+                          >
+                            <svg className="w-3.5 h-3.5 text-primary-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                              <line x1="12" y1="5" x2="12" y2="19" />
+                              <line x1="5" y1="12" x2="19" y2="12" />
+                            </svg>
+                            Add Page
+                          </label>
 
-                    <button
-                      type="button"
-                      onClick={handleExtractAI}
-                      disabled={selectedPages.length === 0 || extracting}
-                      className="h-9 px-4 rounded-lg bg-primary-600 text-white text-[12px] font-semibold hover:bg-primary-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors shrink-0 flex items-center justify-center gap-1.5 cursor-pointer shadow-xs"
-                    >
-                      {extracting ? (
-                        <>
-                          <svg className="w-3.5 h-3.5 animate-spin text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                            <circle cx="12" cy="12" r="10" strokeOpacity="0.25" />
-                            <path d="M12 2a10 10 0 0 1 10 10" strokeOpacity="1" />
-                          </svg>
-                          Extracting {selectedPages.length} {selectedPages.length === 1 ? "page" : "pages"}...
-                        </>
-                      ) : (
-                        <>
-                          ✨ Extract with AI ({selectedPages.length} {selectedPages.length === 1 ? "page" : "pages"})
-                        </>
-                      )}
-                    </button>
-                  </div>
+                          {isIncremental && (
+                            <button
+                              type="button"
+                              onClick={() => handleExtractAI("all")}
+                              disabled={extracting}
+                              className="px-2.5 py-1.5 rounded-lg text-gray-500 hover:text-gray-800 hover:bg-gray-100 text-[12px] font-medium transition-colors cursor-pointer"
+                              title="Re-scan all pages from scratch"
+                            >
+                              Re-scan all
+                            </button>
+                          )}
+
+                          <button
+                            type="button"
+                            onClick={handleClearAllPages}
+                            className="px-3 py-1.5 rounded-lg text-gray-500 hover:text-red-600 hover:bg-red-50 text-[12px] font-medium transition-colors cursor-pointer"
+                          >
+                            Clear all
+                          </button>
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={() => handleExtractAI("auto")}
+                          disabled={selectedPages.length === 0 || extracting}
+                          className="h-9 px-4 rounded-lg bg-primary-600 text-white text-[12px] font-semibold hover:bg-primary-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors shrink-0 flex items-center justify-center gap-1.5 cursor-pointer shadow-xs"
+                        >
+                          {extracting ? (
+                            <>
+                              <svg className="w-3.5 h-3.5 animate-spin text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                                <circle cx="12" cy="12" r="10" strokeOpacity="0.25" />
+                                <path d="M12 2a10 10 0 0 1 10 10" strokeOpacity="1" />
+                              </svg>
+                              {isIncremental
+                                ? `Scanning ${pendingCount} added page(s)...`
+                                : `Extracting ${selectedPages.length} ${selectedPages.length === 1 ? "page" : "pages"}...`}
+                            </>
+                          ) : (
+                            <>
+                              {isIncremental ? (
+                                <>✨ Scan Added Page ({pendingCount} new)</>
+                              ) : pendingCount === 0 ? (
+                                <>✓ Re-scan All Pages ({selectedPages.length})</>
+                              ) : (
+                                <>✨ Extract with AI ({selectedPages.length} {selectedPages.length === 1 ? "page" : "pages"})</>
+                              )}
+                            </>
+                          )}
+                        </button>
+                      </div>
+                    );
+                  })()}
                 </div>
               )}
 
@@ -485,14 +622,12 @@ function UploadFormInner() {
                 </div>
               )}
 
-              {extractSuccess && (
+              {extractSuccessMsg && (
                 <div className="p-3 rounded-lg bg-emerald-50 text-emerald-700 text-[12px] flex items-center gap-2">
                   <svg className="w-4 h-4 shrink-0 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
                     <polyline points="20 6 9 17 4 12" />
                   </svg>
-                  <span>
-                    AI extraction complete across {selectedPages.length} {selectedPages.length === 1 ? "page" : "pages"}! All fields and markdown content have been populated. Please verify below.
-                  </span>
+                  <span>{extractSuccessMsg}</span>
                 </div>
               )}
             </div>

@@ -32,9 +32,24 @@ Rules:
 10. "content": Complete Markdown transcription of the question paper combining ALL pages in sequential order. Preserve all sections (Section A, Section B, Section C, etc.), all question numbers, instructions, marks, and code/diagram descriptions across all pages. Format questions cleanly with ### headings.
 11. Return ONLY the raw JSON object. Do not include markdown code fences (like \`\`\`json).`;
 
+const APPEND_PAGE_SYSTEM_PROMPT = `You are transcribing questions and sections from an ADDITIONAL page (e.g. Page 2, Page 3, back page) of an ongoing university question paper transcription.
+
+You MUST return ONLY a valid JSON object matching this exact schema:
+
+{
+  "topics": ["Topic A", "Topic B"],
+  "content": "## Section B\\n\\n### Q3\\nQuestion text...\\n\\n### Q4\\nQuestion text..."
+}
+
+Rules:
+1. "content": Transcribe ONLY the sections, question numbers, instructions, marks, and code/diagram descriptions appearing on this added page in clean Markdown with ### question headings. DO NOT repeat the top main exam header/title block.
+2. "topics": Array of 2 to 6 keyword topics found on this specific page.
+3. Return ONLY the raw JSON object without markdown code fences.`;
+
 export async function POST(req: NextRequest) {
   try {
     const formData = await req.formData();
+    const mode = (formData.get("mode") as string) || "full";
     
     // Retrieve all files (supports "files" array and "file" array/single)
     const rawFiles = [...formData.getAll("files"), ...formData.getAll("file")];
@@ -43,6 +58,8 @@ export async function POST(req: NextRequest) {
     if (files.length === 0) {
       return NextResponse.json({ error: "No file(s) uploaded for extraction" }, { status: 400 });
     }
+
+    const systemPrompt = mode === "append" ? APPEND_PAGE_SYSTEM_PROMPT : EXTRACTION_SYSTEM_PROMPT;
 
     // Convert each page to base64 & MIME type
     const pageBuffers = await Promise.all(
@@ -82,7 +99,7 @@ export async function POST(req: NextRequest) {
           {
             role: "user",
             content: [
-              { type: "text", text: EXTRACTION_SYSTEM_PROMPT },
+              { type: "text", text: systemPrompt },
               ...imageContents,
             ],
           },
@@ -116,7 +133,7 @@ export async function POST(req: NextRequest) {
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${geminiApiKey}`;
 
       const parts = [
-        { text: EXTRACTION_SYSTEM_PROMPT },
+        { text: systemPrompt },
         ...pageBuffers.map((page) => ({
           inlineData: {
             mimeType: page.mimeType,
@@ -171,8 +188,28 @@ export async function POST(req: NextRequest) {
 
     const parsed = JSON.parse(cleanJson);
 
+    if (mode === "append") {
+      return NextResponse.json({
+        success: true,
+        mode: "append",
+        data: {
+          topics: Array.isArray(parsed.topics) ? parsed.topics : [],
+          content: parsed.content || "",
+          title: parsed.title || "",
+          subject: parsed.subject || "",
+          department: parsed.department || "",
+          examType: parsed.examType || "",
+          courseType: parsed.courseType || "",
+          courseCode: parsed.courseCode || "",
+          year: typeof parsed.year === "number" ? parsed.year : null,
+          semester: typeof parsed.semester === "number" ? parsed.semester : null,
+        },
+      });
+    }
+
     return NextResponse.json({
       success: true,
+      mode: "full",
       data: {
         title: parsed.title || "",
         subject: parsed.subject || "",
