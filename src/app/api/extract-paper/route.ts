@@ -1,0 +1,197 @@
+import { NextRequest, NextResponse } from "next/server";
+
+export const maxDuration = 60; // Allow up to 60 seconds for AI vision processing
+
+const EXTRACTION_SYSTEM_PROMPT = `You are extracting structured data from a university question paper image or document (which may consist of one or multiple sequential pages: Page 1, Page 2, etc.).
+
+You MUST return ONLY a valid JSON object matching this exact schema:
+
+{
+  "title": "Subject Name Exam Type Year",
+  "subject": "Subject Name",
+  "department": "Academic Department (e.g. Computer Science, Mathematics, Physics, etc.)",
+  "examType": "End Semester or Class Test",
+  "courseType": "Degree course (e.g. BCA, B.Tech, B.Sc, M.Tech, M.Sc, MCA, MBA, BA, MA, LLB)",
+  "courseCode": "Course Code if printed (e.g. CS301)",
+  "year": 2024,
+  "semester": 1,
+  "topics": ["Topic 1", "Topic 2", "Topic 3"],
+  "content": "# Subject Name\\n\\n**Course:** course name\\n**Semester:** semester number\\n**Year:** year\\n**Course Code:** course code\\n**Exam Type:** exam type\\n**Time:** time printed\\n**Max Marks:** max marks printed\\n\\n---\\n\\n## Instructions\\n\\n- instruction text\\n\\n## Section A\\n\\n### Q1\\nFull question text.\\n\\n## Section B\\n\\n### Q2\\nFull question text."
+}
+
+Rules:
+1. "title": Create a descriptive title e.g. "Discrete Mathematics Class Test 1".
+2. "subject": Subject name printed on paper.
+3. "department": Academic department if inferable, or empty string if unknown.
+4. "examType": Must be strictly "Class Test" or "End Semester".
+5. "courseType": Must be one of "B.Tech", "B.Sc", "BCA", "M.Tech", "M.Sc", "MCA", "MBA", "BA", "MA", "LLB" or similar.
+6. "courseCode": Exact course code if visible, otherwise empty string.
+7. "year": Integer year if visible (e.g. 2024), otherwise null.
+8. "semester": Integer semester number (1 to 10) if visible, otherwise 1.
+9. "topics": Array of 3 to 8 keyword strings related to the paper content/questions.
+10. "content": Complete Markdown transcription of the question paper combining ALL pages in sequential order. Preserve all sections (Section A, Section B, Section C, etc.), all question numbers, instructions, marks, and code/diagram descriptions across all pages. Format questions cleanly with ### headings.
+11. Return ONLY the raw JSON object. Do not include markdown code fences (like \`\`\`json).`;
+
+export async function POST(req: NextRequest) {
+  try {
+    const formData = await req.formData();
+    
+    // Retrieve all files (supports "files" array and "file" array/single)
+    const rawFiles = [...formData.getAll("files"), ...formData.getAll("file")];
+    const files = rawFiles.filter((f): f is File => f instanceof File && f.size > 0);
+
+    if (files.length === 0) {
+      return NextResponse.json({ error: "No file(s) uploaded for extraction" }, { status: 400 });
+    }
+
+    // Convert each page to base64 & MIME type
+    const pageBuffers = await Promise.all(
+      files.map(async (file) => {
+        const arrayBuffer = await file.arrayBuffer();
+        const base64Data = Buffer.from(arrayBuffer).toString("base64");
+        const mimeType = file.type || "image/jpeg";
+        return { base64Data, mimeType, name: file.name };
+      })
+    );
+
+    // 1. Check for Custom OpenAI-Compatible Vision API (Qwen, DeepSeek, GLM, OpenRouter, SiliconFlow, OpenAI, etc.)
+    const aiApiKey = process.env.AI_API_KEY || process.env.OPENAI_API_KEY;
+    const aiBaseUrl = process.env.AI_BASE_URL || process.env.OPENAI_BASE_URL || "https://api.openai.com/v1";
+    const aiModel = process.env.AI_MODEL || process.env.OPENAI_MODEL || "qwen-vl-max"; // or deepseek-vl, glm-4v, gpt-4o
+
+    // 2. Check for Gemini API Key
+    const geminiApiKey = process.env.GEMINI_API_KEY || process.env.NEXT_PUBLIC_FIREBASE_API_KEY;
+
+    let jsonResultText = "";
+
+    if (aiApiKey) {
+      // Use OpenAI-Compatible Vision Endpoint (Supports Qwen, DeepSeek, GLM, OneAPI/New API, OpenRouter, etc.)
+      const baseUrl = aiBaseUrl.replace(/\/+$/, "");
+      const endpoint = baseUrl.endsWith("/chat/completions") ? baseUrl : `${baseUrl}/chat/completions`;
+
+      const imageContents = pageBuffers.map((page) => ({
+        type: "image_url",
+        image_url: {
+          url: `data:${page.mimeType};base64,${page.base64Data}`,
+        },
+      }));
+
+      const requestBody: Record<string, unknown> = {
+        model: aiModel,
+        messages: [
+          {
+            role: "user",
+            content: [
+              { type: "text", text: EXTRACTION_SYSTEM_PROMPT },
+              ...imageContents,
+            ],
+          },
+        ],
+        max_tokens: 4096,
+      };
+
+      const response = await fetch(endpoint, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${aiApiKey}`,
+        },
+        body: JSON.stringify(requestBody),
+      });
+
+      if (!response.ok) {
+        const errText = await response.text();
+        console.error("OpenAI-Compatible Vision API error:", errText);
+        return NextResponse.json(
+          { error: `AI Vision Provider error (${response.status}): ${errText}` },
+          { status: response.status }
+        );
+      }
+
+      const data = await response.json();
+      jsonResultText = data.choices?.[0]?.message?.content || "";
+    } else if (geminiApiKey) {
+      // Use Google Gemini API
+      const modelName = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${geminiApiKey}`;
+
+      const parts = [
+        { text: EXTRACTION_SYSTEM_PROMPT },
+        ...pageBuffers.map((page) => ({
+          inlineData: {
+            mimeType: page.mimeType,
+            data: page.base64Data,
+          },
+        })),
+      ];
+
+      const response = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [
+            {
+              parts: parts,
+            },
+          ],
+          generationConfig: {
+            responseMimeType: "application/json",
+          },
+        }),
+      });
+
+      if (!response.ok) {
+        const errText = await response.text();
+        console.error("Gemini API error:", errText);
+        return NextResponse.json(
+          { error: `Gemini API Error (${response.status}): ${errText}` },
+          { status: response.status }
+        );
+      }
+
+      const data = await response.json();
+      jsonResultText = data.candidates?.[0]?.content?.parts?.[0]?.text || "";
+    } else {
+      return NextResponse.json(
+        {
+          error:
+            "No AI Provider API key configured. Please set AI_API_KEY (for Qwen/DeepSeek/GLM/OpenAI) or GEMINI_API_KEY in your environment variables.",
+        },
+        { status: 500 }
+      );
+    }
+
+    // Extract JSON object safely from response text
+    let cleanJson = jsonResultText.trim();
+    const firstBrace = cleanJson.indexOf("{");
+    const lastBrace = cleanJson.lastIndexOf("}");
+    if (firstBrace !== -1 && lastBrace > firstBrace) {
+      cleanJson = cleanJson.substring(firstBrace, lastBrace + 1);
+    }
+
+    const parsed = JSON.parse(cleanJson);
+
+    return NextResponse.json({
+      success: true,
+      data: {
+        title: parsed.title || "",
+        subject: parsed.subject || "",
+        department: parsed.department || "",
+        examType: parsed.examType || "Class Test",
+        courseType: parsed.courseType || "BCA",
+        courseCode: parsed.courseCode || "",
+        year: typeof parsed.year === "number" ? parsed.year : 2024,
+        semester: typeof parsed.semester === "number" ? parsed.semester : 1,
+        topics: Array.isArray(parsed.topics) ? parsed.topics : [],
+        content: parsed.content || "",
+      },
+    });
+  } catch (error: unknown) {
+    const errMessage = error instanceof Error ? error.message : "Failed to process paper image with AI";
+    console.error("Error extracting paper details:", error);
+    return NextResponse.json(
+      { error: errMessage },
+      { status: 500 }
+    );
+  }
+}
