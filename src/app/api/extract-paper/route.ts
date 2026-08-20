@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 
 export const maxDuration = 60; // Allow up to 60 seconds for AI vision processing
 
-const EXTRACTION_SYSTEM_PROMPT = `You are extracting structured data from a university question paper image or document.
+const EXTRACTION_SYSTEM_PROMPT = `You are extracting structured data from a university question paper image or document (which may consist of one or multiple sequential pages: Page 1, Page 2, etc.).
 
 You MUST return ONLY a valid JSON object matching this exact schema:
 
@@ -29,21 +29,30 @@ Rules:
 7. "year": Integer year if visible (e.g. 2024), otherwise null.
 8. "semester": Integer semester number (1 to 10) if visible, otherwise 1.
 9. "topics": Array of 3 to 8 keyword strings related to the paper content/questions.
-10. "content": Complete Markdown transcription of the question paper. Preserve sections, question numbers, instructions, marks, and code/diagram descriptions. Format questions cleanly with ### headings.
+10. "content": Complete Markdown transcription of the question paper combining ALL pages in sequential order. Preserve all sections (Section A, Section B, Section C, etc.), all question numbers, instructions, marks, and code/diagram descriptions across all pages. Format questions cleanly with ### headings.
 11. Return ONLY the raw JSON object. Do not include markdown code fences (like \`\`\`json).`;
 
 export async function POST(req: NextRequest) {
   try {
     const formData = await req.formData();
-    const file = formData.get("file") as File | null;
+    
+    // Retrieve all files (supports "files" array and "file" array/single)
+    const rawFiles = [...formData.getAll("files"), ...formData.getAll("file")];
+    const files = rawFiles.filter((f): f is File => f instanceof File && f.size > 0);
 
-    if (!file) {
-      return NextResponse.json({ error: "No file uploaded" }, { status: 400 });
+    if (files.length === 0) {
+      return NextResponse.json({ error: "No file(s) uploaded for extraction" }, { status: 400 });
     }
 
-    const arrayBuffer = await file.arrayBuffer();
-    const base64Data = Buffer.from(arrayBuffer).toString("base64");
-    const mimeType = file.type || "image/jpeg";
+    // Convert each page to base64 & MIME type
+    const pageBuffers = await Promise.all(
+      files.map(async (file) => {
+        const arrayBuffer = await file.arrayBuffer();
+        const base64Data = Buffer.from(arrayBuffer).toString("base64");
+        const mimeType = file.type || "image/jpeg";
+        return { base64Data, mimeType, name: file.name };
+      })
+    );
 
     // 1. Check for Custom OpenAI-Compatible Vision API (Qwen, DeepSeek, GLM, OpenRouter, SiliconFlow, OpenAI, etc.)
     const aiApiKey = process.env.AI_API_KEY || process.env.OPENAI_API_KEY;
@@ -60,6 +69,13 @@ export async function POST(req: NextRequest) {
       const baseUrl = aiBaseUrl.replace(/\/+$/, "");
       const endpoint = baseUrl.endsWith("/chat/completions") ? baseUrl : `${baseUrl}/chat/completions`;
 
+      const imageContents = pageBuffers.map((page) => ({
+        type: "image_url",
+        image_url: {
+          url: `data:${page.mimeType};base64,${page.base64Data}`,
+        },
+      }));
+
       const requestBody: Record<string, unknown> = {
         model: aiModel,
         messages: [
@@ -67,12 +83,7 @@ export async function POST(req: NextRequest) {
             role: "user",
             content: [
               { type: "text", text: EXTRACTION_SYSTEM_PROMPT },
-              {
-                type: "image_url",
-                image_url: {
-                  url: `data:${mimeType};base64,${base64Data}`,
-                },
-              },
+              ...imageContents,
             ],
           },
         ],
@@ -104,21 +115,23 @@ export async function POST(req: NextRequest) {
       const modelName = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${geminiApiKey}`;
 
+      const parts = [
+        { text: EXTRACTION_SYSTEM_PROMPT },
+        ...pageBuffers.map((page) => ({
+          inlineData: {
+            mimeType: page.mimeType,
+            data: page.base64Data,
+          },
+        })),
+      ];
+
       const response = await fetch(url, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           contents: [
             {
-              parts: [
-                { text: EXTRACTION_SYSTEM_PROMPT },
-                {
-                  inlineData: {
-                    mimeType: mimeType,
-                    data: base64Data,
-                  },
-                },
-              ],
+              parts: parts,
             },
           ],
           generationConfig: {
