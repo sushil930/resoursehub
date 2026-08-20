@@ -56,32 +56,36 @@ export async function POST(req: NextRequest) {
     let jsonResultText = "";
 
     if (aiApiKey) {
-      // Use OpenAI-Compatible Vision Endpoint
-      const response = await fetch(`${aiBaseUrl.replace(/\/+$/, "")}/chat/completions`, {
+      // Use OpenAI-Compatible Vision Endpoint (Supports Qwen, DeepSeek, GLM, OneAPI/New API, OpenRouter, etc.)
+      const baseUrl = aiBaseUrl.replace(/\/+$/, "");
+      const endpoint = baseUrl.endsWith("/chat/completions") ? baseUrl : `${baseUrl}/chat/completions`;
+
+      const requestBody: Record<string, unknown> = {
+        model: aiModel,
+        messages: [
+          {
+            role: "user",
+            content: [
+              { type: "text", text: EXTRACTION_SYSTEM_PROMPT },
+              {
+                type: "image_url",
+                image_url: {
+                  url: `data:${mimeType};base64,${base64Data}`,
+                },
+              },
+            ],
+          },
+        ],
+        max_tokens: 4096,
+      };
+
+      const response = await fetch(endpoint, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
           Authorization: `Bearer ${aiApiKey}`,
         },
-        body: JSON.stringify({
-          model: aiModel,
-          response_format: { type: "json_object" },
-          messages: [
-            {
-              role: "user",
-              content: [
-                { type: "text", text: EXTRACTION_SYSTEM_PROMPT },
-                {
-                  type: "image_url",
-                  image_url: {
-                    url: `data:${mimeType};base64,${base64Data}`,
-                  },
-                },
-              ],
-            },
-          ],
-          max_tokens: 4096,
-        }),
+        body: JSON.stringify(requestBody),
       });
 
       if (!response.ok) {
@@ -97,7 +101,7 @@ export async function POST(req: NextRequest) {
       jsonResultText = data.choices?.[0]?.message?.content || "";
     } else if (geminiApiKey) {
       // Use Google Gemini API
-      const modelName = process.env.GEMINI_MODEL || "gemini-2.5-flash";
+      const modelName = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${geminiApiKey}`;
 
       const response = await fetch(url, {
@@ -144,12 +148,12 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Clean up potential markdown formatting wrapping the JSON
+    // Extract JSON object safely from response text
     let cleanJson = jsonResultText.trim();
-    if (cleanJson.startsWith("```json")) {
-      cleanJson = cleanJson.replace(/^```json\s*/, "").replace(/\s*```$/, "");
-    } else if (cleanJson.startsWith("```")) {
-      cleanJson = cleanJson.replace(/^```\s*/, "").replace(/\s*```$/, "");
+    const firstBrace = cleanJson.indexOf("{");
+    const lastBrace = cleanJson.lastIndexOf("}");
+    if (firstBrace !== -1 && lastBrace > firstBrace) {
+      cleanJson = cleanJson.substring(firstBrace, lastBrace + 1);
     }
 
     const parsed = JSON.parse(cleanJson);
