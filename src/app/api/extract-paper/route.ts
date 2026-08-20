@@ -16,7 +16,7 @@ You MUST return ONLY a valid JSON object matching this exact schema:
   "year": 2024,
   "semester": 1,
   "topics": ["Topic 1", "Topic 2", "Topic 3"],
-  "content": "# Subject Name\\n\\n**Course:** course name\\n**Semester:** semester number\\n**Year:** year\\n**Course Code:** course code\\n**Exam Type:** exam type\\n**Time:** time printed\\n**Max Marks:** max marks printed\\n\\n---\\n\\n## Instructions\\n\\n- instruction text\\n\\n## Section A\\n\\n### Q1\\nFull question text.\\n\\n## Section B\\n\\n### Q2\\nFull question text."
+  "content": "# Subject Name\\n\\n**Course:** course name\\n**Semester:** semester number\\n**Year:** year\\n**Course Code:** course code\\n**Exam Type:** exam type\\n**Time:** time printed\\n**Max Marks:** max marks printed\\n\\n---\\n\\n## Instructions\\n\\n- instruction text\\n\\n## Section A\\n\\n### Q1\\nFull question text.\\n\\n| Process | Arrival Time | Burst Time | Priority |\\n| --- | --- | --- | --- |\\n| P1 | 0 | 5 | 2 |\\n| P2 | 1 | 3 | 1 |\\n\\n## Section B\\n\\n### Q2\\nFull question text."
 }
 
 Rules:
@@ -30,7 +30,8 @@ Rules:
 8. "semester": Integer semester number (1 to 10) if visible, otherwise 1.
 9. "topics": Array of 3 to 8 keyword strings related to the paper content/questions.
 10. "content": Complete Markdown transcription of the question paper combining ALL pages in sequential order. Preserve all sections (Section A, Section B, Section C, etc.), all question numbers, instructions, marks, and code/diagram descriptions across all pages. Format questions cleanly with ### headings.
-11. Return ONLY the raw JSON object. Do not include markdown code fences (like \`\`\`json).`;
+11. "tables": ALWAYS format all tabular data, truth tables, state transition matrices, process schedules, comparison questions, or schemas into standard GitHub Flavored Markdown (GFM) tables using \`| Col 1 | Col 2 |\` and \`| --- | --- |\`.
+12. Return ONLY the raw JSON object. Do not include markdown code fences (like \`\`\`json).`;
 
 const APPEND_PAGE_SYSTEM_PROMPT = `You are transcribing questions and sections from an ADDITIONAL page (e.g. Page 2, Page 3, back page) of an ongoing university question paper transcription.
 
@@ -38,13 +39,14 @@ You MUST return ONLY a valid JSON object matching this exact schema:
 
 {
   "topics": ["Topic A", "Topic B"],
-  "content": "## Section B\\n\\n### Q3\\nQuestion text...\\n\\n### Q4\\nQuestion text..."
+  "content": "## Section B\\n\\n### Q3\\nQuestion text...\\n\\n| Variable | Type | Value |\\n| --- | --- | --- |\\n| x | int | 10 |\\n\\n### Q4\\nQuestion text..."
 }
 
 Rules:
 1. "content": Transcribe ONLY the sections, question numbers, instructions, marks, and code/diagram descriptions appearing on this added page in clean Markdown with ### question headings. DO NOT repeat the top main exam header/title block.
-2. "topics": Array of 2 to 6 keyword topics found on this specific page.
-3. Return ONLY the raw JSON object without markdown code fences.`;
+2. "tables": Format all tabular data, matrices, truth tables, and process schedules into standard Markdown tables using \`| Col 1 | Col 2 |\` and \`| --- | --- |\`.
+3. "topics": Array of 2 to 6 keyword topics found on this specific page.
+4. Return ONLY the raw JSON object without markdown code fences.`;
 
 export async function POST(req: NextRequest) {
   try {

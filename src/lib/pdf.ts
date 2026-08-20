@@ -92,6 +92,25 @@ export async function downloadPaperAsPdf(paper: Paper) {
         background: transparent !important;
         padding: 0;
       }
+      .pdf-paper-content table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 1.2em 0;
+        font-size: 13px;
+      }
+      .pdf-paper-content th,
+      .pdf-paper-content td {
+        border: 1px solid #d1d5db;
+        padding: 6px 10px;
+        text-align: left;
+      }
+      .pdf-paper-content th {
+        background-color: #f3f4f6 !important;
+        font-weight: 600;
+      }
+      .pdf-paper-content tr:nth-child(even) td {
+        background-color: #fafafa !important;
+      }
       .pdf-paper-content .mermaid-export-diagram {
         margin: 1.2em 0;
         padding: 12px;

@@ -635,11 +635,28 @@ function UploadFormInner() {
 
           {/* Markdown Content */}
           <div className="bg-white rounded-xl p-5 flex flex-col gap-3" style={cardStyle}>
-            <h2 className="text-[13px] font-bold" style={{ color: "rgba(0,0,0,0.85)" }}>Paper Content (Markdown)</h2>
+            <div className="flex items-center justify-between">
+              <h2 className="text-[13px] font-bold" style={{ color: "rgba(0,0,0,0.85)" }}>Paper Content (Markdown)</h2>
+              <button
+                type="button"
+                onClick={() => {
+                  const tableTemplate = `\n| Column 1 | Column 2 | Column 3 |\n| --- | --- | --- |\n| Data 1 | Data 2 | Data 3 |\n| Data 4 | Data 5 | Data 6 |\n`;
+                  setContent((prev) => (prev ? `${prev.trim()}\n${tableTemplate}` : tableTemplate.trim()));
+                }}
+                className="px-2.5 py-1 rounded-md text-[11px] font-medium text-gray-700 bg-gray-100 hover:bg-primary-50 hover:text-primary-700 transition-colors flex items-center gap-1 cursor-pointer"
+                title="Insert Markdown Table template"
+              >
+                <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <rect x="3" y="3" width="18" height="18" rx="2" />
+                  <path d="M3 9h18M3 15h18M9 3v18M15 3v18" />
+                </svg>
+                + Insert Table
+              </button>
+            </div>
             <textarea
               value={content}
               onChange={(e) => setContent(e.target.value)}
-              placeholder={"# Section A\nWrite the question paper content here..."}
+              placeholder={"# Section A\nWrite the question paper content here...\n\n| Process | Burst Time | Priority |\n| --- | --- | --- |\n| P1 | 5 | 2 |"}
               className="w-full min-h-[300px] p-4 rounded-lg text-[13px] outline-none transition-all duration-150 focus:ring-2 focus:ring-primary-500/20 font-mono resize-y"
               style={inputStyle}
             />
