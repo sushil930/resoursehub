@@ -1,64 +1,56 @@
 # Question Paper Markdown Format Guide
 
-Use this format when extracting question paper content. Keep the paper readable and close to the original layout while still using clean markdown.
+Use this format when extracting or authoring question paper `content`. Keep the paper readable, close to the original exam structure, and strictly valid CommonMark / GitHub Flavored Markdown (GFM).
 
 ## Format
 
 ```md
-# Subject Name
-
-**Course:** Course Name  
-**Semester:** Semester Number  
-**Year:** Year or blank  
-**Course Code:** Course Code or blank  
-**Exam Type:** Class Test or End Semester  
-**Time:** Time printed on paper  
-**Max Marks:** Total marks printed on paper
-
----
+> **Time:** 3 Hours · **Max Marks:** 70
 
 ## Instructions
 
-- Instruction 1
-- Instruction 2
+- Attempt all questions from Section A.
+- Attempt any five questions from Section B.
 
-## Section A
+## Section A (2 × 10 = 20 marks)
 
-### Q1
-1. First short question
-2. Second short question
+### Q1(A) (2 marks)
+First short question.
 
-## Section B
+### Q1(B) (2 marks)
+Second short question with options:
 
-### Q2
-Full question text.
+- **a)** Option one
+- **b)** Option two
+- **c)** Option three
+- **d)** Option four
 
-### Q3
-Full question text.
+## Section B (Attempt Any Five) (10 × 5 = 50 marks)
+
+### Q2 (10 marks)
+Question prompt with sub-parts:
+
+1. **(a)** First part.
+2. **(b)** Second part.
+
+### Q3 (10 marks)
+Question with tabular data:
+
+| Process | Arrival Time | Burst Time |
+| --- | --- | --- |
+| P1 | 0 | 5 |
+| P2 | 1 | 3 |
 ```
 
 ## Rules
 
-- Preserve the question order from the paper.
-- Preserve section names like `Section A`, `Section B`, or `Attempt any three`.
-- Use `### Q1`, `### Q2`, and so on for question headings.
-- Use numbered lists for sub-questions.
-- Use `(A)`, `(B)`, `(a)`, `(b)` labels when the paper uses them.
-- Keep equations, sets, and code-like terms readable in plain ASCII when possible.
-- Do not invent missing question text.
-- If text is unreadable, write `[unreadable]` only for that exact part.
-- Keep the markdown clean enough to render in the app and export to PDF.
-
-## Question Marks
-
-Question marks should also be stored in the JSON `questionMarks` array.
-
-Use this markdown pattern inside `content` when marks are visible:
-
-```md
-### Q1 (5 marks)
-Question text.
-
-### Q2(A) (2 marks)
-Question part text.
-```
+1. **No duplicate title/metadata header:** Do not repeat `# Subject`, `**Course:**`, `**Semester:**`, `**Year:**`, `**Course Code:**`, or `**Exam Type:**` inside `content`—the UI and PDF header render those from the paper's structured fields.
+2. **Time & Max Marks callout:** If duration or total marks are printed on the paper, include a single blockquote line at the very top: `> **Time:** <time> · **Max Marks:** <marks>` (omit any unknown field).
+3. **Section headings (`##`):** Preserve section names cleanly in Title Case (e.g. `## Instructions`, `## Questions`, `## Section A (2 × 10 = 20 marks)`, `## Section B (Attempt Any Five) (10 × 5 = 50 marks)`).
+4. **Question headings (`###`):** Use uniform `### Q1`, `### Q1(A)`, or `### Q1 (5 marks)` headings—no dots or spaces (`### Q.1.` / `### Q 1.`), and do not repeat `Q1.` or `1.` at the start of the question body underneath.
+5. **Sub-questions & MCQ options as real Markdown lists:** Never place `(a) ...`, `A. ...`, `i. ...`, or `a) ...` on consecutive single lines or on one line (CommonMark collapses them into a single paragraph). Always use proper Markdown lists (`1. **(a)** ...` for sub-parts, `- **a)** ...` for MCQ options).
+6. **Code, math & diagrams:**
+   - Wrap inline code identifiers, commands, and symbolic expressions in backticks (e.g. `` `final` ``, `` `~p ^ q` ``, `` `(x + y)*` ``).
+   - Use fenced code blocks with language tags (```` ```python ````, ```` ```java ````, ```` ```sql ````) for multi-line code, and ```` ```mermaid ```` for flowcharts/state diagrams.
+   - Format all truth tables, schedules, datasets, and matrices as standard GFM tables (`| Col 1 | Col 2 |`).
+7. **Fidelity:** Preserve question order and wording. Never invent missing text; mark illegible parts with `` `[unreadable]` ``.

@@ -11,7 +11,14 @@
     "import:papers": "node scripts/import-papers.mjs"
   },
   "dependencies": {
+    "@astryxdesign/cli": "0.7.28",
+    "@astryxdesign/core": "0.7.28",
+    "@astryxdesign/theme-stone": "0.7.28",
+    "@heroicons/react": "^2.2.0",
+    "@stylexjs/stylex": "^0.19.2",
     "@tailwindcss/typography": "^0.5.19",
+    "@types/dompurify": "^3.0.5",
+    "dompurify": "^3.5.1",
     "dotenv": "^17.4.2",
     "firebase": "^12.12.1",
     "html2pdf.js": "^0.14.0",
@@ -20,7 +27,8 @@
     "next": "16.2.4",
     "react": "19.2.4",
     "react-dom": "19.2.4",
-    "react-markdown": "^10.1.0"
+    "react-markdown": "^10.1.0",
+    "remark-gfm": "^4.0.1"
   },
   "devDependencies": {
     "@types/node": "^20",

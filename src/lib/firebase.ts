@@ -1,4 +1,4 @@
-import { initializeApp, getApps, getApp } from "firebase/app";
+import { initializeApp, getApps, getApp, type FirebaseApp } from "firebase/app";
 import {
   initializeFirestore,
   getFirestore,
@@ -6,7 +6,7 @@ import {
   persistentMultipleTabManager,
   type Firestore,
 } from "firebase/firestore";
-import { getAuth } from "firebase/auth";
+import { getAuth, type Auth } from "firebase/auth";
 
 const firebaseConfig = {
   apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
@@ -17,22 +17,35 @@ const firebaseConfig = {
   appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
 };
 
-const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
+const isMockWithoutConfig =
+  process.env.NODE_ENV !== "production" &&
+  process.env.NEXT_PUBLIC_USE_MOCK_DATA === "true" &&
+  !firebaseConfig.apiKey;
 
+let app: FirebaseApp;
 let db: Firestore;
+let auth: Auth;
 
-try {
-  db = initializeFirestore(app, {
-    localCache: persistentLocalCache({
-      tabManager: persistentMultipleTabManager(),
-    }),
-  });
-} catch {
-  // Firestore already initialized (HMR / multi-import)
-  db = getFirestore(app);
+if (isMockWithoutConfig) {
+  app = {} as FirebaseApp;
+  db = {} as Firestore;
+  auth = {} as Auth;
+} else {
+  app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
+
+  try {
+    db = initializeFirestore(app, {
+      localCache: persistentLocalCache({
+        tabManager: persistentMultipleTabManager(),
+      }),
+    });
+  } catch {
+    // Firestore already initialized (HMR / multi-import)
+    db = getFirestore(app);
+  }
+
+  auth = getAuth(app);
 }
-
-const auth = getAuth(app);
 
 export { app, db, auth };
 

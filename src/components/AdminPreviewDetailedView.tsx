@@ -1,89 +1,134 @@
-import ReactMarkdown from "react-markdown";
+import { Card } from "@astryxdesign/core/Card";
+import { VStack } from "@astryxdesign/core/VStack";
+import { HStack } from "@astryxdesign/core/HStack";
+import { Heading } from "@astryxdesign/core/Heading";
+import { Text } from "@astryxdesign/core/Text";
+import { Token } from "@astryxdesign/core/Token";
+import { Divider } from "@astryxdesign/core/Divider";
+import { MetadataList, MetadataListItem } from "@astryxdesign/core/MetadataList";
+import { PaperMarkdown } from "@/components/PaperMarkdown";
 
 function formatYear(year: number | null): string {
-  return typeof year === "number" && Number.isFinite(year) ? String(year) : "Year not set";
+  return typeof year === "number" && Number.isFinite(year)
+    ? String(year)
+    : "Year not set";
+}
+
+function formatSemester(semester: number | null): string | null {
+  return typeof semester === "number" && Number.isFinite(semester)
+    ? `Semester ${semester}`
+    : null;
 }
 
 export function AdminPreviewDetailedView({
-  title, subject, department, examType, courseType, courseCode, year, semester, topics, content
+  title,
+  subject,
+  department,
+  examType,
+  courseType,
+  courseCode,
+  year,
+  semester,
+  topics,
+  content,
 }: {
-  title: string; subject: string; department: string; examType: string;
-  courseType: string; courseCode: string; year: number | null; semester: number; topics: string[]; content: string;
+  title: string;
+  subject: string;
+  department: string;
+  examType: string;
+  courseType: string;
+  courseCode: string;
+  year: number | null;
+  semester: number | null;
+  topics: string[];
+  content: string;
 }) {
+  const semesterLabel = formatSemester(semester);
+
   return (
-    <div className="flex flex-col gap-6 w-full max-w-full overflow-hidden pointer-events-none select-none">
-      {/* Main Content Area */}
-      <article className="min-w-0 bg-white dark:bg-slate-900 rounded-xl shadow-card p-6 border border-black/5 dark:border-white/10">
-        <header className="mb-6 pb-5 border-b border-black/5 dark:border-white/10">
-          <div className="flex flex-wrap items-center gap-2 mb-3">
-            {examType && (
-              <span className="px-2 py-0.5 bg-primary-50 text-primary-700 dark:bg-primary-900/30 dark:text-primary-400 text-[10px] font-bold rounded-full uppercase">
-                {examType}
-              </span>
+    <VStack gap={5} width="100%">
+      <Card padding={5} elevation="low">
+        <VStack gap={4}>
+          <VStack gap={3} as="header">
+            <HStack gap={2} wrap="wrap" vAlign="center">
+              {examType && (
+                <Token
+                  label={examType}
+                  size="sm"
+                  color={examType === "End Semester" ? "blue" : "default"}
+                />
+              )}
+              <Text type="supporting" color="secondary">
+                {formatYear(year)}
+              </Text>
+              {courseCode?.trim() && (
+                <Token label={`Code: ${courseCode}`} size="sm" color="gray" />
+              )}
+            </HStack>
+
+            <Heading level={2} wordBreak="break-word">
+              {title || "Paper Title"}
+            </Heading>
+
+            <Text type="supporting" color="secondary">
+              {[
+                subject || "Subject",
+                department || "Department",
+                semesterLabel,
+                courseType || "Course Type",
+              ]
+                .filter(Boolean)
+                .join(" · ")}
+            </Text>
+          </VStack>
+
+          <Divider />
+
+          <section className="paper-prose prose prose-sm max-w-none break-words">
+            <PaperMarkdown
+              content={content}
+              compact
+              emptyMessage="Markdown content will appear here."
+            />
+          </section>
+        </VStack>
+      </Card>
+
+      <Card padding={5} elevation="low">
+        <VStack gap={4}>
+          <MetadataList title="Quick Info" columns="single">
+            <MetadataListItem label="Exam Type">
+              {examType || "—"}
+            </MetadataListItem>
+            <MetadataListItem label="Year">{formatYear(year)}</MetadataListItem>
+            <MetadataListItem label="Course">
+              {courseType || "—"}
+            </MetadataListItem>
+            <MetadataListItem label="Semester">
+              {typeof semester === "number" && Number.isFinite(semester)
+                ? String(semester)
+                : "—"}
+            </MetadataListItem>
+          </MetadataList>
+
+          <Divider />
+
+          <VStack gap={2}>
+            <Heading level={3}>Topics</Heading>
+            {topics?.length ? (
+              <HStack gap={1.5} wrap="wrap">
+                {topics.map((topic) => (
+                  <Token key={topic} label={topic} size="sm" />
+                ))}
+              </HStack>
+            ) : (
+              <Text type="supporting" color="secondary">
+                No topics added yet.
+              </Text>
             )}
-            <span className="text-xs font-medium text-warm-500">{formatYear(year)}</span>
-            {courseCode?.trim() && (
-              <span className="text-xs font-medium text-warm-500">Code: {courseCode}</span>
-            )}
-          </div>
-
-          <h1 className="text-2xl font-extrabold tracking-display-sm text-slate-900 dark:text-white mb-3 leading-tight break-words">
-            {title || "Paper Title"}
-          </h1>
-
-          <div className="flex flex-wrap items-center gap-y-1 gap-x-4 text-xs text-warm-500">
-            <span>{subject || "Subject"}</span>
-            <span>{department || "Department"}</span>
-            <span>Semester {semester}</span>
-            <span>{courseType || "Course Type"}</span>
-          </div>
-        </header>
-
-        <section className="prose prose-sm prose-slate dark:prose-invert prose-primary max-w-none break-words">
-          {content ? (
-            <ReactMarkdown>{content}</ReactMarkdown>
-          ) : (
-            <div className="text-center py-8 text-warm-500 italic bg-canvas dark:bg-slate-800/50 rounded-lg">
-              <p>Markdown content will appear here.</p>
-            </div>
-          )}
-        </section>
-      </article>
-
-      {/* Sidebar Info Area */}
-      <aside className="min-w-0 surface-raised rounded-xl border border-black/5 dark:border-white/10 shadow-card p-5">
-        <div className="mb-5 pb-5 border-b border-black/5 dark:border-white/10">
-          <h3 className="text-sm font-semibold text-slate-900 dark:text-white mb-3">Quick Info</h3>
-          <dl className="grid grid-cols-[90px_1fr] gap-y-2 text-xs min-w-0">
-            <dt className="text-warm-500">Exam Type</dt>
-            <dd className="text-slate-800 dark:text-slate-100 break-words">{examType || "—"}</dd>
-            <dt className="text-warm-500">Year</dt>
-            <dd className="text-slate-800 dark:text-slate-100">{formatYear(year)}</dd>
-            <dt className="text-warm-500">Course</dt>
-            <dd className="text-slate-800 dark:text-slate-100 break-words">{courseType || "—"}</dd>
-            <dt className="text-warm-500">Semester</dt>
-            <dd className="text-slate-800 dark:text-slate-100">{semester}</dd>
-          </dl>
-        </div>
-
-        <div className="min-w-0">
-          <h3 className="text-sm font-semibold text-slate-900 dark:text-white mb-3">Topics</h3>
-          {topics?.length ? (
-            <div className="flex flex-wrap gap-1.5 min-w-0 overflow-hidden">
-              {topics.map((topic) => (
-                <span
-                  key={topic}
-                  className="px-2 py-0.5 bg-warm-white dark:bg-slate-800 text-warm-500 text-[10px] font-semibold rounded-md border border-black/5 dark:border-white/10 max-w-full break-words whitespace-normal"
-                >
-                  {topic}
-                </span>
-              ))}
-            </div>
-          ) : (
-            <p className="text-xs text-warm-500">No topics added yet.</p>
-          )}
-        </div>
-      </aside>
-    </div>
+          </VStack>
+        </VStack>
+      </Card>
+    </VStack>
   );
 }

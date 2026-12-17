@@ -26,7 +26,7 @@ Fill this exact JSON preset:
       "marks": null
     }
   ],
-  "content": "# Subject Name\n\n**Course:**\n**Semester:**\n**Year:**\n**Course Code:**\n**Exam Type:**\n**Time:**\n**Max Marks:**\n\n---\n\n## Instructions\n\n- \n\n## Questions\n\n### Q1\n\n",
+  "content": "> **Time:** 3 Hours · **Max Marks:** 70\n\n## Instructions\n\n- \n\n## Questions\n\n### Q1 (2 marks)\n\n",
   "downloads": 0,
   "status": "active",
   "uploadedBy": "admin"
@@ -50,38 +50,19 @@ Extraction rules:
 14. If marks are explicitly printed, use that value as a number.
 15. If marks are implied by instructions, calculate them only when the instruction is clear.
 16. If marks are unknown, use null.
-17. `content` must preserve the question paper format as clean markdown:
-
-# Subject Name
-
-**Course:** course name or blank
-**Semester:** semester number or blank
-**Year:** year or blank
-**Course Code:** course code or blank
-**Exam Type:** exam type or blank
-**Time:** time printed on paper or blank
-**Max Marks:** total marks printed on paper or blank
-
----
-
-## Instructions
-
-- instruction printed on paper
-
-## Section A
-
-### Q1
-Full question text.
-
-## Section B
-
-### Q2
-Full question text.
-
+17. `content` must follow the standardized Markdown format:
+    - Do NOT repeat `# Subject`, `**Course:**`, `**Semester:**`, `**Year:**`, `**Course Code:**`, or `**Exam Type:**` inside `content`.
+    - If duration (`Time`) or total marks (`Max Marks`) are printed, put a single blockquote line at the top:
+      `> **Time:** <time> · **Max Marks:** <marks>`
+    - Use `## Instructions` with a bullet list when instructions are printed.
+    - Use `## Questions` or `## Section A (2 × 10 = 20 marks)` / `## Section B (Attempt Any Five) (10 × 5 = 50 marks)` for sections.
+    - Use `### Q1`, `### Q1(A)`, or `### Q1 (5 marks)` for question headings (never `### Q.1.` or `### Q 1.`, and never repeat `Q1.` or `1.` on the first line below the heading).
+    - Always format sub-questions (`1. **(a)** ...`) and MCQ options (`- **a)** ...`) as proper Markdown lists so CommonMark never collapses them into one paragraph.
+    - Format all tables, truth tables, and schedules as GFM tables (`| Col 1 | Col 2 |`), multi-line code in fenced code blocks, and inline code/formulas in backticks.
 18. Keep the original question order, section names, and sub-question structure.
 19. Include instructions, duration/time, max marks, and notes only when they are printed on the paper.
 20. Keep `downloads` as 0, `status` as "active", and `uploadedBy` as "admin".
-21. If the image/PDF is rotated, blurry, cropped, or partially unreadable, still extract what is visible and use empty strings or nulls for uncertain fields.
+21. If the image/PDF is rotated, blurry, cropped, or partially unreadable, still extract what is visible and use empty strings or nulls for uncertain fields, marking unreadable fragments as `` `[unreadable]` ``.
 22. The final answer must be parseable by `JSON.parse`.
 ```
 

@@ -1,90 +1,135 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
-import { useState, useEffect, Suspense } from "react";
+import { useState, useEffect, useRef, Suspense } from "react";
+import { VStack } from "@astryxdesign/core/VStack";
+import { HStack } from "@astryxdesign/core/HStack";
+import { StackItem } from "@astryxdesign/core/Stack";
+import { Grid } from "@astryxdesign/core/Grid";
+import { Card } from "@astryxdesign/core/Card";
+import { ClickableCard } from "@astryxdesign/core/ClickableCard";
+import { Heading } from "@astryxdesign/core/Heading";
+import { Text } from "@astryxdesign/core/Text";
+import { TextInput } from "@astryxdesign/core/TextInput";
+import { TextArea } from "@astryxdesign/core/TextArea";
+import { Selector } from "@astryxdesign/core/Selector";
+import { Button } from "@astryxdesign/core/Button";
+import { IconButton } from "@astryxdesign/core/IconButton";
+import { Banner } from "@astryxdesign/core/Banner";
+import { Badge } from "@astryxdesign/core/Badge";
+import { Token } from "@astryxdesign/core/Token";
+import { StatusDot } from "@astryxdesign/core/StatusDot";
+import { Divider } from "@astryxdesign/core/Divider";
+import { EmptyState } from "@astryxdesign/core/EmptyState";
+import { Icon } from "@astryxdesign/core/Icon";
+import {
+  ArrowUpTrayIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  DocumentTextIcon,
+  PlusIcon,
+  SparklesIcon,
+  TableCellsIcon,
+  TrashIcon,
+} from "@heroicons/react/24/outline";
+import { auth } from "@/lib/firebase";
+import { getCurrentAdminEmail } from "@/lib/admin-auth";
+import { USE_MOCK_DATA } from "@/lib/mock-data";
 import { useAdminPapers } from "@/lib/admin-context";
 import {
-  DEPARTMENT_OPTIONS, COURSE_TYPE_OPTIONS, EXAM_TYPE_OPTIONS,
-  SEMESTERS_BY_COURSE, EXAM_TYPE_COLORS, DEPT_COLORS,
+  DEPARTMENT_OPTIONS,
+  COURSE_TYPE_OPTIONS,
+  EXAM_TYPE_OPTIONS,
+  SEMESTERS_BY_COURSE,
 } from "@/lib/data";
-import { Department, CourseType, ExamType, FileFormat } from "@/lib/types";
+import { AdminPaper, CourseType, ExamType, FileFormat } from "@/lib/types";
 import { UploadFormSkeleton } from "@/components/LoadingSkeletons";
-
 import { AdminPreviewDetailedView } from "@/components/AdminPreviewDetailedView";
-
-const cardStyle = {
-  border: "1px solid rgba(0,0,0,0.07)",
-  boxShadow: "0px 0.175px 1.04px rgba(0,0,0,0.01), 0px 0.8px 2.925px rgba(0,0,0,0.02), 0px 4px 18px rgba(0,0,0,0.04)",
-};
-
-const inputClass =
-  "w-full h-10 px-3.5 rounded-lg text-[13px] outline-none transition-all duration-150 focus:ring-2 focus:ring-primary-500/20";
-const inputStyle = {
-  border: "1px solid rgba(0,0,0,0.1)",
-  background: "#f6f5f4",
-  color: "rgba(0,0,0,0.9)",
-};
-const labelClass = "text-[11px] font-semibold uppercase tracking-widest block mb-1.5";
-const labelStyle = { color: "#a39e98" };
+import { useToast } from "@/components/Toast";
 
 interface UploadPageItem {
   id: string;
   file: File;
   previewUrl: string | null;
+  status: "pending" | "extracted";
 }
 
-/* ── Main form ── */
-function UploadFormInner() {
+interface UploadFormInnerProps {
+  editId: string | null;
+  editPaper: AdminPaper | null;
+  addPaper: (paper: Omit<AdminPaper, "id">) => Promise<void>;
+  updatePaper: (id: string, updates: Partial<AdminPaper>) => Promise<void>;
+}
+
+function UploadFormInner({
+  editId,
+  editPaper,
+  addPaper,
+  updatePaper,
+}: UploadFormInnerProps) {
   const router = useRouter();
-  const params = useSearchParams();
-  const editId = params.get("id") || null;
-  const { papers, addPaper, updatePaper } = useAdminPapers();
+  const { showToast } = useToast();
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const editPaper = editId ? papers.find((p) => p.id === editId) : null;
-
-  // Form state
-  const [title,      setTitle]      = useState("");
-  const [subject,    setSubject]    = useState("");
-  const [department, setDepartment] = useState<Department | "">("");
-  const [examType,   setExamType]   = useState<ExamType | "">("");
-  const [courseType, setCourseType] = useState<CourseType | "">("");
-  const [courseCode, setCourseCode] = useState("");
-  const [year,       setYear]       = useState<number | null>(2024);
-  const [semester,   setSemester]   = useState(1);
-  const [fileFormat, setFileFormat] = useState<FileFormat>("PDF");
-  const [fileSize,   setFileSize]   = useState("");
+  const [title, setTitle] = useState(() => editPaper?.title ?? "");
+  const [subject, setSubject] = useState(() => editPaper?.subject ?? "");
+  const [department, setDepartment] = useState(() => editPaper?.department ?? "");
+  const [examType, setExamType] = useState<ExamType | "">(
+    () => editPaper?.examType ?? ""
+  );
+  const [courseType, setCourseType] = useState(() => editPaper?.courseType ?? "");
+  const [courseCode, setCourseCode] = useState(() => editPaper?.courseCode ?? "");
+  const [year, setYear] = useState<number | null>(() =>
+    editPaper ? editPaper.year : null
+  );
+  const [semester, setSemester] = useState<number | null>(() =>
+    editPaper ? editPaper.semester : 1
+  );
+  const [fileFormat] = useState<FileFormat>(
+    () => editPaper?.fileFormat ?? "PDF"
+  );
+  const [fileSize, setFileSize] = useState(() => editPaper?.fileSize ?? "");
   const [topicInput, setTopicInput] = useState("");
-  const [topics,     setTopics]     = useState<string[]>([]);
-  const [content,    setContent]    = useState("");
-  const [errors,     setErrors]     = useState<Record<string, string>>({});
-  const [saved,      setSaved]      = useState(false);
+  const [topics, setTopics] = useState<string[]>(() => editPaper?.topics ?? []);
+  const [content, setContent] = useState(() => editPaper?.content ?? "");
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [saved, setSaved] = useState(false);
 
-  // AI Extraction state with Multi-Page support
   const [selectedPages, setSelectedPages] = useState<UploadPageItem[]>([]);
-  const [extracting, setExtracting]       = useState(false);
-  const [extractSuccess, setExtractSuccess] = useState(false);
-  const [extractError, setExtractError]   = useState<string | null>(null);
+  const selectedPagesRef = useRef<UploadPageItem[]>([]);
+  const [extracting, setExtracting] = useState(false);
+  const [extractSuccessMsg, setExtractSuccessMsg] = useState<string | null>(null);
+  const [extractError, setExtractError] = useState<string | null>(null);
 
-  const maxSem = (courseType ? SEMESTERS_BY_COURSE[courseType as CourseType] : 8) || 8;
+  const maxSem =
+    (courseType ? SEMESTERS_BY_COURSE[courseType as CourseType] : 8) || 8;
 
-  // Clean up object URLs on unmount
+  useEffect(() => {
+    selectedPagesRef.current = selectedPages;
+  }, [selectedPages]);
+
   useEffect(() => {
     return () => {
-      selectedPages.forEach((p) => {
+      selectedPagesRef.current.forEach((p) => {
         if (p.previewUrl) URL.revokeObjectURL(p.previewUrl);
       });
     };
-  }, [selectedPages]);
+  }, []);
 
   const handleAddFiles = (fileList: FileList | null) => {
     if (!fileList || fileList.length === 0) return;
     const newItems: UploadPageItem[] = Array.from(fileList).map((file) => ({
       id: `${Date.now()}-${Math.random().toString(36).substring(2, 9)}`,
       file,
-      previewUrl: file.type.startsWith("image/") ? URL.createObjectURL(file) : null,
+      previewUrl: file.type.startsWith("image/")
+        ? URL.createObjectURL(file)
+        : null,
+      status: "pending",
     }));
     setSelectedPages((prev) => [...prev, ...newItems]);
-    setExtractSuccess(false);
+    setExtractSuccessMsg(null);
     setExtractError(null);
   };
 
@@ -92,9 +137,13 @@ function UploadFormInner() {
     setSelectedPages((prev) => {
       const item = prev.find((p) => p.id === id);
       if (item?.previewUrl) URL.revokeObjectURL(item.previewUrl);
-      return prev.filter((p) => p.id !== id);
+      const remaining = prev.filter((p) => p.id !== id);
+      const totalBytes = remaining.reduce((acc, p) => acc + p.file.size, 0);
+      const sizeInMB = (totalBytes / (1024 * 1024)).toFixed(1);
+      setFileSize(remaining.length > 0 ? `${sizeInMB} MB` : "0 MB");
+      return remaining;
     });
-    setExtractSuccess(false);
+    setExtractSuccessMsg(null);
     setExtractError(null);
   };
 
@@ -114,24 +163,64 @@ function UploadFormInner() {
       if (p.previewUrl) URL.revokeObjectURL(p.previewUrl);
     });
     setSelectedPages([]);
-    setExtractSuccess(false);
+    setExtractSuccessMsg(null);
     setExtractError(null);
   };
 
-  const handleExtractAI = async () => {
+  const handleExtractAI = async (
+    scope: "auto" | "all" | "single" = "auto",
+    singleId?: string
+  ) => {
     if (selectedPages.length === 0) return;
     setExtracting(true);
     setExtractError(null);
-    setExtractSuccess(false);
+    setExtractSuccessMsg(null);
 
     try {
+      const pendingPages = selectedPages.filter((p) => p.status === "pending");
+      const extractedPages = selectedPages.filter(
+        (p) => p.status === "extracted"
+      );
+
+      let pagesToScan: UploadPageItem[] = [];
+      let mode: "full" | "append" = "full";
+
+      if (scope === "single" && singleId) {
+        pagesToScan = selectedPages.filter((p) => p.id === singleId);
+        mode = content.trim() ? "append" : "full";
+      } else if (scope === "all") {
+        pagesToScan = selectedPages;
+        mode = "full";
+      } else if (extractedPages.length > 0 && pendingPages.length > 0) {
+        pagesToScan = pendingPages;
+        mode = "append";
+      } else {
+        pagesToScan = selectedPages;
+        mode = "full";
+      }
+
+      if (pagesToScan.length === 0) {
+        pagesToScan = selectedPages;
+        mode = "full";
+      }
+
       const formData = new FormData();
-      selectedPages.forEach((p) => {
+      formData.append("mode", mode);
+      pagesToScan.forEach((p) => {
         formData.append("files", p.file);
       });
 
+      const headers: Record<string, string> = {};
+      if (USE_MOCK_DATA) {
+        headers["X-Mock-Admin"] = "true";
+      } else if (auth.currentUser) {
+        const idToken = await auth.currentUser.getIdToken();
+        headers["Authorization"] = `Bearer ${idToken}`;
+      }
+
       const res = await fetch("/api/extract-paper", {
         method: "POST",
+        headers,
         body: formData,
       });
 
@@ -141,48 +230,67 @@ function UploadFormInner() {
       }
 
       const data = json.data;
-      if (data.title) setTitle(data.title);
-      if (data.subject) setSubject(data.subject);
-      if (data.department) setDepartment(data.department);
-      if (data.examType) setExamType(data.examType);
-      if (data.courseType) setCourseType(data.courseType);
-      if (data.courseCode) setCourseCode(data.courseCode);
-      if (data.year) setYear(data.year);
-      if (data.semester) setSemester(data.semester);
-      if (Array.isArray(data.topics) && data.topics.length > 0) setTopics(data.topics);
-      if (data.content) setContent(data.content);
 
-      // Auto-calculate cumulative file size
-      const totalBytes = selectedPages.reduce((acc, p) => acc + p.file.size, 0);
+      if (mode === "append") {
+        if (data.content?.trim()) {
+          setContent((prev) =>
+            prev.trim()
+              ? `${prev.trim()}\n\n${data.content.trim()}`
+              : data.content.trim()
+          );
+        }
+        if (Array.isArray(data.topics) && data.topics.length > 0) {
+          setTopics((prev) => Array.from(new Set([...prev, ...data.topics])));
+        }
+        if (!title && data.title) setTitle(data.title);
+        if (!subject && data.subject) setSubject(data.subject);
+        if (!department && data.department) setDepartment(data.department);
+        if (!courseCode && data.courseCode) setCourseCode(data.courseCode);
+      } else {
+        if (data.title) setTitle(data.title);
+        if (data.subject) setSubject(data.subject);
+        if (data.department) setDepartment(data.department);
+        if (data.examType) setExamType(data.examType);
+        if (data.courseType) setCourseType(data.courseType);
+        if (data.courseCode) setCourseCode(data.courseCode);
+        setYear(typeof data.year === "number" ? data.year : null);
+        setSemester(typeof data.semester === "number" ? data.semester : 1);
+        if (Array.isArray(data.topics) && data.topics.length > 0) {
+          setTopics(data.topics);
+        }
+        if (data.content) setContent(data.content);
+      }
+
+      const scannedIds = new Set(pagesToScan.map((p) => p.id));
+      const updatedPages = selectedPagesRef.current.map((p) =>
+        scannedIds.has(p.id) ? { ...p, status: "extracted" as const } : p
+      );
+      setSelectedPages(updatedPages);
+
+      const totalBytes = updatedPages.reduce((acc, p) => acc + p.file.size, 0);
       const sizeInMB = (totalBytes / (1024 * 1024)).toFixed(1);
       setFileSize(`${sizeInMB} MB`);
 
-      setExtractSuccess(true);
-    } catch (err: any) {
+      if (mode === "append") {
+        setExtractSuccessMsg(
+          `Successfully scanned ${pagesToScan.length} added page(s) and appended to the paper content!`
+        );
+      } else {
+        setExtractSuccessMsg(
+          `AI extraction complete across ${pagesToScan.length} page(s)! All fields and markdown have been populated.`
+        );
+      }
+    } catch (err: unknown) {
       console.error(err);
-      setExtractError(err.message || "An error occurred during AI extraction.");
+      setExtractError(
+        err instanceof Error
+          ? err.message
+          : "An error occurred during AI extraction."
+      );
     } finally {
       setExtracting(false);
     }
   };
-
-  // Pre-fill for edit mode
-  useEffect(() => {
-    if (editPaper) {
-      setTitle(editPaper.title || "");
-      setSubject(editPaper.subject || "");
-      setDepartment(editPaper.department || "");
-      setExamType(editPaper.examType || "");
-      setCourseType(editPaper.courseType || "");
-      setCourseCode(editPaper.courseCode || "");
-      setYear(editPaper.year ?? 2024);
-      setSemester(editPaper.semester || 1);
-      setFileFormat(editPaper.fileFormat || "PDF");
-      setFileSize(editPaper.fileSize || "0 MB");
-      setTopics(editPaper.topics || []);
-      setContent(editPaper.content || "");
-    }
-  }, [editPaper]);
 
   const addTopic = () => {
     const t = topicInput.trim();
@@ -196,474 +304,566 @@ function UploadFormInner() {
 
   const validate = () => {
     const e: Record<string, string> = {};
-    if (!title.trim())      e.title      = "Title is required";
-    if (!subject.trim())    e.subject    = "Subject is required";
-    if (!department)        e.department = "Select a department";
+    if (!title.trim()) e.title = "Title is required";
+    if (!subject.trim()) e.subject = "Subject is required";
+    if (!department) e.department = "Select or enter a department";
     setErrors(e);
     return Object.keys(e).length === 0;
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!validate()) return;
-    const payload = {
-      title: title || "", 
-      subject: subject || "",
-      department: department as Department,
-      examType:   (examType || "Class Test") as ExamType,
-      courseType: (courseType || "BCA") as CourseType,
-      courseCode: courseCode || "", 
-      year: year ?? 2024, 
-      semester: semester || 1, 
+    if (submitting || !validate()) return;
+
+    setSubmitting(true);
+    setSubmitError(null);
+
+    const payload: Omit<AdminPaper, "id"> = {
+      title: title.trim(),
+      subject: subject.trim(),
+      department: department.trim(),
+      examType: examType || "Class Test",
+      courseType: courseType.trim() || "BCA",
+      courseCode: courseCode.trim(),
+      year,
+      semester,
       fileFormat: fileFormat || "PDF",
-      fileSize: fileSize || "0 MB", 
-      topics: topics || [], 
-      content: content || "", 
+      fileSize: fileSize || "0 MB",
+      topics: topics || [],
+      content: content || "",
       downloads: editPaper?.downloads ?? 0,
-      addedDate: editPaper?.addedDate ?? new Date().toISOString().split("T")[0],
+      addedDate:
+        editPaper?.addedDate ?? new Date().toISOString().split("T")[0],
       status: editPaper?.status ?? "active",
-      uploadedBy: "admin",
+      uploadedBy: editPaper?.uploadedBy || getCurrentAdminEmail() || "admin",
     };
-    if (editId) {
-      updatePaper(editId, payload);
-    } else {
-      addPaper(payload);
+
+    try {
+      if (editId) {
+        await updatePaper(editId, payload);
+      } else {
+        await addPaper(payload);
+      }
+      setSaved(true);
+      showToast(editId ? "Paper changes saved" : "Paper uploaded", "success");
+      router.push("/admin/papers");
+    } catch (err) {
+      console.error("Failed to save paper:", err);
+      const message =
+        err instanceof Error
+          ? err.message
+          : "Failed to save paper. Please check permissions and try again.";
+      setSubmitError(message);
+      showToast(message, "error");
+    } finally {
+      setSubmitting(false);
     }
-    setSaved(true);
-    setTimeout(() => router.push("/admin/papers"), 800);
   };
 
-  return (
-    <div className="w-full">
-      <div className="mb-6">
-        <h1 className="text-[22px] font-bold mb-1" style={{ color: "rgba(0,0,0,0.9)", letterSpacing: "-0.5px" }}>
-          {editId ? "Edit Paper" : "Upload Paper"}
-        </h1>
-        <p className="text-[13px]" style={{ color: "#a39e98" }}>
-          {editId ? `Editing: ${editPaper?.title}` : "Add a new PYQ paper to the hub"}
-        </p>
-      </div>
+  const currentYear = new Date().getFullYear();
+  const baseYears = Array.from({ length: 16 }, (_, i) => currentYear - i);
+  if (year && !baseYears.includes(year)) {
+    baseYears.unshift(year);
+  }
+  const yearOptions = baseYears.map((y) => ({
+    value: String(y),
+    label: String(y),
+  }));
 
+  const semesterOptions = Array.from({ length: maxSem }, (_, i) => ({
+    value: String(i + 1),
+    label: `Semester ${i + 1}`,
+  }));
+
+  const pendingCount = selectedPages.filter((p) => p.status === "pending").length;
+  const extractedCount = selectedPages.filter(
+    (p) => p.status === "extracted"
+  ).length;
+  const isIncremental = extractedCount > 0 && pendingCount > 0;
+
+  return (
+    <VStack gap={5} width="100%">
+      <VStack gap={1}>
+        <Heading level={1}>{editId ? "Edit Paper" : "Upload Paper"}</Heading>
+        <Text color="secondary">
+          {editId
+            ? `Editing: ${editPaper?.title}`
+            : "Add a new PYQ paper to the hub"}
+        </Text>
+      </VStack>
+
+      {submitError && <Banner status="error" title={submitError} />}
       {saved && (
-        <div className="mb-4 flex items-center gap-2 px-4 py-3 rounded-xl bg-emerald-50" style={{ border: "1px solid rgba(16,185,129,0.2)" }}>
-          <svg className="w-4 h-4 text-emerald-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <polyline points="20 6 9 17 4 12" />
-          </svg>
-          <span className="text-[13px] font-medium text-emerald-700">Paper saved! Redirecting…</span>
-        </div>
+        <Banner status="success" title="Paper saved! Redirecting…" />
       )}
 
-      <div className="flex flex-col lg:flex-row gap-6">
-        {/* ── Left: Form ── */}
-        <form onSubmit={handleSubmit} className="flex flex-col gap-5 min-w-0 w-full lg:w-1/2">
+      <StackItem className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+        <form onSubmit={handleSubmit}>
+          <VStack gap={5}>
+            {!editId && (
+              <Card padding={5} elevation="low">
+                <VStack gap={4}>
+                  <HStack hAlign="between" vAlign="center" gap={2} wrap="wrap">
+                    <HStack gap={2} vAlign="center">
+                      <Icon icon={SparklesIcon} size="md" color="accent" />
+                      <VStack gap={0.5}>
+                        <Heading level={2}>Auto-Extract Paper with AI</Heading>
+                        <Text type="supporting" color="secondary">
+                          Upload single or multi-page images/PDFs to extract metadata & markdown
+                        </Text>
+                      </VStack>
+                    </HStack>
 
-          {/* ── AI Auto-Extract Paper Details Card ── */}
-          {!editId && (
-            <div className="bg-white rounded-xl p-5 flex flex-col gap-4" style={cardStyle}>
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
-                  <div className="w-7 h-7 rounded-lg bg-primary-50 text-primary-600 flex items-center justify-center font-bold text-xs shrink-0">
-                    ✨
-                  </div>
-                  <div>
-                    <h2 className="text-[13px] font-bold" style={{ color: "rgba(0,0,0,0.85)" }}>
-                      Auto-Extract Paper with AI
-                    </h2>
-                    <p className="text-[11px]" style={{ color: "#a39e98" }}>
-                      Upload paper pages (single or multi-page images / PDF) to extract details & markdown automatically
-                    </p>
-                  </div>
-                </div>
+                    {selectedPages.length > 0 && (
+                      <HStack gap={1.5} vAlign="center">
+                        <Badge label={selectedPages.length} variant="info" />
+                        <Text type="supporting" color="secondary">
+                          {selectedPages.length === 1 ? "page" : "pages"}
+                        </Text>
+                      </HStack>
+                    )}
+                  </HStack>
 
-                {selectedPages.length > 0 && (
-                  <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-primary-50 text-primary-700 border border-primary-200/50 shrink-0">
-                    {selectedPages.length} {selectedPages.length === 1 ? "Page" : "Pages"}
-                  </span>
-                )}
-              </div>
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    multiple
+                    accept="image/*,.pdf"
+                    className="hidden"
+                    onChange={(e) => {
+                      handleAddFiles(e.target.files);
+                      e.target.value = "";
+                    }}
+                  />
 
-              {/* Hidden file input for adding pages */}
-              <input
-                type="file"
-                id="ai-paper-upload"
-                multiple
-                accept="image/*,.pdf"
-                className="hidden"
-                onChange={(e) => {
-                  handleAddFiles(e.target.files);
-                  e.target.value = "";
-                }}
-              />
-
-              {/* Multi-page Gallery or Initial Drop Zone */}
-              {selectedPages.length === 0 ? (
-                <label
-                  htmlFor="ai-paper-upload"
-                  className="w-full min-h-[105px] p-4 rounded-xl border border-dashed border-gray-300 hover:border-primary-500 bg-gray-50/60 hover:bg-primary-50/20 flex flex-col items-center justify-center gap-2 cursor-pointer transition-all text-center group"
-                >
-                  <div className="w-8 h-8 rounded-full bg-primary-50 text-primary-600 flex items-center justify-center group-hover:scale-110 transition-transform">
-                    <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                      <polyline points="17 8 12 3 7 8" />
-                      <line x1="12" y1="3" x2="12" y2="15" />
-                    </svg>
-                  </div>
-                  <div>
-                    <span className="text-[13px] font-semibold text-gray-800">
-                      Upload question paper page(s)
-                    </span>
-                    <span className="text-[11px] text-gray-500 block mt-0.5">
-                      Select single or multiple images/PDFs • Click to browse or drag & drop
-                    </span>
-                  </div>
-                </label>
-              ) : (
-                <div className="flex flex-col gap-3">
-                  {/* Pages Grid */}
-                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5">
-                    {selectedPages.map((pageItem, idx) => (
-                      <div
-                        key={pageItem.id}
-                        className="relative rounded-lg border border-gray-200 bg-gray-50/80 p-2 flex flex-col gap-1.5 group transition-all hover:border-gray-300"
+                  {selectedPages.length === 0 ? (
+                    <ClickableCard
+                      label="Upload question paper pages"
+                      variant="muted"
+                      padding={5}
+                      onClick={() => fileInputRef.current?.click()}
+                    >
+                      <VStack gap={2} hAlign="center">
+                        <Icon icon={ArrowUpTrayIcon} size="md" color="accent" />
+                        <Text weight="semibold" justify="center">
+                          Upload question paper page(s)
+                        </Text>
+                        <Text type="supporting" color="secondary" justify="center">
+                          Select single or multiple images or PDFs
+                        </Text>
+                      </VStack>
+                    </ClickableCard>
+                  ) : (
+                    <VStack gap={3}>
+                      <Grid
+                        columns={{ minWidth: 150, max: 3, repeat: "fill" }}
+                        gap={3}
                       >
-                        {/* Page Header Bar */}
-                        <div className="flex items-center justify-between gap-1">
-                          <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-white text-gray-700 border border-gray-200 shadow-xs">
-                            Page {idx + 1}
-                          </span>
+                        {selectedPages.map((pageItem, idx) => {
+                          const isPending = pageItem.status === "pending";
+                          return (
+                            <Card key={pageItem.id} padding={3} variant="muted">
+                              <VStack gap={2}>
+                                <HStack hAlign="between" vAlign="center" gap={1}>
+                                  <HStack gap={1} vAlign="center">
+                                    <Text type="supporting" weight="semibold">
+                                      P{idx + 1}
+                                    </Text>
+                                    <StatusDot
+                                      variant={isPending ? "accent" : "success"}
+                                      label={isPending ? "New" : "Scanned"}
+                                    />
+                                  </HStack>
 
-                          <div className="flex items-center gap-0.5">
-                            {/* Move left */}
-                            <button
-                              type="button"
-                              onClick={() => handleMovePage(idx, "prev")}
-                              disabled={idx === 0}
-                              title="Move page left"
-                              className="p-1 rounded hover:bg-gray-200 disabled:opacity-30 disabled:hover:bg-transparent cursor-pointer disabled:cursor-not-allowed text-gray-600"
-                            >
-                              <svg className="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                                <polyline points="15 18 9 12 15 6" />
-                              </svg>
-                            </button>
+                                  <HStack gap={0.5}>
+                                    <IconButton
+                                      label="Move page left"
+                                      variant="ghost"
+                                      size="sm"
+                                      isDisabled={idx === 0 || extracting}
+                                      icon={<Icon icon={ChevronLeftIcon} size="sm" />}
+                                      onClick={() => handleMovePage(idx, "prev")}
+                                    />
+                                    <IconButton
+                                      label="Move page right"
+                                      variant="ghost"
+                                      size="sm"
+                                      isDisabled={
+                                        idx === selectedPages.length - 1 ||
+                                        extracting
+                                      }
+                                      icon={<Icon icon={ChevronRightIcon} size="sm" />}
+                                      onClick={() => handleMovePage(idx, "next")}
+                                    />
+                                    <IconButton
+                                      label={`Remove Page ${idx + 1}`}
+                                      variant="ghost"
+                                      size="sm"
+                                      isDisabled={extracting}
+                                      icon={
+                                        <Icon
+                                          icon={TrashIcon}
+                                          size="sm"
+                                          color="error"
+                                        />
+                                      }
+                                      onClick={() => handleRemovePage(pageItem.id)}
+                                    />
+                                  </HStack>
+                                </HStack>
 
-                            {/* Move right */}
-                            <button
-                              type="button"
-                              onClick={() => handleMovePage(idx, "next")}
-                              disabled={idx === selectedPages.length - 1}
-                              title="Move page right"
-                              className="p-1 rounded hover:bg-gray-200 disabled:opacity-30 disabled:hover:bg-transparent cursor-pointer disabled:cursor-not-allowed text-gray-600"
-                            >
-                              <svg className="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                                <polyline points="9 18 15 12 9 6" />
-                              </svg>
-                            </button>
+                                {pageItem.previewUrl ? (
+                                  <StackItem className="w-full h-24 rounded overflow-hidden flex items-center justify-center bg-[var(--color-background-surface)]">
+                                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                                    <img
+                                      src={pageItem.previewUrl}
+                                      alt={`Page ${idx + 1}`}
+                                      className="w-full h-full object-contain"
+                                    />
+                                  </StackItem>
+                                ) : (
+                                  <Card variant="default" padding={3}>
+                                    <VStack gap={1} hAlign="center">
+                                      <Icon
+                                        icon={DocumentTextIcon}
+                                        size="md"
+                                        color="secondary"
+                                      />
+                                      <Text type="supporting" color="secondary">
+                                        PDF
+                                      </Text>
+                                    </VStack>
+                                  </Card>
+                                )}
 
-                            {/* Remove page */}
-                            <button
-                              type="button"
-                              onClick={() => handleRemovePage(pageItem.id)}
-                              title="Remove page"
-                              className="p-1 rounded hover:bg-red-100 text-gray-400 hover:text-red-600 cursor-pointer transition-colors ml-0.5"
-                            >
-                              <svg className="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                                <line x1="18" y1="6" x2="6" y2="18" />
-                                <line x1="6" y1="6" x2="18" y2="18" />
-                              </svg>
-                            </button>
-                          </div>
-                        </div>
+                                <HStack hAlign="between" vAlign="center" gap={1}>
+                                  <Text type="supporting" color="secondary" maxLines={1}>
+                                    {pageItem.file.name}
+                                  </Text>
+                                  <Button
+                                    label={isPending ? "Scan" : "Re-scan"}
+                                    variant="ghost"
+                                    size="sm"
+                                    isDisabled={extracting}
+                                    onClick={() =>
+                                      handleExtractAI("single", pageItem.id)
+                                    }
+                                  />
+                                </HStack>
+                              </VStack>
+                            </Card>
+                          );
+                        })}
 
-                        {/* Thumbnail */}
-                        <div className="w-full h-24 rounded bg-white border border-gray-100 flex items-center justify-center overflow-hidden">
-                          {pageItem.previewUrl ? (
-                            // eslint-disable-next-line @next/next/no-img-element
-                            <img
-                              src={pageItem.previewUrl}
-                              alt={`Page ${idx + 1}`}
-                              className="w-full h-full object-contain"
+                        <ClickableCard
+                          label="Add page"
+                          variant="muted"
+                          padding={3}
+                          isDisabled={extracting}
+                          onClick={() => fileInputRef.current?.click()}
+                        >
+                          <VStack
+                            gap={1.5}
+                            hAlign="center"
+                            vAlign="center"
+                            height="100%"
+                            minHeight={120}
+                          >
+                            <Icon icon={PlusIcon} size="md" color="accent" />
+                            <Text type="supporting" weight="semibold">
+                              Add Page
+                            </Text>
+                          </VStack>
+                        </ClickableCard>
+                      </Grid>
+
+                      <HStack hAlign="between" vAlign="center" wrap="wrap" gap={2}>
+                        <HStack gap={2} wrap="wrap">
+                          <Button
+                            label="Add Page"
+                            variant="secondary"
+                            size="sm"
+                            isDisabled={extracting}
+                            icon={<Icon icon={PlusIcon} size="sm" />}
+                            onClick={() => fileInputRef.current?.click()}
+                          />
+                          {isIncremental && (
+                            <Button
+                              label="Re-scan all"
+                              variant="ghost"
+                              size="sm"
+                              isDisabled={extracting}
+                              onClick={() => handleExtractAI("all")}
                             />
-                          ) : (
-                            <div className="flex flex-col items-center justify-center gap-1 text-gray-400">
-                              <svg className="w-6 h-6 text-red-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                                <polyline points="14 2 14 8 20 8" />
-                                <line x1="16" y1="13" x2="8" y2="13" />
-                                <line x1="16" y1="17" x2="8" y2="17" />
-                                <polyline points="10 9 9 9 8 9" />
-                              </svg>
-                              <span className="text-[9px] font-medium text-gray-500">PDF Document</span>
-                            </div>
                           )}
-                        </div>
+                          <Button
+                            label="Clear all"
+                            variant="ghost"
+                            size="sm"
+                            isDisabled={extracting}
+                            onClick={handleClearAllPages}
+                          />
+                        </HStack>
 
-                        {/* File Name & Size */}
-                        <div className="flex items-center justify-between text-[10px] text-gray-500">
-                          <span className="truncate max-w-[70px]" title={pageItem.file.name}>
-                            {pageItem.file.name}
-                          </span>
-                          <span className="text-[9px] text-gray-400 shrink-0">
-                            {(pageItem.file.size / 1024).toFixed(0)} KB
-                          </span>
-                        </div>
-                      </div>
-                    ))}
+                        <Button
+                          label={
+                            extracting
+                              ? isIncremental
+                                ? `Scanning ${pendingCount} page(s)…`
+                                : `Extracting ${selectedPages.length} page(s)…`
+                              : isIncremental
+                              ? `Scan Added (${pendingCount} new)`
+                              : pendingCount === 0
+                              ? `Re-scan All (${selectedPages.length})`
+                              : `Extract with AI (${selectedPages.length})`
+                          }
+                          variant="primary"
+                          size="sm"
+                          isLoading={extracting}
+                          isDisabled={selectedPages.length === 0}
+                          icon={<Icon icon={SparklesIcon} size="sm" />}
+                          onClick={() => handleExtractAI("auto")}
+                        />
+                      </HStack>
+                    </VStack>
+                  )}
 
-                    {/* Add Page Card Tile */}
-                    <label
-                      htmlFor="ai-paper-upload"
-                      className="rounded-lg border border-dashed border-gray-300 hover:border-primary-500 bg-white/70 hover:bg-primary-50/20 p-2 flex flex-col items-center justify-center gap-1.5 cursor-pointer transition-all text-center min-h-[120px] group"
-                    >
-                      <div className="w-7 h-7 rounded-full bg-primary-50 text-primary-600 flex items-center justify-center group-hover:scale-110 transition-transform">
-                        <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                          <line x1="12" y1="5" x2="12" y2="19" />
-                          <line x1="5" y1="12" x2="19" y2="12" />
-                        </svg>
-                      </div>
-                      <span className="text-[11px] font-medium text-gray-700 group-hover:text-primary-700">
-                        + Add Page
-                      </span>
-                    </label>
-                  </div>
-
-                  {/* Actions Bar */}
-                  <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-                    <div className="flex items-center gap-2">
-                      <label
-                        htmlFor="ai-paper-upload"
-                        className="px-3 py-1.5 rounded-lg border border-gray-200 hover:border-primary-400 bg-gray-50 hover:bg-primary-50/30 text-gray-700 hover:text-primary-700 text-[12px] font-medium cursor-pointer transition-colors flex items-center gap-1.5"
-                      >
-                        <svg className="w-3.5 h-3.5 text-primary-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                          <line x1="12" y1="5" x2="12" y2="19" />
-                          <line x1="5" y1="12" x2="19" y2="12" />
-                        </svg>
-                        Add Page
-                      </label>
-
-                      <button
-                        type="button"
-                        onClick={handleClearAllPages}
-                        className="px-3 py-1.5 rounded-lg text-gray-500 hover:text-red-600 hover:bg-red-50 text-[12px] font-medium transition-colors cursor-pointer"
-                      >
-                        Clear all
-                      </button>
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={handleExtractAI}
-                      disabled={selectedPages.length === 0 || extracting}
-                      className="h-9 px-4 rounded-lg bg-primary-600 text-white text-[12px] font-semibold hover:bg-primary-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors shrink-0 flex items-center justify-center gap-1.5 cursor-pointer shadow-xs"
-                    >
-                      {extracting ? (
-                        <>
-                          <svg className="w-3.5 h-3.5 animate-spin text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                            <circle cx="12" cy="12" r="10" strokeOpacity="0.25" />
-                            <path d="M12 2a10 10 0 0 1 10 10" strokeOpacity="1" />
-                          </svg>
-                          Extracting {selectedPages.length} {selectedPages.length === 1 ? "page" : "pages"}...
-                        </>
-                      ) : (
-                        <>
-                          ✨ Extract with AI ({selectedPages.length} {selectedPages.length === 1 ? "page" : "pages"})
-                        </>
-                      )}
-                    </button>
-                  </div>
-                </div>
-              )}
-
-              {/* Extraction Alerts */}
-              {extractError && (
-                <div className="p-3 rounded-lg bg-red-50 text-red-700 text-[12px] flex items-center gap-2">
-                  <svg className="w-4 h-4 shrink-0 text-red-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <circle cx="12" cy="12" r="10" />
-                    <line x1="12" y1="8" x2="12" y2="12" />
-                    <line x1="12" y1="16" x2="12.01" y2="16" />
-                  </svg>
-                  <span>{extractError}</span>
-                </div>
-              )}
-
-              {extractSuccess && (
-                <div className="p-3 rounded-lg bg-emerald-50 text-emerald-700 text-[12px] flex items-center gap-2">
-                  <svg className="w-4 h-4 shrink-0 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                    <polyline points="20 6 9 17 4 12" />
-                  </svg>
-                  <span>
-                    AI extraction complete across {selectedPages.length} {selectedPages.length === 1 ? "page" : "pages"}! All fields and markdown content have been populated. Please verify below.
-                  </span>
-                </div>
-              )}
-            </div>
-          )}
-
-          {/* Markdown Content */}
-          <div className="bg-white rounded-xl p-5 flex flex-col gap-3" style={cardStyle}>
-            <h2 className="text-[13px] font-bold" style={{ color: "rgba(0,0,0,0.85)" }}>Paper Content (Markdown)</h2>
-            <textarea
-              value={content}
-              onChange={(e) => setContent(e.target.value)}
-              placeholder={"# Section A\nWrite the question paper content here..."}
-              className="w-full min-h-[300px] p-4 rounded-lg text-[13px] outline-none transition-all duration-150 focus:ring-2 focus:ring-primary-500/20 font-mono resize-y"
-              style={inputStyle}
-            />
-          </div>
-
-          {/* Core info */}
-          <div className="bg-white rounded-xl p-5 flex flex-col gap-4" style={cardStyle}>
-            <h2 className="text-[13px] font-bold" style={{ color: "rgba(0,0,0,0.85)" }}>Paper Details</h2>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="sm:col-span-2">
-                <label className={labelClass} style={labelStyle}>Title <span className="text-red-400">*</span></label>
-                <input value={title} onChange={(e) => setTitle(e.target.value)} className={inputClass} style={inputStyle} placeholder="e.g. Data Structures & Algorithms" />
-                {errors.title && <p className="text-[11px] text-red-500 mt-1">{errors.title}</p>}
-              </div>
-
-              <div>
-                <label className={labelClass} style={labelStyle}>Subject <span className="text-red-400">*</span></label>
-                <input value={subject} onChange={(e) => setSubject(e.target.value)} className={inputClass} style={inputStyle} placeholder="e.g. Data Structures" />
-                {errors.subject && <p className="text-[11px] text-red-500 mt-1">{errors.subject}</p>}
-              </div>
-
-              <div>
-                <label className={labelClass} style={labelStyle}>Course Code</label>
-                <input value={courseCode} onChange={(e) => setCourseCode(e.target.value)} className={inputClass} style={inputStyle} placeholder="e.g. CS301" />
-              </div>
-
-              <div>
-                <label className={labelClass} style={labelStyle}>Department <span className="text-red-400">*</span></label>
-                <input
-                  list="departmentList"
-                  value={department}
-                  onChange={(e) => setDepartment(e.target.value as Department)}
-                  className={inputClass}
-                  style={inputStyle}
-                  placeholder="Select or type..."
-                />
-                <datalist id="departmentList">
-                  {DEPARTMENT_OPTIONS.map((d) => <option key={d} value={d} />)}
-                </datalist>
-                {errors.department && <p className="text-[11px] text-red-500 mt-1">{errors.department}</p>}
-              </div>
-
-              <div>
-                <label className={labelClass} style={labelStyle}>Exam Type</label>
-                <select value={examType} onChange={(e) => setExamType(e.target.value as ExamType)} className={inputClass} style={inputStyle}>
-                  <option value="">Select…</option>
-                  {EXAM_TYPE_OPTIONS.map((t) => <option key={t} value={t}>{t}</option>)}
-                </select>
-              </div>
-
-              <div>
-                <label className={labelClass} style={labelStyle}>Course Type</label>
-                <input
-                  list="courseTypeList"
-                  value={courseType}
-                  onChange={(e) => { setCourseType(e.target.value as CourseType); setSemester(1); }}
-                  className={inputClass}
-                  style={inputStyle}
-                  placeholder="Select or type..."
-                />
-                <datalist id="courseTypeList">
-                  {COURSE_TYPE_OPTIONS.map((c) => <option key={c} value={c} />)}
-                </datalist>
-              </div>
-
-              <div>
-                <label className={labelClass} style={labelStyle}>Semester</label>
-                <select value={semester} onChange={(e) => setSemester(parseInt(e.target.value))} className={inputClass} style={inputStyle}>
-                  {Array.from({ length: maxSem }, (_, i) => i + 1).map((s) => (
-                    <option key={s} value={s}>Semester {s}</option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label className={labelClass} style={labelStyle}>Year</label>
-                <select
-                  value={year ?? ""}
-                  onChange={(e) => setYear(e.target.value ? parseInt(e.target.value, 10) : null)}
-                  className={inputClass}
-                  style={inputStyle}
-                >
-                  <option value="">Year not set</option>
-                  {Array.from({ length: 15 }, (_, i) => 2024 - i).map((y) => (
-                    <option key={y} value={y}>{y}</option>
-                  ))}
-                </select>
-              </div>
-
-            </div>
-          </div>
-
-          {/* Topics */}
-          <div className="bg-white rounded-xl p-5 flex flex-col gap-3" style={cardStyle}>
-            <h2 className="text-[13px] font-bold" style={{ color: "rgba(0,0,0,0.85)" }}>Topics / Keywords</h2>
-            <div className="flex gap-2">
-              <input
-                value={topicInput}
-                onChange={(e) => setTopicInput(e.target.value)}
-                onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addTopic(); } }}
-                placeholder="Type a topic and press Enter or Add"
-                className={`${inputClass} flex-1`}
-                style={inputStyle}
-              />
-              <button
-                type="button" onClick={addTopic}
-                className="px-4 h-10 text-[13px] font-medium rounded-lg hover:bg-primary-50 hover:text-primary-600 transition-colors cursor-pointer"
-                style={{ border: "1px solid rgba(0,0,0,0.1)", color: "#615d59", background: "#f6f5f4" }}
-              >
-                Add
-              </button>
-            </div>
-            {topics.length > 0 && (
-              <div className="flex flex-wrap gap-1.5">
-                {topics.map((t) => (
-                  <span
-                    key={t}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[12px] font-medium"
-                    style={{ background: "#eef2ff", color: "#4f46e5" }}
-                  >
-                    {t}
-                    <button type="button" onClick={() => removeTopic(t)} className="ml-0.5 hover:opacity-60 cursor-pointer">
-                      <svg className="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-                        <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
-                      </svg>
-                    </button>
-                  </span>
-                ))}
-              </div>
+                  {extractError && (
+                    <Banner status="error" title={extractError} />
+                  )}
+                  {extractSuccessMsg && (
+                    <Banner status="success" title={extractSuccessMsg} />
+                  )}
+                </VStack>
+              </Card>
             )}
-          </div>
 
-          {/* Actions */}
-          <div className="flex gap-3 justify-end">
-            <button
-              type="button"
-              onClick={() => router.back()}
-              className="px-5 py-2 text-[13px] font-medium rounded-lg hover:bg-[#f6f5f4] transition-colors cursor-pointer"
-              style={{ color: "#615d59" }}
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              className="px-6 py-2 bg-primary-600 text-white text-[13px] font-semibold rounded-lg hover:bg-primary-700 transition-colors cursor-pointer"
-            >
-              {editId ? "Save Changes" : "Upload Paper"}
-            </button>
-          </div>
+            <Card padding={5} elevation="low">
+              <VStack gap={3}>
+                <HStack hAlign="between" vAlign="center" wrap="wrap" gap={2}>
+                  <Heading level={2}>Paper Content (Markdown)</Heading>
+                  <Button
+                    label="Insert Table"
+                    variant="secondary"
+                    size="sm"
+                    icon={<Icon icon={TableCellsIcon} size="sm" />}
+                    onClick={() => {
+                      const tableTemplate = `\n| Column 1 | Column 2 | Column 3 |\n| --- | --- | --- |\n| Data 1 | Data 2 | Data 3 |\n| Data 4 | Data 5 | Data 6 |\n`;
+                      setContent((prev) =>
+                        prev ? `${prev.trim()}\n${tableTemplate}` : tableTemplate.trim()
+                      );
+                    }}
+                  />
+                </HStack>
+
+                <TextArea
+                  label="Markdown content"
+                  isLabelHidden
+                  rows={14}
+                  width="100%"
+                  value={content}
+                  onChange={setContent}
+                  controlClassName="font-mono"
+                  placeholder={
+                    "# Section A\nWrite the question paper content here...\n\n| Process | Burst Time | Priority |\n| --- | --- | --- |\n| P1 | 5 | 2 |"
+                  }
+                />
+              </VStack>
+            </Card>
+
+            <Card padding={5} elevation="low">
+              <VStack gap={4}>
+                <Heading level={2}>Paper Details</Heading>
+
+                <TextInput
+                  label="Title"
+                  isRequired
+                  value={title}
+                  onChange={setTitle}
+                  placeholder="e.g. Data Structures & Algorithms"
+                  status={
+                    errors.title
+                      ? { type: "error", message: errors.title }
+                      : undefined
+                  }
+                />
+
+                <Grid columns={{ minWidth: 200, max: 2 }} gap={4}>
+                  <TextInput
+                    label="Subject"
+                    isRequired
+                    value={subject}
+                    onChange={setSubject}
+                    placeholder="e.g. Data Structures"
+                    status={
+                      errors.subject
+                        ? { type: "error", message: errors.subject }
+                        : undefined
+                    }
+                  />
+
+                  <TextInput
+                    label="Course Code"
+                    value={courseCode}
+                    onChange={setCourseCode}
+                    placeholder="e.g. CS301"
+                  />
+                </Grid>
+
+                <VStack gap={2}>
+                  <TextInput
+                    label="Department"
+                    isRequired
+                    value={department}
+                    onChange={setDepartment}
+                    placeholder="Type or pick a department below…"
+                    status={
+                      errors.department
+                        ? { type: "error", message: errors.department }
+                        : undefined
+                    }
+                  />
+                  <HStack gap={1} wrap="wrap">
+                    {DEPARTMENT_OPTIONS.map((d) => (
+                      <Token
+                        key={d}
+                        label={d}
+                        size="sm"
+                        color={department === d ? "blue" : "default"}
+                        onClick={() => setDepartment(d)}
+                      />
+                    ))}
+                  </HStack>
+                </VStack>
+
+                <VStack gap={2}>
+                  <TextInput
+                    label="Course Type"
+                    value={courseType}
+                    onChange={(val) => {
+                      setCourseType(val);
+                      setSemester(1);
+                    }}
+                    placeholder="Type or pick a course below…"
+                  />
+                  <HStack gap={1} wrap="wrap">
+                    {COURSE_TYPE_OPTIONS.map((c) => (
+                      <Token
+                        key={c}
+                        label={c}
+                        size="sm"
+                        color={courseType === c ? "blue" : "default"}
+                        onClick={() => {
+                          setCourseType(c);
+                          setSemester(1);
+                        }}
+                      />
+                    ))}
+                  </HStack>
+                </VStack>
+
+                <Grid columns={{ minWidth: 160, max: 3 }} gap={4}>
+                  <Selector
+                    label="Exam Type"
+                    hasClear
+                    placeholder="Select…"
+                    options={EXAM_TYPE_OPTIONS}
+                    value={examType || null}
+                    onChange={(val) => setExamType((val ?? "") as ExamType | "")}
+                  />
+
+                  <Selector
+                    label="Semester"
+                    hasClear
+                    placeholder="Not set"
+                    options={semesterOptions}
+                    value={semester !== null ? String(semester) : null}
+                    onChange={(val) =>
+                      setSemester(val ? parseInt(val, 10) : null)
+                    }
+                  />
+
+                  <Selector
+                    label="Year"
+                    hasClear
+                    placeholder="Year not set"
+                    options={yearOptions}
+                    value={year !== null ? String(year) : null}
+                    onChange={(val) => setYear(val ? parseInt(val, 10) : null)}
+                  />
+                </Grid>
+              </VStack>
+            </Card>
+
+            <Card padding={5} elevation="low">
+              <VStack gap={3}>
+                <Heading level={2}>Topics / Keywords</Heading>
+                <HStack gap={2} vAlign="end">
+                  <StackItem size="fill">
+                    <TextInput
+                      label="Add topic"
+                      isLabelHidden
+                      value={topicInput}
+                      onChange={setTopicInput}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") {
+                          e.preventDefault();
+                        }
+                      }}
+                      onEnter={addTopic}
+                      placeholder="Type a topic and press Enter or Add"
+                      width="100%"
+                    />
+                  </StackItem>
+                  <Button label="Add" variant="secondary" onClick={addTopic} />
+                </HStack>
+
+                {topics.length > 0 && (
+                  <HStack gap={1.5} wrap="wrap">
+                    {topics.map((t) => (
+                      <Token
+                        key={t}
+                        label={t}
+                        size="sm"
+                        onRemove={() => removeTopic(t)}
+                      />
+                    ))}
+                  </HStack>
+                )}
+              </VStack>
+            </Card>
+
+            <Divider />
+
+            <HStack hAlign="end" gap={2}>
+              <Button
+                label="Cancel"
+                variant="ghost"
+                isDisabled={submitting}
+                onClick={() => router.back()}
+              />
+              <Button
+                type="submit"
+                label={
+                  submitting
+                    ? "Saving…"
+                    : editId
+                    ? "Save Changes"
+                    : "Upload Paper"
+                }
+                variant="primary"
+                isLoading={submitting}
+              />
+            </HStack>
+          </VStack>
         </form>
 
-        {/* ── Right: Live Preview ── */}
-        <div className="w-full lg:w-1/2 shrink-0 min-w-0">
-          <div className="lg:sticky lg:top-6 flex flex-col gap-3">
-            <div className="flex items-center gap-2 mb-1">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-              <h2 className="text-[11px] font-semibold uppercase tracking-widest" style={{ color: "#a39e98" }}>Live Preview</h2>
-            </div>
+        <StackItem className="lg:sticky lg:top-6">
+          <VStack gap={3}>
+            <HStack gap={2} vAlign="center">
+              <StatusDot variant="success" label="Live Preview" isPulsing />
+              <Heading level={2}>Live Preview</Heading>
+            </HStack>
             <AdminPreviewDetailedView
               title={title}
               subject={subject}
@@ -676,20 +876,64 @@ function UploadFormInner() {
               topics={topics}
               content={content}
             />
-            <p className="text-[11px] text-center mt-1" style={{ color: "#c4c0bc" }}>
+            <Text type="supporting" color="secondary" justify="center">
               This is how users will see this paper
-            </p>
-          </div>
-        </div>
-      </div>
-    </div>
+            </Text>
+          </VStack>
+        </StackItem>
+      </StackItem>
+    </VStack>
+  );
+}
+
+function UploadFormLoader() {
+  const router = useRouter();
+  const params = useSearchParams();
+  const editId = params.get("id") || null;
+  const { papers, loading, addPaper, updatePaper } = useAdminPapers();
+
+  if (editId && loading) {
+    return <UploadFormSkeleton />;
+  }
+
+  const editPaper = editId
+    ? papers.find((p) => p.id === editId) ?? null
+    : null;
+
+  if (editId && !editPaper) {
+    return (
+      <Card padding={6} elevation="low">
+        <EmptyState
+          title="Paper not found"
+          description="The requested paper could not be found or may have been deleted."
+          icon={<Icon icon={DocumentTextIcon} size="lg" color="secondary" />}
+          actions={
+            <Button
+              label="Back to Manage Papers"
+              variant="primary"
+              onClick={() => router.push("/admin/papers")}
+            />
+          }
+        />
+      </Card>
+    );
+  }
+
+  return (
+    <UploadFormInner
+      key={editPaper ? editPaper.id : "new"}
+      editId={editId}
+      editPaper={editPaper}
+      addPaper={addPaper}
+      updatePaper={updatePaper}
+    />
   );
 }
 
 export default function AdminUploadPage() {
   return (
     <Suspense fallback={<UploadFormSkeleton />}>
-      <UploadFormInner />
+      <UploadFormLoader />
     </Suspense>
   );
 }

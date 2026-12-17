@@ -50,14 +50,32 @@ export function AdminPapersProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    fetchPapers();
-  }, [fetchPapers]);
+    let active = true;
+    (async () => {
+      try {
+        const data = await getAllPapers();
+        if (active) setPapers(data);
+      } catch (error) {
+        console.error("Failed to fetch papers:", error);
+      } finally {
+        if (active) setLoading(false);
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const addPaper = useCallback(
     async (paper: Omit<AdminPaper, "id">) => {
       try {
         const newId = await addPaperDoc(paper);
-        setPapers((prev) => [...prev, { ...paper, id: newId }]);
+        setPapers((prev) =>
+          [{ ...paper, id: newId }, ...prev].sort(
+            (a, b) =>
+              new Date(b.addedDate).getTime() - new Date(a.addedDate).getTime()
+          )
+        );
       } catch (error) {
         console.error("Error adding paper", error);
         throw error;

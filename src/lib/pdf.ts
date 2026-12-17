@@ -5,7 +5,9 @@ function escapeHtml(value: string | number): string {
   return String(value)
     .replaceAll("&", "&amp;")
     .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;");
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
 }
 
 function formatYear(year: Paper["year"]): string {
@@ -92,6 +94,25 @@ export async function downloadPaperAsPdf(paper: Paper) {
         background: transparent !important;
         padding: 0;
       }
+      .pdf-paper-content table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 1.2em 0;
+        font-size: 13px;
+      }
+      .pdf-paper-content th,
+      .pdf-paper-content td {
+        border: 1px solid #d1d5db;
+        padding: 6px 10px;
+        text-align: left;
+      }
+      .pdf-paper-content th {
+        background-color: #f3f4f6 !important;
+        font-weight: 600;
+      }
+      .pdf-paper-content tr:nth-child(even) td {
+        background-color: #fafafa !important;
+      }
       .pdf-paper-content .mermaid-export-diagram {
         margin: 1.2em 0;
         padding: 12px;
@@ -129,10 +150,10 @@ export async function downloadPaperAsPdf(paper: Paper) {
   });
 
   try {
-    const blob: Blob = await (worker as any).from(sourceHtml, "string").outputPdf("blob");
+    const pdfBlob = (await worker.from(sourceHtml).outputPdf("blob")) as Blob;
 
     // Create a download link ourselves — this never triggers a "failed" popup
-    const url = URL.createObjectURL(blob);
+    const url = URL.createObjectURL(pdfBlob);
     const a = document.createElement("a");
     a.href = url;
     a.download = filename;
@@ -146,6 +167,6 @@ export async function downloadPaperAsPdf(paper: Paper) {
     }, 100);
   } catch {
     // Fallback: use the default .save() method if blob output fails
-    await (worker as any).from(sourceHtml, "string").save();
+    await worker.from(sourceHtml).save();
   }
 }
