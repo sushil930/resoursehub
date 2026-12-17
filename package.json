@@ -11,6 +11,11 @@
     "import:papers": "node scripts/import-papers.mjs"
   },
   "dependencies": {
+    "@astryxdesign/cli": "0.7.28",
+    "@astryxdesign/core": "0.7.28",
+    "@astryxdesign/theme-stone": "0.7.28",
+    "@heroicons/react": "^2.2.0",
+    "@stylexjs/stylex": "^0.19.2",
     "@tailwindcss/typography": "^0.5.19",
     "dotenv": "^17.4.2",
     "firebase": "^12.12.1",

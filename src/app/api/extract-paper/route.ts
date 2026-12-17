@@ -16,7 +16,7 @@ You MUST return ONLY a valid JSON object matching this exact schema:
   "year": 2024,
   "semester": 1,
   "topics": ["Topic 1", "Topic 2", "Topic 3"],
-  "content": "# Subject Name\\n\\n**Course:** course name\\n**Semester:** semester number\\n**Year:** year\\n**Course Code:** course code\\n**Exam Type:** exam type\\n**Time:** time printed\\n**Max Marks:** max marks printed\\n\\n---\\n\\n## Instructions\\n\\n- instruction text\\n\\n## Section A\\n\\n### Q1\\nFull question text.\\n\\n| Process | Arrival Time | Burst Time | Priority |\\n| --- | --- | --- | --- |\\n| P1 | 0 | 5 | 2 |\\n| P2 | 1 | 3 | 1 |\\n\\n## Section B\\n\\n### Q2\\nFull question text."
+  "content": "> **Time:** 3 Hours · **Max Marks:** 70\\n\\n## Instructions\\n\\n- instruction text\\n\\n## Section A (2 × 10 = 20 marks)\\n\\n### Q1(A) (2 marks)\\nFull question text.\\n\\n| Process | Arrival Time | Burst Time | Priority |\\n| --- | --- | --- | --- |\\n| P1 | 0 | 5 | 2 |\\n| P2 | 1 | 3 | 1 |\\n\\n## Section B (10 × 5 = 50 marks)\\n\\n### Q2 (10 marks)\\nFull question text."
 }
 
 Rules:
@@ -29,7 +29,7 @@ Rules:
 7. "year": Integer year if visible (e.g. 2024), otherwise null.
 8. "semester": Integer semester number (1 to 10) if visible, otherwise 1.
 9. "topics": Array of 3 to 8 keyword strings related to the paper content/questions.
-10. "content": Complete Markdown transcription of the question paper combining ALL pages in sequential order. Preserve all sections (Section A, Section B, Section C, etc.), all question numbers, instructions, marks, and code/diagram descriptions across all pages. Format questions cleanly with ### headings.
+10. "content": Complete Markdown transcription of the question paper combining ALL pages in sequential order. Do NOT repeat the top \`# Subject\` or \`**Course:**/**Semester:**/**Year:**/**Course Code:**/**Exam Type:**\` lines; if Time or Max Marks are printed, start with a single blockquote line \`> **Time:** <time> · **Max Marks:** <marks>\`. Use \`## Instructions\`, clean \`## Section ...\` headings, and uniform \`### Q1\` / \`### Q1(A) (2 marks)\` headings (no \`Q.1.\` or \`Q 1.\`, and do not repeat the question number inside the body). Always format sub-questions (\`1. **(a)** ...\`) and MCQ options (\`- **a)** ...\`) as real Markdown lists, wrap inline code/expressions in backticks, and use fenced code blocks for code/mermaid diagrams.
 11. "tables": ALWAYS format all tabular data, truth tables, state transition matrices, process schedules, comparison questions, or schemas into standard GitHub Flavored Markdown (GFM) tables using \`| Col 1 | Col 2 |\` and \`| --- | --- |\`.
 12. Return ONLY the raw JSON object. Do not include markdown code fences (like \`\`\`json).`;
 
@@ -43,7 +43,7 @@ You MUST return ONLY a valid JSON object matching this exact schema:
 }
 
 Rules:
-1. "content": Transcribe ONLY the sections, question numbers, instructions, marks, and code/diagram descriptions appearing on this added page in clean Markdown with ### question headings. DO NOT repeat the top main exam header/title block.
+1. "content": Transcribe ONLY the sections, question numbers, instructions, marks, and code/diagram descriptions appearing on this added page in clean Markdown with uniform \`### Q1\` / \`### Q1 (5 marks)\` headings (no \`Q.1.\` or repeated numbers in the body). Format sub-questions and MCQ options as real Markdown lists (\`- **a)** ...\`). DO NOT repeat the top main exam header/title block.
 2. "tables": Format all tabular data, matrices, truth tables, and process schedules into standard Markdown tables using \`| Col 1 | Col 2 |\` and \`| --- | --- |\`.
 3. "topics": Array of 2 to 6 keyword topics found on this specific page.
 4. Return ONLY the raw JSON object without markdown code fences.`;

@@ -1,20 +1,28 @@
 "use client";
 
-import { useState, useMemo, useCallback, useEffect } from "react";
+import { Suspense, useState, useMemo, useCallback, useEffect } from "react";
+import { useSearchParams } from "next/navigation";
+import { VStack } from "@astryxdesign/core/VStack";
+import { HStack } from "@astryxdesign/core/HStack";
+import { Grid } from "@astryxdesign/core/Grid";
+import { Heading } from "@astryxdesign/core/Heading";
+import { Text } from "@astryxdesign/core/Text";
+import { Section } from "@astryxdesign/core/Section";
 import { SEMESTERS_BY_COURSE } from "@/lib/data";
 import { getAllPapers } from "@/lib/db";
 import { FilterState, Paper, CourseType } from "@/lib/types";
 import { useBookmarks } from "@/lib/useBookmarks";
-import Navbar from "@/components/Navbar";
+import PublicShell from "@/components/PublicShell";
 import FilterBar from "@/components/FilterBar";
 import FilterDrawer from "@/components/FilterDrawer";
 import ResultsBar from "@/components/ResultsBar";
 import PaperCard from "@/components/PaperCard";
-import Sidebar from "@/components/Sidebar";
 import Pagination from "@/components/Pagination";
 import EmptyState from "@/components/EmptyState";
-import Footer from "@/components/Footer";
-import { ResultsBarSkeleton, PaperGridSkeleton, SidebarSkeleton } from "@/components/LoadingSkeletons";
+import {
+  ResultsBarSkeleton,
+  PaperGridSkeleton,
+} from "@/components/LoadingSkeletons";
 
 const PER_PAGE = 9;
 const DEFAULT_YEAR_MIN = 2010;
@@ -24,9 +32,12 @@ function hasKnownYear(year: Paper["year"]): year is number {
   return typeof year === "number" && Number.isFinite(year);
 }
 
-export default function Home() {
+function HomeContent() {
+  const searchParams = useSearchParams();
+  const initialQuery = searchParams.get("q") ?? "";
+
   const [filters, setFilters] = useState<FilterState>({
-    search: "",
+    search: initialQuery,
     examType: "",
     department: "",
     courseType: "",
@@ -40,15 +51,19 @@ export default function Home() {
   const [view, setView] = useState<"grid" | "list">("grid");
   const [currentPage, setCurrentPage] = useState(1);
   const { bookmarks, toggleBookmark } = useBookmarks();
-  const [darkMode, setDarkMode] = useState(false);
 
   const [papersList, setPapersList] = useState<Paper[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
+    const q = searchParams.get("q") ?? "";
+    setFilters((prev) => (prev.search === q ? prev : { ...prev, search: q }));
+  }, [searchParams]);
+
+  useEffect(() => {
     getAllPapers()
       .then((data) => {
-        setPapersList(data);
+        setPapersList(data.filter((p) => p.status !== "archived"));
         setIsLoading(false);
       })
       .catch((err) => {
@@ -58,7 +73,12 @@ export default function Home() {
   }, []);
 
   const yearMaxLimit = useMemo(
-    () => papersList.reduce((max, paper) => (hasKnownYear(paper.year) ? Math.max(max, paper.year) : max), DEFAULT_YEAR_MAX),
+    () =>
+      papersList.reduce(
+        (max, paper) =>
+          hasKnownYear(paper.year) ? Math.max(max, paper.year) : max,
+        DEFAULT_YEAR_MAX
+      ),
     [papersList]
   );
 
@@ -75,7 +95,9 @@ export default function Home() {
           (p.courseCode || "").toLowerCase().includes(q) ||
           (p.courseType || "").toLowerCase().includes(q) ||
           p.topics.some((t) => t.toLowerCase().includes(q)) ||
-          (hasKnownYear(p.year) ? String(p.year).includes(q) : "year not set".includes(q))
+          (hasKnownYear(p.year)
+            ? String(p.year).includes(q)
+            : "year not set".includes(q))
       );
     }
 
@@ -91,7 +113,8 @@ export default function Home() {
       papers = papers.filter((p) => p.courseType === filters.courseType);
     }
 
-    const yearFilterActive = filters.yearMin > DEFAULT_YEAR_MIN || filters.yearMax < yearMaxLimit;
+    const yearFilterActive =
+      filters.yearMin > DEFAULT_YEAR_MIN || filters.yearMax < yearMaxLimit;
     papers = papers.filter((p) => {
       if (!hasKnownYear(p.year)) return !yearFilterActive;
       return p.year >= filters.yearMin && p.year <= filters.yearMax;
@@ -106,7 +129,10 @@ export default function Home() {
         papers.sort((a, b) => {
           const yearA = hasKnownYear(a.year) ? a.year : Number.NEGATIVE_INFINITY;
           const yearB = hasKnownYear(b.year) ? b.year : Number.NEGATIVE_INFINITY;
-          return yearB - yearA || new Date(b.addedDate).getTime() - new Date(a.addedDate).getTime();
+          return (
+            yearB - yearA ||
+            new Date(b.addedDate).getTime() - new Date(a.addedDate).getTime()
+          );
         });
         break;
       case "Most Downloaded":
@@ -118,16 +144,32 @@ export default function Home() {
     }
 
     return papers;
-  }, [filters, papersList]);
+  }, [filters, papersList, yearMaxLimit]);
 
   const totalPages = Math.ceil(filtered.length / PER_PAGE);
   const safePage = Math.min(currentPage, Math.max(totalPages, 1));
-  const pageItems = filtered.slice((safePage - 1) * PER_PAGE, safePage * PER_PAGE);
+  const pageItems = filtered.slice(
+    (safePage - 1) * PER_PAGE,
+    safePage * PER_PAGE
+  );
 
-  const updateFilter = useCallback(<K extends keyof FilterState>(key: K, value: FilterState[K]) => {
-    setFilters((prev) => ({ ...prev, [key]: value }));
-    setCurrentPage(1);
+  const syncSearchUrl = useCallback((query: string) => {
+    if (typeof window === "undefined") return;
+    const trimmed = query.trim();
+    const nextUrl = trimmed ? `/?q=${encodeURIComponent(trimmed)}` : "/";
+    window.history.replaceState(null, "", nextUrl);
   }, []);
+
+  const updateFilter = useCallback(
+    <K extends keyof FilterState>(key: K, value: FilterState[K]) => {
+      setFilters((prev) => ({ ...prev, [key]: value }));
+      setCurrentPage(1);
+      if (key === "search") {
+        syncSearchUrl(String(value));
+      }
+    },
+    [syncSearchUrl]
+  );
 
   const resetFilters = useCallback(() => {
     setFilters({
@@ -141,29 +183,37 @@ export default function Home() {
       sortBy: "Newest",
     });
     setCurrentPage(1);
-  }, [yearMaxLimit]);
-
-  const toggleDarkMode = useCallback(() => {
-    setDarkMode((prev) => {
-      const next = !prev;
-      document.documentElement.classList.toggle("dark", next);
-      return next;
-    });
-  }, []);
+    syncSearchUrl("");
+  }, [yearMaxLimit, syncSearchUrl]);
 
   const maxSemesters = filters.courseType
     ? SEMESTERS_BY_COURSE[filters.courseType as CourseType] || 8
     : 8;
 
+  const advancedFilterCount =
+    (filters.department ? 1 : 0) +
+    (filters.courseType ? 1 : 0) +
+    (filters.yearMin > DEFAULT_YEAR_MIN || filters.yearMax < yearMaxLimit ? 1 : 0) +
+    (filters.semesters.length > 0 ? 1 : 0);
+
   const activeTags: { label: string; onRemove: () => void }[] = [];
   if (filters.examType) {
-    activeTags.push({ label: filters.examType, onRemove: () => updateFilter("examType", "") });
+    activeTags.push({
+      label: filters.examType,
+      onRemove: () => updateFilter("examType", ""),
+    });
   }
   if (filters.department) {
-    activeTags.push({ label: filters.department, onRemove: () => updateFilter("department", "") });
+    activeTags.push({
+      label: filters.department,
+      onRemove: () => updateFilter("department", ""),
+    });
   }
   if (filters.courseType) {
-    activeTags.push({ label: filters.courseType, onRemove: () => updateFilter("courseType", "") });
+    activeTags.push({
+      label: filters.courseType,
+      onRemove: () => updateFilter("courseType", ""),
+    });
   }
   if (filters.yearMin > DEFAULT_YEAR_MIN || filters.yearMax < yearMaxLimit) {
     activeTags.push({
@@ -181,23 +231,23 @@ export default function Home() {
     });
   }
   if (filters.search) {
-    activeTags.push({ label: `"${filters.search}"`, onRemove: () => updateFilter("search", "") });
+    activeTags.push({
+      label: `"${filters.search}"`,
+      onRemove: () => updateFilter("search", ""),
+    });
   }
 
   return (
-    <>
-      <Navbar
-        search={filters.search}
-        onSearchChange={(v) => updateFilter("search", v)}
-        darkMode={darkMode}
-        onToggleDark={toggleDarkMode}
-      />
-
+    <PublicShell
+      search={filters.search}
+      onSearchChange={(v) => updateFilter("search", v)}
+    >
       <FilterBar
         activeExam={filters.examType}
-        onExamChange={(v) => updateFilter("examType", v === filters.examType ? "" : v)}
+        onExamChange={(v) => updateFilter("examType", v)}
         drawerOpen={drawerOpen}
         onToggleDrawer={() => setDrawerOpen((p) => !p)}
+        activeFilterCount={advancedFilterCount}
       />
 
       <FilterDrawer
@@ -211,32 +261,42 @@ export default function Home() {
         onReset={resetFilters}
       />
 
-      <div className="bg-white dark:bg-[#111] min-h-screen pb-16 pt-[104px]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-8">
+      <Section paddingBlock={6} paddingInline={6} variant="transparent">
+        <VStack gap={6} maxWidth={1280} width="100%" className="mx-auto">
+          <HStack hAlign="between" vAlign="end" wrap="wrap" gap={3}>
+            <VStack gap={1}>
+              <Heading level={1}>Question Paper Archive</Heading>
+              <Text color="secondary">
+                Guru Ghasidas Vishwavidyalaya previous year end-semester and class test papers.
+              </Text>
+            </VStack>
+          </HStack>
+
           {isLoading ? (
             <ResultsBarSkeleton />
           ) : (
-          <ResultsBar
-            count={filtered.length}
-            view={view}
-            onViewChange={setView}
-            activeTags={activeTags}
-          />
-        )}
+            <ResultsBar
+              count={filtered.length}
+              view={view}
+              onViewChange={setView}
+              activeTags={activeTags}
+            />
+          )}
 
-        <div className="grid grid-cols-1 lg:grid-cols-[1fr_280px] gap-8 mt-6">
-          <main>
+          <VStack gap={5} minHeight={320}>
             {isLoading ? (
-              <div className="flex flex-col gap-6 animate-fade-in">
-                <PaperGridSkeleton count={view === "grid" ? 6 : 4} listView={view === "list"} />
-              </div>
+              <PaperGridSkeleton
+                count={view === "grid" ? 6 : 4}
+                listView={view === "list"}
+              />
             ) : filtered.length > 0 ? (
-              <div
-                className={
+              <Grid
+                columns={
                   view === "grid"
-                    ? "grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5"
-                    : "flex flex-col gap-4"
+                    ? { minWidth: 280, max: 3, repeat: "fit" }
+                    : 1
                 }
+                gap={4}
               >
                 {pageItems.map((paper, i) => (
                   <PaperCard
@@ -248,7 +308,7 @@ export default function Home() {
                     index={i}
                   />
                 ))}
-              </div>
+              </Grid>
             ) : (
               <EmptyState onReset={resetFilters} />
             )}
@@ -260,14 +320,28 @@ export default function Home() {
                 onPageChange={setCurrentPage}
               />
             )}
-          </main>
+          </VStack>
+        </VStack>
+      </Section>
+    </PublicShell>
+  );
+}
 
-          {isLoading ? <SidebarSkeleton /> : <Sidebar papers={papersList} onSearch={(q) => updateFilter("search", q)} />}
-        </div>
-        </div>
-      </div>
-
-      <Footer />
-    </>
+export default function Home() {
+  return (
+    <Suspense
+      fallback={
+        <PublicShell>
+          <Section paddingBlock={6} paddingInline={6} variant="transparent">
+            <VStack gap={6} maxWidth={1280} width="100%" className="mx-auto">
+              <ResultsBarSkeleton />
+              <PaperGridSkeleton count={6} />
+            </VStack>
+          </Section>
+        </PublicShell>
+      }
+    >
+      <HomeContent />
+    </Suspense>
   );
 }

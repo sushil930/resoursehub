@@ -1,34 +1,62 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
-import { collection, addDoc, serverTimestamp } from "firebase/firestore";
-import { db } from "@/lib/firebase";
+import { Section } from "@astryxdesign/core/Section";
+import { Divider } from "@astryxdesign/core/Divider";
+import { Grid } from "@astryxdesign/core/Grid";
+import { VStack } from "@astryxdesign/core/VStack";
+import { HStack } from "@astryxdesign/core/HStack";
+import { Heading } from "@astryxdesign/core/Heading";
+import { Text } from "@astryxdesign/core/Text";
+import { Link } from "@astryxdesign/core/Link";
+import { Button } from "@astryxdesign/core/Button";
+import { Dialog, DialogHeader } from "@astryxdesign/core/Dialog";
+import { TextInput } from "@astryxdesign/core/TextInput";
+import { Selector } from "@astryxdesign/core/Selector";
+import { NavIcon } from "@astryxdesign/core/NavIcon";
+import { Icon } from "@astryxdesign/core/Icon";
+import { Layout, LayoutContent, LayoutFooter } from "@astryxdesign/core/Layout";
+import { BookOpenIcon } from "@heroicons/react/24/outline";
+import { addPaperRequest } from "@/lib/requests";
 import { useToast } from "@/components/Toast";
+import { EXAM_TYPE_OPTIONS } from "@/lib/data";
 
 export default function Footer() {
   const [isRequestModalOpen, setIsRequestModalOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [subjectName, setSubjectName] = useState("");
+  const [course, setCourse] = useState("");
+  const [semester, setSemester] = useState("");
+  const [year, setYear] = useState("");
+  const [examType, setExamType] = useState<string>("End Semester");
   const { showToast } = useToast();
+
+  const resetForm = () => {
+    setSubjectName("");
+    setCourse("");
+    setSemester("");
+    setYear("");
+    setExamType("End Semester");
+  };
 
   const handleSubmitRequest = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (!subjectName.trim() || !course.trim() || !semester.trim() || !year.trim()) {
+      showToast("Please fill in all required fields.", "error");
+      return;
+    }
+
     setIsSubmitting(true);
-    
     try {
-      const formData = new FormData(e.currentTarget);
-      const requestData = {
-        subjectName: formData.get("subjectName"),
-        course: formData.get("course"),
-        semester: formData.get("semester"),
-        year: formData.get("year"),
-        examType: formData.get("examType"),
-        status: "pending",
-        createdAt: serverTimestamp(),
-      };
-      
-      await addDoc(collection(db, "paperRequests"), requestData);
-      
+      await addPaperRequest({
+        subjectName: subjectName.trim(),
+        course: course.trim(),
+        semester: semester.trim(),
+        year: year.trim(),
+        examType,
+      });
+
+      resetForm();
       setIsRequestModalOpen(false);
       showToast("Your request has been submitted! We'll try to add this paper soon.", "success");
     } catch (error) {
@@ -39,200 +67,165 @@ export default function Footer() {
     }
   };
 
-  const inputClass = "w-full px-3 py-2 text-sm rounded-lg text-[#242424] dark:text-white bg-[#f5f5f5] dark:bg-white/5 placeholder:text-[#a3a3a3] dark:placeholder:text-[#525252] outline-none transition-all duration-150 focus:ring-2 focus:ring-[#242424]/10 dark:focus:ring-white/10";
-  const inputShadow = { boxShadow: "rgba(34,42,53,0.08) 0px 0px 0px 1px" };
-
   return (
     <>
-      <footer
-        className="mt-16 bg-white dark:bg-[#1a1a1a]"
-        style={{ boxShadow: "rgba(34,42,53,0.06) 0px -1px 0px" }}
-      >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-8 mb-8">
-            
-            {/* About */}
-            <div>
-              <div className="flex items-center gap-2.5 mb-3">
-                <div className="w-6 h-6 flex items-center justify-center rounded-md bg-[#242424] dark:bg-white">
-                  <svg className="w-3.5 h-3.5 text-white dark:text-[#111]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
-                    <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
-                  </svg>
-                </div>
-                <h3 className="text-[13px] font-bold text-[#242424] dark:text-white">
+      <Section dividers={["top"]} padding={0} variant="section">
+        <VStack
+          as="footer"
+          gap={6}
+          paddingBlock={8}
+          paddingInline={6}
+          maxWidth={1280}
+          width="100%"
+          className="mx-auto"
+        >
+          <Grid columns={{ minWidth: 260, max: 2 }} gap={8}>
+            <VStack gap={3}>
+              <HStack gap={2} vAlign="center">
+                <NavIcon icon={<Icon icon={BookOpenIcon} size="sm" />} />
+                <Heading level={3}>
                   GGV PYQ Hub
-                </h3>
-              </div>
-              <p className="text-[13px] leading-relaxed max-w-sm text-[#737373]">
-                An academic resource hub for Guru Ghasidas Vishwavidyalaya students. Browse, filter, and download
-                Previous Year Question papers for end semester exams and class tests across all departments.
-              </p>
-            </div>
+                </Heading>
+              </HStack>
+              <Text type="supporting" color="secondary">
+                An academic resource hub for Guru Ghasidas Vishwavidyalaya students. Browse,
+                filter, and download Previous Year Question papers for end semester exams and
+                class tests across all departments.
+              </Text>
+            </VStack>
 
-            {/* Quick Links */}
-            <div>
-              <h3 className="text-[13px] font-bold mb-4 text-[#242424] dark:text-white">
+            <VStack gap={3}>
+              <Heading level={3}>
                 Quick Links
-              </h3>
-              <nav className="flex flex-col gap-2" aria-label="Footer navigation">
-                <Link
-                  href="/"
-                  className="text-[13px] w-fit text-[#737373] transition-colors duration-150 hover:text-[#242424] dark:hover:text-white"
-                >
+              </Heading>
+              <VStack gap={2} hAlign="start">
+                <Link href="/" color="secondary">
                   Browse All Papers
                 </Link>
-                <Link
-                  href="/contributions"
-                  className="text-[13px] w-fit text-[#737373] transition-colors duration-150 hover:text-[#242424] dark:hover:text-white"
-                >
+                <Link href="/saved" color="secondary">
+                  Saved Papers
+                </Link>
+                <Link href="/contributions" color="secondary">
                   Contributors
                 </Link>
-                <button
+                <Button
+                  label="Request a Paper"
+                  variant="ghost"
+                  size="sm"
                   onClick={() => setIsRequestModalOpen(true)}
-                  className="text-[13px] w-fit text-left text-[#737373] transition-colors duration-150 hover:text-[#242424] dark:hover:text-white cursor-pointer"
-                >
-                  Request a Paper
-                </button>
-              </nav>
-            </div>
-          </div>
-
-          <div
-            className="pt-5 flex flex-col sm:flex-row justify-between items-center gap-3"
-            style={{ borderTop: "1px solid rgba(34,42,53,0.06)" }}
-          >
-            <span className="text-[11px] text-[#a3a3a3]">
-              © {new Date().getFullYear()} GGV PYQ Hub — Guru Ghasidas Vishwavidyalaya
-            </span>
-            <span className="text-[11px] italic text-[#a3a3a3]">
-              For educational purposes only. We do not claim ownership of any uploaded content.
-            </span>
-          </div>
-        </div>
-      </footer>
-
-      {/* Request Paper Modal */}
-      {isRequestModalOpen && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center px-4" role="dialog" aria-modal="true" aria-label="Request a paper">
-          <div 
-            className="absolute inset-0 bg-black/40 backdrop-blur-sm transition-opacity"
-            onClick={() => setIsRequestModalOpen(false)}
-            aria-label="Close modal"
-          />
-          <div
-            className="relative bg-white dark:bg-[#1a1a1a] w-full max-w-md rounded-xl overflow-hidden animate-fade-in-up"
-            style={{
-              boxShadow: "rgba(19,19,22,0.7) 0px 2px 8px -4px, rgba(34,42,53,0.10) 0px 0px 0px 1px, rgba(34,42,53,0.08) 0px 8px 16px, rgba(34,42,53,0.06) 0px 20px 48px",
-            }}
-          >
-            <div
-              className="flex items-center justify-between p-5"
-              style={{ borderBottom: "1px solid rgba(34,42,53,0.06)" }}
-            >
-              <h3 className="text-lg font-bold text-[#242424] dark:text-white">Request a Paper</h3>
-              <button 
-                onClick={() => setIsRequestModalOpen(false)}
-                className="w-8 h-8 flex items-center justify-center rounded-lg text-[#a3a3a3] hover:text-[#242424] dark:hover:text-white hover:bg-[#f5f5f5] dark:hover:bg-white/5 transition-colors cursor-pointer"
-              >
-                <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <line x1="18" y1="6" x2="6" y2="18" />
-                  <line x1="6" y1="6" x2="18" y2="18" />
-                </svg>
-              </button>
-            </div>
-            
-            <form onSubmit={handleSubmitRequest} className="p-5 flex flex-col gap-4">
-              <div>
-                <label className="block text-[13px] font-medium text-[#525252] dark:text-[#a3a3a3] mb-1.5">Subject Name</label>
-                <input 
-                  type="text" 
-                  name="subjectName"
-                  required
-                  placeholder="e.g. Data Structures" 
-                  className={inputClass}
-                  style={inputShadow}
                 />
-              </div>
-              
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-[13px] font-medium text-[#525252] dark:text-[#a3a3a3] mb-1.5">Course</label>
-                  <input 
-                    type="text" 
-                    name="course"
-                    required
-                    placeholder="e.g. B.Tech" 
-                    className={inputClass}
-                    style={inputShadow}
-                  />
-                </div>
-                <div>
-                  <label className="block text-[13px] font-medium text-[#525252] dark:text-[#a3a3a3] mb-1.5">Semester</label>
-                  <input 
-                    type="text" 
-                    name="semester"
-                    required
-                    placeholder="e.g. 3" 
-                    className={inputClass}
-                    style={inputShadow}
-                  />
-                </div>
-              </div>
-              
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-[13px] font-medium text-[#525252] dark:text-[#a3a3a3] mb-1.5">Year</label>
-                  <input 
-                    type="text" 
-                    name="year"
-                    required
-                    placeholder="e.g. 2023" 
-                    className={inputClass}
-                    style={inputShadow}
-                  />
-                </div>
-                <div>
-                  <label className="block text-[13px] font-medium text-[#525252] dark:text-[#a3a3a3] mb-1.5">Exam Type</label>
-                  <select 
-                    name="examType"
-                    className={inputClass}
-                    style={inputShadow}
-                  >
-                    <option value="End Semester" className="bg-white dark:bg-[#222] text-[#242424] dark:text-white">End Semester</option>
-                    <option value="Class Test" className="bg-white dark:bg-[#222] text-[#242424] dark:text-white">Class Test</option>
-                  </select>
-                </div>
-              </div>
+              </VStack>
+            </VStack>
+          </Grid>
 
-              <div
-                className="mt-2 flex justify-end gap-3 pt-4"
-                style={{ borderTop: "1px solid rgba(34,42,53,0.06)" }}
-              >
-                <button
-                  type="button"
-                  onClick={() => setIsRequestModalOpen(false)}
-                  className="px-4 py-2 text-sm font-medium text-[#737373] hover:text-[#242424] dark:hover:text-white hover:bg-[#f5f5f5] dark:hover:bg-white/5 rounded-lg transition-colors cursor-pointer"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={isSubmitting}
-                  className="px-4 py-2 text-sm font-semibold text-white bg-[#242424] dark:bg-white dark:text-[#111] hover:opacity-80 rounded-md transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center min-w-[120px] cursor-pointer"
-                  style={{ boxShadow: "rgba(255,255,255,0.15) 0px 2px 0px inset" }}
-                >
-                  {isSubmitting ? (
-                    <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                  ) : (
-                    "Submit Request"
-                  )}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
+          <Divider />
+
+          <HStack hAlign="between" vAlign="center" wrap="wrap" gap={3}>
+            <Text type="supporting" color="secondary">
+              © {new Date().getFullYear()} GGV PYQ Hub — Guru Ghasidas Vishwavidyalaya
+            </Text>
+            <Text type="supporting" color="secondary">
+              For educational purposes only. We do not claim ownership of any uploaded content.
+            </Text>
+          </HStack>
+        </VStack>
+      </Section>
+
+      <Dialog
+        isOpen={isRequestModalOpen}
+        onOpenChange={(open) => {
+          setIsRequestModalOpen(open);
+          if (!open) resetForm();
+        }}
+        purpose="form"
+        width={480}
+        padding={0}
+      >
+        <form onSubmit={handleSubmitRequest}>
+          <Layout
+            height="auto"
+            header={
+              <DialogHeader
+                title="Request a Paper"
+                subtitle="Let us know which question paper you need and we'll try to add it."
+                hasDivider
+                onOpenChange={setIsRequestModalOpen}
+              />
+            }
+            content={
+              <LayoutContent padding={5}>
+                <VStack gap={4}>
+                  <TextInput
+                    label="Subject Name"
+                    htmlName="subjectName"
+                    isRequired
+                    placeholder="e.g. Data Structures"
+                    value={subjectName}
+                    onChange={setSubjectName}
+                  />
+
+                  <Grid columns={{ minWidth: 160, max: 2 }} gap={4}>
+                    <TextInput
+                      label="Course"
+                      htmlName="course"
+                      isRequired
+                      placeholder="e.g. B.Tech"
+                      value={course}
+                      onChange={setCourse}
+                    />
+                    <TextInput
+                      label="Semester"
+                      htmlName="semester"
+                      isRequired
+                      placeholder="e.g. 3"
+                      value={semester}
+                      onChange={setSemester}
+                    />
+                  </Grid>
+
+                  <Grid columns={{ minWidth: 160, max: 2 }} gap={4}>
+                    <TextInput
+                      label="Year"
+                      htmlName="year"
+                      isRequired
+                      placeholder="e.g. 2023"
+                      value={year}
+                      onChange={setYear}
+                    />
+                    <Selector
+                      label="Exam Type"
+                      htmlName="examType"
+                      options={EXAM_TYPE_OPTIONS}
+                      value={examType}
+                      onChange={(val) => {
+                        if (val) setExamType(val);
+                      }}
+                    />
+                  </Grid>
+                </VStack>
+              </LayoutContent>
+            }
+            footer={
+              <LayoutFooter hasDivider padding={4}>
+                <HStack gap={2} hAlign="end">
+                  <Button
+                    label="Cancel"
+                    variant="secondary"
+                    onClick={() => setIsRequestModalOpen(false)}
+                    isDisabled={isSubmitting}
+                  />
+                  <Button
+                    type="submit"
+                    label="Submit Request"
+                    variant="primary"
+                    isLoading={isSubmitting}
+                  />
+                </HStack>
+              </LayoutFooter>
+            }
+          />
+        </form>
+      </Dialog>
     </>
   );
 }

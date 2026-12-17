@@ -1,225 +1,155 @@
-import type { CSSProperties } from "react";
-
-const surfaceStyle: CSSProperties = {
-  boxShadow:
-    "rgba(19,19,22,0.7) 0px 1px 5px -4px, rgba(34,42,53,0.08) 0px 0px 0px 1px, rgba(34,42,53,0.05) 0px 4px 8px 0px",
-};
-
-function SkeletonBlock({ className = "" }: { className?: string }) {
-  return <div aria-hidden="true" className={`animate-pulse rounded-md bg-[#f5f5f5] dark:bg-white/8 ${className}`} />;
-}
+import { Card } from "@astryxdesign/core/Card";
+import { Grid } from "@astryxdesign/core/Grid";
+import { HStack } from "@astryxdesign/core/HStack";
+import { VStack } from "@astryxdesign/core/VStack";
+import { StackItem } from "@astryxdesign/core/Stack";
+import { Divider } from "@astryxdesign/core/Divider";
+import { Skeleton } from "@astryxdesign/core/Skeleton";
 
 export function ResultsBarSkeleton() {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-white dark:bg-[#1a1a1a] p-4 sm:p-5" style={surfaceStyle}>
-      <div className="flex flex-wrap items-center gap-3">
-        <SkeletonBlock className="h-5 w-40 rounded-full" />
-        <SkeletonBlock className="h-5 w-28 rounded-full" />
-        <SkeletonBlock className="h-5 w-24 rounded-full" />
-      </div>
-      <div className="flex items-center gap-2">
-        <SkeletonBlock className="h-9 w-20 rounded-lg" />
-        <SkeletonBlock className="h-9 w-20 rounded-lg" />
-      </div>
-    </div>
+    <HStack hAlign="between" vAlign="center" gap={3}>
+      <Skeleton width={140} height={20} radius={2} />
+      <Skeleton width={76} height={32} radius={2} />
+    </HStack>
   );
 }
 
-export function PaperCardSkeleton({ listView = false, index = 0 }: { listView?: boolean; index?: number }) {
+export function PaperCardSkeleton({
+  listView = false,
+  index = 0,
+}: {
+  listView?: boolean;
+  index?: number;
+}) {
   return (
-    <article
-      className={`bg-white dark:bg-[#1a1a1a] rounded-xl relative ${listView ? "flex items-start gap-5 p-4" : "flex flex-col p-5 h-full"}`}
-      style={{
-        ...surfaceStyle,
-        animationDelay: `${index * 40}ms`,
-      }}
+    <Card padding={4} elevation="low">
+      <VStack gap={3}>
+        <HStack hAlign="between" vAlign="center">
+          <HStack gap={1.5}>
+            <Skeleton width={80} height={22} radius={2} index={index} />
+            <Skeleton width={104} height={22} radius={2} index={index} />
+          </HStack>
+          <Skeleton width={28} height={28} radius={2} index={index} />
+        </HStack>
+
+        <Skeleton width={listView ? "60%" : "85%"} height={20} radius={2} index={index} />
+        <Skeleton width="55%" height={16} radius={2} index={index} />
+
+        <HStack gap={1.5}>
+          <Skeleton width={64} height={20} radius={2} index={index} />
+          <Skeleton width={76} height={20} radius={2} index={index} />
+          <Skeleton width={56} height={20} radius={2} index={index} />
+        </HStack>
+
+        <Divider />
+
+        <HStack hAlign="between" vAlign="center">
+          <Skeleton width={48} height={16} radius={2} index={index} />
+          <Skeleton width={96} height={32} radius={2} index={index} />
+        </HStack>
+      </VStack>
+    </Card>
+  );
+}
+
+export function PaperGridSkeleton({
+  count = 6,
+  listView = false,
+}: {
+  count?: number;
+  listView?: boolean;
+}) {
+  return (
+    <Grid
+      columns={listView ? 1 : { minWidth: 270, max: 3, repeat: "fill" }}
+      gap={4}
     >
-      <SkeletonBlock className="absolute top-3.5 right-3.5 h-7 w-7 rounded-lg" />
-
-      <div className={listView ? "flex-1 min-w-0" : "flex flex-col gap-2.5 flex-1"}>
-        <div className="flex items-center gap-1.5 flex-wrap">
-          <SkeletonBlock className="h-5 w-20 rounded-md" />
-          <SkeletonBlock className="h-5 w-24 rounded-md" />
-        </div>
-
-        <SkeletonBlock className="h-5 w-[85%]" />
-
-        <div className="flex items-center gap-2 flex-wrap">
-          <SkeletonBlock className="h-3.5 w-10" />
-          <SkeletonBlock className="h-3.5 w-14" />
-          <SkeletonBlock className="h-3.5 w-16" />
-        </div>
-
-        <div className="flex flex-wrap gap-1.5">
-          <SkeletonBlock className="h-5 w-14 rounded-md" />
-          <SkeletonBlock className="h-5 w-20 rounded-md" />
-          <SkeletonBlock className="h-5 w-16 rounded-md" />
-          <SkeletonBlock className="h-5 w-12 rounded-md" />
-        </div>
-      </div>
-
-      <div
-        className={`flex items-center justify-between gap-3 ${listView ? "shrink-0 ml-auto" : "mt-3 pt-3"}`}
-        style={!listView ? { borderTop: "1px solid rgba(34,42,53,0.06)" } : {}}
-      >
-        <div className="flex items-center gap-3">
-          <SkeletonBlock className="h-3.5 w-14" />
-          <SkeletonBlock className="h-3.5 w-16" />
-        </div>
-
-        <SkeletonBlock className="h-8 w-24 rounded-md" />
-      </div>
-    </article>
-  );
-}
-
-export function PaperGridSkeleton({ count = 6, listView = false }: { count?: number; listView?: boolean }) {
-  return (
-    <div className={listView ? "flex flex-col gap-4" : "grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5"}>
       {Array.from({ length: count }).map((_, index) => (
         <PaperCardSkeleton key={index} index={index} listView={listView} />
       ))}
-    </div>
+    </Grid>
   );
 }
 
 export function SidebarSkeleton() {
   return (
-    <aside
-      className="min-w-0 lg:sticky lg:top-24 bg-white dark:bg-[#1a1a1a] rounded-xl p-5 sm:p-6"
-      style={surfaceStyle}
-    >
-      <SkeletonBlock className="h-5 w-36 mb-2" />
-      <SkeletonBlock className="h-4 w-[85%] mb-4" />
-
-      <div className="flex flex-col gap-3">
+    <Card padding={4} elevation="low">
+      <VStack gap={3}>
+        <Skeleton width={140} height={20} radius={2} />
         {Array.from({ length: 4 }).map((_, index) => (
-          <div key={index} className="rounded-lg bg-[#f5f5f5] dark:bg-white/5 p-3">
-            <SkeletonBlock className="h-4 w-[78%] mb-2" />
-            <div className="flex items-center gap-2">
-              <SkeletonBlock className="h-3 w-16" />
-              <SkeletonBlock className="h-3 w-10" />
-            </div>
-          </div>
+          <VStack key={index} gap={1.5}>
+            <Skeleton width="85%" height={16} radius={2} index={index} />
+            <Skeleton width="50%" height={12} radius={2} index={index} />
+          </VStack>
         ))}
-      </div>
-    </aside>
+      </VStack>
+    </Card>
   );
 }
 
 export function PaperDetailSkeleton() {
   return (
-    <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_320px] gap-7 lg:gap-8">
-      <article className="min-w-0 bg-white dark:bg-[#1a1a1a] rounded-xl p-6 sm:p-8 md:p-10 animate-pulse" style={surfaceStyle}>
-        <div className="mb-8 pb-7" style={{ borderBottom: "1px solid rgba(34,42,53,0.06)" }}>
-          <div className="flex flex-wrap items-center gap-3 mb-4">
-            <SkeletonBlock className="h-6 w-24 rounded-md" />
-            <SkeletonBlock className="h-4 w-16" />
-            <SkeletonBlock className="h-4 w-24" />
-          </div>
+    <StackItem className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_320px] gap-6 items-start">
+      <Card padding={6} elevation="low">
+        <VStack gap={4}>
+          <HStack gap={2}>
+            <Skeleton width={88} height={24} radius={2} />
+            <Skeleton width={56} height={18} radius={2} />
+          </HStack>
+          <Skeleton width="75%" height={36} radius={2} />
+          <Skeleton width="55%" height={18} radius={2} />
+          <Divider />
+          <VStack gap={3}>
+            <Skeleton width="95%" height={16} radius={2} />
+            <Skeleton width="90%" height={16} radius={2} />
+            <Skeleton width="85%" height={16} radius={2} />
+            <Skeleton width="72%" height={16} radius={2} />
+          </VStack>
+        </VStack>
+      </Card>
 
-          <SkeletonBlock className="h-10 w-[78%] mb-4" />
-
-          <div className="flex flex-wrap items-center gap-y-2 gap-x-5">
-            <SkeletonBlock className="h-4 w-20" />
-            <SkeletonBlock className="h-4 w-24" />
-            <SkeletonBlock className="h-4 w-24" />
-            <SkeletonBlock className="h-4 w-20" />
-          </div>
-        </div>
-
-        <div className="space-y-3">
-          <SkeletonBlock className="h-4 w-[96%]" />
-          <SkeletonBlock className="h-4 w-[92%]" />
-          <SkeletonBlock className="h-4 w-[86%]" />
-          <SkeletonBlock className="h-4 w-[90%]" />
-          <SkeletonBlock className="h-4 w-[74%]" />
-          <SkeletonBlock className="h-4 w-[88%]" />
-          <SkeletonBlock className="h-4 w-[82%]" />
-          <SkeletonBlock className="h-4 w-[68%]" />
-        </div>
-      </article>
-
-      <aside className="min-w-0 h-fit xl:sticky xl:top-24 bg-white dark:bg-[#1a1a1a] rounded-xl p-5 sm:p-6 animate-pulse" style={surfaceStyle}>
-        <SkeletonBlock className="h-6 w-36 mb-2" />
-        <SkeletonBlock className="h-4 w-[86%] mb-4" />
-
-        <div className="flex flex-col gap-2.5">
-          <SkeletonBlock className="h-11 w-full rounded-md" />
-          <SkeletonBlock className="h-11 w-full rounded-md" />
-          <SkeletonBlock className="h-11 w-full rounded-md" />
-        </div>
-
-        <div className="mt-6 pt-5" style={{ borderTop: "1px solid rgba(34,42,53,0.06)" }}>
-          <SkeletonBlock className="h-4 w-24 mb-3" />
-          <div className="grid grid-cols-[110px_1fr] gap-y-2 text-sm">
-            <SkeletonBlock className="h-4 w-20" />
-            <SkeletonBlock className="h-4 w-24" />
-            <SkeletonBlock className="h-4 w-10" />
-            <SkeletonBlock className="h-4 w-14" />
-            <SkeletonBlock className="h-4 w-16" />
-            <SkeletonBlock className="h-4 w-24" />
-            <SkeletonBlock className="h-4 w-20" />
-            <SkeletonBlock className="h-4 w-16" />
-          </div>
-        </div>
-
-        <div className="mt-6 pt-5 min-w-0" style={{ borderTop: "1px solid rgba(34,42,53,0.06)" }}>
-          <SkeletonBlock className="h-4 w-16 mb-3" />
-          <div className="flex flex-wrap gap-2 min-w-0 overflow-hidden">
-            <SkeletonBlock className="h-7 w-16 rounded-md" />
-            <SkeletonBlock className="h-7 w-20 rounded-md" />
-            <SkeletonBlock className="h-7 w-14 rounded-md" />
-            <SkeletonBlock className="h-7 w-20 rounded-md" />
-          </div>
-        </div>
-      </aside>
-    </div>
+      <Card padding={5} elevation="low">
+        <VStack gap={4}>
+          <Skeleton width={120} height={22} radius={2} />
+          <Skeleton width="100%" height={40} radius={2} />
+          <Skeleton width="100%" height={40} radius={2} />
+          <Divider />
+          <Skeleton width="65%" height={16} radius={2} />
+          <Skeleton width="75%" height={16} radius={2} />
+          <Skeleton width="55%" height={16} radius={2} />
+        </VStack>
+      </Card>
+    </StackItem>
   );
 }
 
 export function UploadFormSkeleton() {
   return (
-    <div className="max-w-2xl animate-pulse">
-      <div className="mb-6">
-        <SkeletonBlock className="h-7 w-44 mb-2" />
-        <SkeletonBlock className="h-4 w-64" />
-      </div>
+    <VStack gap={5} maxWidth={720}>
+      <VStack gap={2}>
+        <Skeleton width={180} height={28} radius={2} />
+        <Skeleton width={260} height={16} radius={2} />
+      </VStack>
 
-      <div className="flex flex-col gap-5">
-        <div className="bg-white dark:bg-[#1a1a1a] rounded-xl p-5 flex flex-col gap-3" style={surfaceStyle}>
-          <SkeletonBlock className="h-5 w-52" />
-          <SkeletonBlock className="h-[300px] w-full rounded-lg" />
-        </div>
+      <Card padding={5}>
+        <VStack gap={3}>
+          <Skeleton width={200} height={20} radius={2} />
+          <Skeleton width="100%" height={240} radius={2} />
+        </VStack>
+      </Card>
 
-        <div className="bg-white dark:bg-[#1a1a1a] rounded-xl p-5 flex flex-col gap-4" style={surfaceStyle}>
-          <SkeletonBlock className="h-5 w-36" />
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <SkeletonBlock className="h-14 w-full" />
-            <SkeletonBlock className="h-14 w-full" />
-            <SkeletonBlock className="h-14 w-full" />
-            <SkeletonBlock className="h-14 w-full" />
-            <SkeletonBlock className="h-14 w-full" />
-            <SkeletonBlock className="h-14 w-full" />
-          </div>
-        </div>
-
-        <div className="bg-white dark:bg-[#1a1a1a] rounded-xl p-5 flex flex-col gap-3" style={surfaceStyle}>
-          <SkeletonBlock className="h-5 w-40" />
-          <SkeletonBlock className="h-10 w-full" />
-          <div className="flex flex-wrap gap-2">
-            <SkeletonBlock className="h-7 w-16 rounded-md" />
-            <SkeletonBlock className="h-7 w-20 rounded-md" />
-            <SkeletonBlock className="h-7 w-14 rounded-md" />
-            <SkeletonBlock className="h-7 w-20 rounded-md" />
-          </div>
-        </div>
-
-        <div className="flex justify-end gap-3">
-          <SkeletonBlock className="h-10 w-20 rounded-lg" />
-          <SkeletonBlock className="h-10 w-28 rounded-lg" />
-        </div>
-      </div>
-    </div>
+      <Card padding={5}>
+        <VStack gap={4}>
+          <Skeleton width={140} height={20} radius={2} />
+          <Grid columns={{ minWidth: 220, max: 2 }} gap={4}>
+            <Skeleton width="100%" height={52} radius={2} />
+            <Skeleton width="100%" height={52} radius={2} />
+            <Skeleton width="100%" height={52} radius={2} />
+            <Skeleton width="100%" height={52} radius={2} />
+          </Grid>
+        </VStack>
+      </Card>
+    </VStack>
   );
 }

@@ -1,7 +1,8 @@
 import { Paper, ExamType, Department, CourseType } from "./types";
+import { SEED_PAPERS, USE_MOCK_DATA } from "./mock-data";
 
 // ── Mock Paper Data for Guru Ghasidas Vishwavidyalaya ──
-export const PAPERS: Paper[] = [];
+export const PAPERS: Paper[] = USE_MOCK_DATA ? SEED_PAPERS : [];
 
 // ── Filter Options ──
 export const EXAM_TYPE_OPTIONS: ExamType[] = ["End Semester", "Class Test"];

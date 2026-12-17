@@ -1,6 +1,11 @@
 "use client";
 
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
+import { Card } from "@astryxdesign/core/Card";
+import { VStack } from "@astryxdesign/core/VStack";
+import { StackItem } from "@astryxdesign/core/Stack";
+import { Text } from "@astryxdesign/core/Text";
+import { useThemeMode } from "@/components/AppProviders";
 
 type MermaidTheme = "default" | "dark";
 
@@ -8,29 +13,13 @@ interface MermaidDiagramProps {
   code: string;
 }
 
-function getThemeFromDocument(): MermaidTheme {
-  if (typeof document === "undefined") return "default";
-  return document.documentElement.classList.contains("dark") ? "dark" : "default";
-}
-
 export default function MermaidDiagram({ code }: MermaidDiagramProps) {
   const chartId = useId().replace(/[:]/g, "");
-  const [theme, setTheme] = useState<MermaidTheme>(getThemeFromDocument);
+  const { isDark } = useThemeMode();
+  const theme: MermaidTheme = isDark ? "dark" : "default";
   const [svg, setSvg] = useState("");
   const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    const observer = new MutationObserver(() => {
-      setTheme(getThemeFromDocument());
-    });
-
-    observer.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["class"],
-    });
-
-    return () => observer.disconnect();
-  }, []);
+  const svgContainerRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -68,21 +57,33 @@ export default function MermaidDiagram({ code }: MermaidDiagramProps) {
     };
   }, [chartId, code, theme]);
 
+  useEffect(() => {
+    if (svgContainerRef.current) {
+      svgContainerRef.current.innerHTML = svg;
+    }
+  }, [svg]);
+
   return (
-    <div className="not-prose my-6 rounded-xl border border-black/10 dark:border-white/10 bg-slate-50 dark:bg-slate-950/50 p-4 overflow-x-auto">
-      {error ? (
-        <>
-          <p className="text-xs font-semibold text-red-600 dark:text-red-400 mb-2">{error}</p>
-          <pre className="text-xs text-slate-700 dark:text-slate-200 whitespace-pre-wrap">{code}</pre>
-        </>
-      ) : svg ? (
-        <div
-          className="[&>svg]:max-w-full [&>svg]:h-auto [&>svg]:mx-auto"
-          dangerouslySetInnerHTML={{ __html: svg }}
-        />
-      ) : (
-        <p className="text-sm text-slate-500 dark:text-slate-400">Rendering diagram...</p>
-      )}
-    </div>
+    <VStack className="not-prose mermaid-diagram-wrap">
+      <Card variant="muted" padding={4}>
+        {error ? (
+          <VStack gap={2}>
+            <Text type="supporting" weight="semibold">
+              {error}
+            </Text>
+            <pre className="text-xs whitespace-pre-wrap overflow-x-auto">{code}</pre>
+          </VStack>
+        ) : svg ? (
+          <StackItem
+            ref={svgContainerRef}
+            className="mermaid-diagram-svg overflow-x-auto"
+          />
+        ) : (
+          <Text type="supporting" color="secondary">
+            Rendering diagram…
+          </Text>
+        )}
+      </Card>
+    </VStack>
   );
 }

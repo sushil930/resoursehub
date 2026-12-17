@@ -1,162 +1,90 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "@astryxdesign/core/reset.css";
+@import "@astryxdesign/core/astryx.css";
 
-@layer base {
-  /* ── Light mode ── */
+:where(html:not([data-theme])) {
+  color-scheme: light;
+}
+
+.dark {
+  color-scheme: dark;
+}
+
+@layer tw-preflight {
+  @tailwind base;
+
   body {
-    @apply antialiased;
-    background-color: #ffffff;
-    font-family: 'Inter', -apple-system, system-ui, 'Segoe UI', Helvetica, Arial, sans-serif;
-    color: #242424;
+    background-color: var(--color-background-body);
+    color: var(--color-text-primary);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
-
-  /* ── Dark mode ── */
-  .dark body {
-    background-color: #111111;
-    color: #e5e5e5;
-  }
-
-  /* Dark surface tokens */
-  .dark {
-    --ds-base:    #111111;
-    --ds-raised:  #1a1a1a;
-    --ds-overlay: #222222;
-    --ds-border:  rgba(255,255,255,0.08);
-    --ds-muted:   #737373;
-    --ds-ghost:   rgba(255,255,255,0.25);
-  }
-
-  *:focus-visible {
-    outline: 2px solid rgba(59, 130, 246, 0.5);
-    outline-offset: 2px;
-  }
 }
 
-@layer components {
+@tailwind components;
+@tailwind utilities;
 
-  /* ── Scrollbar ── */
-  ::-webkit-scrollbar          { width: 5px; height: 5px; }
-  ::-webkit-scrollbar-track    { background: transparent; }
-  ::-webkit-scrollbar-thumb    { @apply rounded-full; background: rgba(0,0,0,0.10); }
-  ::-webkit-scrollbar-thumb:hover { background: rgba(0,0,0,0.20); }
-  .dark ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.08); }
-  .dark ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.15); }
-
-  /* ── Surface utilities ── */
-  .surface-raised {
-    background-color: white;
+@layer utilities {
+  /* Scrollbar styling backed by Astryx tokens */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
   }
-  .dark .surface-raised {
-    background-color: var(--ds-raised);
-    border-color: var(--ds-border) !important;
+  ::-webkit-scrollbar-track {
+    background: transparent;
   }
-
-  .surface-overlay {
-    background-color: white;
+  ::-webkit-scrollbar-thumb {
+    border-radius: 9999px;
+    background: var(--color-border);
   }
-  .dark .surface-overlay {
-    background-color: var(--ds-overlay);
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--color-border-emphasized);
   }
 
-  /* ── Navbar ── */
-  .dark nav[class*="fixed"] {
-    background-color: rgba(17,17,17,0.92);
-    backdrop-filter: blur(16px) saturate(1.4);
-    -webkit-backdrop-filter: blur(16px) saturate(1.4);
-    border-bottom: 1px solid var(--ds-border);
-    box-shadow: none !important;
+  /* Mermaid diagram formatting */
+  .mermaid-diagram-wrap {
+    margin: var(--spacing-5) 0;
   }
 
-  /* ── Cards ── */
-  .dark article {
-    background-color: var(--ds-raised) !important;
-    border-color: var(--ds-border) !important;
-  }
-  .dark article:hover {
-    background-color: #1f1f1f !important;
-    border-color: rgba(255,255,255,0.12) !important;
+  .mermaid-diagram-svg svg {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 0 auto;
   }
 
-  /* ── Sidebar cards ── */
-  .dark .sidebar-card {
-    background-color: var(--ds-raised);
-    border-color: var(--ds-border);
+  /* Markdown exam prose styling inside paper reader & PDF capture */
+  #paper-content-area.prose,
+  .paper-prose.prose {
+    --tw-prose-body: var(--color-text-primary);
+    --tw-prose-headings: var(--color-text-primary);
+    --tw-prose-lead: var(--color-text-secondary);
+    --tw-prose-links: var(--color-accent);
+    --tw-prose-bold: var(--color-text-primary);
+    --tw-prose-counters: var(--color-text-secondary);
+    --tw-prose-bullets: var(--color-text-secondary);
+    --tw-prose-hr: var(--color-border);
+    --tw-prose-quotes: var(--color-text-primary);
+    --tw-prose-quote-borders: var(--color-border-emphasized);
+    --tw-prose-code: var(--color-text-primary);
+    --tw-prose-pre-code: var(--color-text-primary);
+    --tw-prose-pre-bg: var(--color-background-muted);
+    --tw-prose-th-borders: var(--color-border-emphasized);
+    --tw-prose-td-borders: var(--color-border);
+    color: var(--color-text-primary);
+    max-width: 100%;
   }
 
-  /* ── FilterBar ── */
-  .dark .filter-bar {
-    background-color: rgba(17,17,17,0.92);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    border-bottom: 1px solid var(--ds-border);
+  #paper-content-area.prose pre,
+  .paper-prose.prose pre {
+    background-color: var(--color-background-muted);
+    color: var(--color-text-primary);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-control);
+    overflow-x: auto;
   }
 
-  /* ── Filter drawer ── */
-  .dark .filter-drawer {
-    background-color: var(--ds-overlay);
-    border-color: var(--ds-border);
+  #paper-content-area.prose code,
+  .paper-prose.prose code {
+    color: var(--color-text-primary);
   }
-
-  /* ── Inputs & selects in dark ── */
-  .dark input,
-  .dark select,
-  .dark textarea {
-    background-color: rgba(255,255,255,0.05) !important;
-    border-color: rgba(255,255,255,0.10) !important;
-    color: #e5e5e5 !important;
-  }
-  .dark input::placeholder,
-  .dark textarea::placeholder {
-    color: var(--ds-ghost) !important;
-  }
-  .dark input:focus,
-  .dark select:focus,
-  .dark textarea:focus {
-    background-color: rgba(255,255,255,0.08) !important;
-    border-color: rgba(255,255,255,0.20) !important;
-    box-shadow: 0 0 0 3px rgba(59,130,246,0.12) !important;
-  }
-
-  /* ── Search bar ── */
-  .dark input[type="search"] {
-    background-color: rgba(255,255,255,0.06) !important;
-    border-color: rgba(255,255,255,0.08) !important;
-    color: #e5e5e5 !important;
-  }
-  .dark input[type="search"]:focus {
-    background-color: rgba(255,255,255,0.09) !important;
-  }
-
-  /* ── Tags / Badges ── */
-  .dark .badge-exam {
-    background-color: rgba(255,255,255,0.08);
-    color: #e5e5e5;
-  }
-  .dark .badge-exam-ct {
-    background-color: rgba(255,255,255,0.08);
-    color: #e5e5e5;
-  }
-
-  /* ── Footer ── */
-  .dark footer {
-    background-color: var(--ds-raised) !important;
-    border-top-color: var(--ds-border) !important;
-  }
-
-  /* ── Tag chip (topic pills on cards) ── */
-  .dark .topic-chip {
-    background-color: rgba(255,255,255,0.06);
-    color: #898989;
-  }
-  .dark .topic-chip:hover {
-    background-color: rgba(255,255,255,0.10);
-    color: #e5e5e5;
-  }
-
-  /* Border whisper */
-  .border-whisper { border-color: rgba(0,0,0,0.08); }
-  .dark .border-whisper { border-color: var(--ds-border); }
 }

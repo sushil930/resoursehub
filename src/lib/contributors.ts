@@ -10,6 +10,13 @@ import {
   orderBy,
   serverTimestamp,
 } from "firebase/firestore";
+import {
+  USE_MOCK_DATA,
+  MOCK_STORAGE_KEYS,
+  SEED_CONTRIBUTORS,
+  readMockStore,
+  writeMockStore,
+} from "./mock-data";
 
 export interface Contributor {
   id: string;
@@ -20,7 +27,18 @@ export interface Contributor {
 }
 
 const COLLECTION = "contributors";
-const contributorsCol = collection(db, COLLECTION);
+
+function getContributorsCollection() {
+  return collection(db, COLLECTION);
+}
+
+function getMockContributors(): Contributor[] {
+  return readMockStore<Contributor[]>(MOCK_STORAGE_KEYS.contributors, SEED_CONTRIBUTORS);
+}
+
+function saveMockContributors(list: Contributor[]) {
+  writeMockStore(MOCK_STORAGE_KEYS.contributors, list);
+}
 
 // In-memory cache
 let _contributorsCache: Contributor[] | null = null;
@@ -32,7 +50,15 @@ export function invalidateContributorsCache() {
 export async function getAllContributors(): Promise<Contributor[]> {
   if (_contributorsCache) return _contributorsCache;
 
-  const q = query(contributorsCol, orderBy("addedDate", "desc"));
+  if (USE_MOCK_DATA) {
+    const list = [...getMockContributors()].sort(
+      (a, b) => new Date(b.addedDate).getTime() - new Date(a.addedDate).getTime()
+    );
+    _contributorsCache = list;
+    return list;
+  }
+
+  const q = query(getContributorsCollection(), orderBy("addedDate", "desc"));
   const snap = await getDocs(q);
   const list = snap.docs.map((d) => ({
     id: d.id,
@@ -48,7 +74,19 @@ export async function addContributor(data: {
   department?: string;
   course?: string;
 }) {
-  await addDoc(contributorsCol, {
+  if (USE_MOCK_DATA) {
+    const list = getMockContributors();
+    const newItem: Contributor = {
+      id: `contrib-${Date.now()}`,
+      ...data,
+      addedDate: new Date().toISOString(),
+    };
+    saveMockContributors([newItem, ...list]);
+    invalidateContributorsCache();
+    return;
+  }
+
+  await addDoc(getContributorsCollection(), {
     ...data,
     addedDate: new Date().toISOString(),
     createdAt: serverTimestamp(),
@@ -57,6 +95,13 @@ export async function addContributor(data: {
 }
 
 export async function removeContributor(id: string) {
+  if (USE_MOCK_DATA) {
+    const list = getMockContributors().filter((c) => c.id !== id);
+    saveMockContributors(list);
+    invalidateContributorsCache();
+    return;
+  }
+
   await deleteDoc(doc(db, COLLECTION, id));
   invalidateContributorsCache();
 }
@@ -69,7 +114,22 @@ export async function updateContributor(
     course?: string;
   }
 ) {
-  const updateData: any = {};
+  if (USE_MOCK_DATA) {
+    const list = getMockContributors().map((c) => {
+      if (c.id !== id) return c;
+      return {
+        ...c,
+        ...(data.name !== undefined ? { name: data.name } : {}),
+        department: data.department || undefined,
+        course: data.course || undefined,
+      };
+    });
+    saveMockContributors(list);
+    invalidateContributorsCache();
+    return;
+  }
+
+  const updateData: Record<string, string | null> = {};
   if (data.name !== undefined) updateData.name = data.name;
   updateData.department = data.department || null;
   updateData.course = data.course || null;
