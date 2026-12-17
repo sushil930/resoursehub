@@ -1,9 +1,7 @@
 "use client";
 
-import { isValidElement, useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import ReactMarkdown from "react-markdown";
-import remarkGfm from "remark-gfm";
 import { Section } from "@astryxdesign/core/Section";
 import { VStack } from "@astryxdesign/core/VStack";
 import { HStack } from "@astryxdesign/core/HStack";
@@ -28,39 +26,13 @@ import { Paper } from "@/lib/types";
 import { downloadPaperAsPdf } from "@/lib/pdf";
 import { useToast } from "@/components/Toast";
 import PublicShell from "@/components/PublicShell";
-import MermaidDiagram from "@/components/MermaidDiagram";
+import { PaperMarkdown } from "@/components/PaperMarkdown";
 import { PaperDetailSkeleton } from "@/components/LoadingSkeletons";
 
 function formatYear(year: Paper["year"]): string {
   return typeof year === "number" && Number.isFinite(year)
     ? String(year)
     : "Year not set";
-}
-
-const MERMAID_START_RE =
-  /^(graph|flowchart|sequenceDiagram|classDiagram|stateDiagram(?:-v2)?|erDiagram|journey|gantt|pie|mindmap|timeline|gitGraph|quadrantChart|requirementDiagram|block-beta|kanban|architecture)\b/;
-
-function extractMermaidCode(blockChildren: ReactNode): string | null {
-  if (
-    !isValidElement<{ className?: string; children?: ReactNode }>(blockChildren)
-  ) {
-    return null;
-  }
-
-  const className = blockChildren.props.className ?? "";
-  const rawCode = String(blockChildren.props.children ?? "").replace(/\n$/, "");
-  const language = className.startsWith("language-")
-    ? className.slice("language-".length)
-    : "";
-  const firstLine = rawCode.split("\n")[0].trim();
-
-  if (language === "mermaid") return rawCode;
-  if (MERMAID_START_RE.test(firstLine)) return rawCode;
-  if (language && MERMAID_START_RE.test(language)) {
-    return `${language}\n${rawCode}`;
-  }
-
-  return null;
 }
 
 export default function PaperDetailPage() {
@@ -91,10 +63,14 @@ export default function PaperDetailPage() {
     setDownloadingPdf(true);
     try {
       await downloadPaperAsPdf(paper);
-      await incrementDownloadCount(paper.id);
-      setPaper((prev) =>
-        prev ? { ...prev, downloads: prev.downloads + 1 } : prev
-      );
+      try {
+        await incrementDownloadCount(paper.id);
+        setPaper((prev) =>
+          prev ? { ...prev, downloads: (prev.downloads ?? 0) + 1 } : prev
+        );
+      } catch (counterErr) {
+        console.warn("Could not increment download counter:", counterErr);
+      }
       showToast("PDF downloaded successfully", "success");
     } catch (error) {
       console.error("PDF generation failed:", error);
@@ -113,7 +89,11 @@ export default function PaperDetailPage() {
         "Prompt copied! Paste it into Gemini to get solutions.",
         "success"
       );
-      window.open("https://gemini.google.com/app", "_blank");
+      window.open(
+        "https://gemini.google.com/app",
+        "_blank",
+        "noopener,noreferrer"
+      );
     } catch (err) {
       console.error("Failed to copy prompt:", err);
       showToast("Failed to copy prompt. Please try again.", "error");
@@ -184,7 +164,10 @@ export default function PaperDetailPage() {
                       {[
                         paper.subject,
                         paper.department,
-                        `Semester ${paper.semester}`,
+                        typeof paper.semester === "number" &&
+                        Number.isFinite(paper.semester)
+                          ? `Semester ${paper.semester}`
+                          : null,
                         paper.courseType,
                       ]
                         .filter(Boolean)
@@ -198,73 +181,7 @@ export default function PaperDetailPage() {
                     id="paper-content-area"
                     className="paper-prose prose max-w-none break-words"
                   >
-                    {paper.content ? (
-                      <ReactMarkdown
-                        remarkPlugins={[remarkGfm]}
-                        components={{
-                          pre({ children, ...props }) {
-                            const mermaidCode = extractMermaidCode(children);
-                            if (mermaidCode) {
-                              return <MermaidDiagram code={mermaidCode} />;
-                            }
-                            return <pre {...props}>{children}</pre>;
-                          },
-                          table: ({ children, ...props }) => (
-                            <StackItem className="my-5 overflow-x-auto rounded-lg border border-[var(--color-border)]">
-                              <table
-                                className="min-w-full divide-y divide-[var(--color-border)] text-sm border-collapse"
-                                {...props}
-                              >
-                                {children}
-                              </table>
-                            </StackItem>
-                          ),
-                          thead: ({ children, ...props }) => (
-                            <thead
-                              className="bg-[var(--color-background-muted)] border-b border-[var(--color-border)] font-semibold"
-                              {...props}
-                            >
-                              {children}
-                            </thead>
-                          ),
-                          tbody: ({ children, ...props }) => (
-                            <tbody
-                              className="divide-y divide-[var(--color-border)] bg-[var(--color-background-surface)]"
-                              {...props}
-                            >
-                              {children}
-                            </tbody>
-                          ),
-                          tr: ({ children, ...props }) => (
-                            <tr {...props}>{children}</tr>
-                          ),
-                          th: ({ children, ...props }) => (
-                            <th
-                              className="px-4 py-3 text-left font-semibold text-[var(--color-text-primary)] text-xs uppercase tracking-wider"
-                              {...props}
-                            >
-                              {children}
-                            </th>
-                          ),
-                          td: ({ children, ...props }) => (
-                            <td
-                              className="px-4 py-2.5 text-[var(--color-text-secondary)] text-sm align-top"
-                              {...props}
-                            >
-                              {children}
-                            </td>
-                          ),
-                        }}
-                      >
-                        {paper.content}
-                      </ReactMarkdown>
-                    ) : (
-                      <Card variant="muted" padding={6}>
-                        <Text color="secondary">
-                          Markdown content has not been generated for this paper yet.
-                        </Text>
-                      </Card>
-                    )}
+                    <PaperMarkdown content={paper.content} />
                   </section>
                 </VStack>
               </Card>
@@ -302,16 +219,19 @@ export default function PaperDetailPage() {
 
                     <MetadataList title="Quick Info" columns="single">
                       <MetadataListItem label="Exam Type">
-                        {paper.examType}
+                        {paper.examType || "—"}
                       </MetadataListItem>
                       <MetadataListItem label="Year">
                         {formatYear(paper.year)}
                       </MetadataListItem>
                       <MetadataListItem label="Course">
-                        {paper.courseType}
+                        {paper.courseType || "—"}
                       </MetadataListItem>
                       <MetadataListItem label="Semester">
-                        {String(paper.semester)}
+                        {typeof paper.semester === "number" &&
+                        Number.isFinite(paper.semester)
+                          ? String(paper.semester)
+                          : "—"}
                       </MetadataListItem>
                     </MetadataList>
 

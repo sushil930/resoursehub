@@ -28,6 +28,7 @@ export default function AdminLoginPage() {
 
     if (USE_MOCK_DATA) {
       setMockAdminSignedIn(true);
+      window.dispatchEvent(new Event("ggv-mock-auth-change"));
       await ensureSuperAdmin();
       router.push("/admin/dashboard");
       return;

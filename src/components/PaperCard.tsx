@@ -49,7 +49,9 @@ export default function PaperCard({
   listView,
 }: PaperCardProps) {
   const courseCode = (paper.courseCode || "").trim();
-  const [localDownloads, setLocalDownloads] = useState(paper.downloads);
+  const departmentLabel = (paper.department || "").trim();
+  const topics = paper.topics ?? [];
+  const [downloadBump, setDownloadBump] = useState(0);
   const [downloading, setDownloading] = useState(false);
   const { showToast } = useToast();
 
@@ -61,8 +63,12 @@ export default function PaperCard({
 
     try {
       await downloadPaperAsPdf(paper);
-      await incrementDownloadCount(paper.id);
-      setLocalDownloads((prev) => prev + 1);
+      try {
+        await incrementDownloadCount(paper.id);
+        setDownloadBump((prev) => prev + 1);
+      } catch (counterErr) {
+        console.warn("Could not increment download counter:", counterErr);
+      }
       showToast("PDF downloaded successfully", "success");
     } catch (err) {
       console.error(err);
@@ -80,7 +86,9 @@ export default function PaperCard({
 
   const metaLine = [
     formatYear(paper.year),
-    `Sem ${paper.semester}`,
+    typeof paper.semester === "number" && Number.isFinite(paper.semester)
+      ? `Sem ${paper.semester}`
+      : null,
     courseCode ? `${paper.courseType} · ${courseCode}` : paper.courseType,
   ]
     .filter(Boolean)
@@ -109,7 +117,9 @@ export default function PaperCard({
                   color={paper.examType === "End Semester" ? "blue" : "default"}
                 />
               )}
-              <Token label={paper.department} size="sm" color="gray" />
+              {departmentLabel && (
+                <Token label={departmentLabel} size="sm" color="gray" />
+              )}
             </HStack>
 
             <IconButton
@@ -135,14 +145,14 @@ export default function PaperCard({
             {metaLine}
           </Text>
 
-          {paper.topics.length > 0 && (
+          {topics.length > 0 && (
             <HStack gap={1} wrap="wrap" vAlign="center">
-              {paper.topics.slice(0, 4).map((topic) => (
+              {topics.slice(0, 4).map((topic) => (
                 <Token key={topic} label={topic} size="sm" />
               ))}
-              {paper.topics.length > 4 && (
+              {topics.length > 4 && (
                 <Badge
-                  label={`+${paper.topics.length - 4}`}
+                  label={`+${topics.length - 4}`}
                   variant="neutral"
                 />
               )}
@@ -157,7 +167,7 @@ export default function PaperCard({
               <HStack gap={1.5} vAlign="center">
                 <Icon icon={ArrowDownTrayIcon} size="sm" color="secondary" />
                 <Text type="supporting" color="secondary" hasTabularNumbers>
-                  {formatDownloads(localDownloads)}
+                  {formatDownloads((paper.downloads ?? 0) + downloadBump)}
                 </Text>
               </HStack>
             </StackItem>

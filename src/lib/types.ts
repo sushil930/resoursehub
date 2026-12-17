@@ -17,7 +17,17 @@ export type Department =
   | "Education"
   | "Law";
 
-export type CourseType = "B.Tech" | "B.Sc" | "BCA" | "M.Tech" | "M.Sc" | "MCA" | "MBA" | "BA" | "MA" | "LLB";
+export type CourseType =
+  | "B.Tech"
+  | "B.Sc"
+  | "BCA"
+  | "M.Tech"
+  | "M.Sc"
+  | "MCA"
+  | "MBA"
+  | "BA"
+  | "MA"
+  | "LLB";
 
 export type FileFormat = "PDF" | "DOCX";
 
@@ -25,11 +35,11 @@ export interface Paper {
   id: string;
   title: string;
   subject: string;
-  department: Department;
-  examType: ExamType;
+  department: Department | (string & {});
+  examType: ExamType | "";
   year: number | null;
-  semester: number;
-  courseType: CourseType;
+  semester: number | null;
+  courseType: CourseType | (string & {});
   topics: string[];
   fileSize: string;
   downloads: number;
@@ -47,8 +57,8 @@ export interface AdminPaper extends Paper {
 export interface FilterState {
   search: string;
   examType: ExamType | "";
-  department: Department | "";
-  courseType: CourseType | "";
+  department: string;
+  courseType: string;
   yearMin: number;
   yearMax: number;
   semesters: number[];

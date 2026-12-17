@@ -63,7 +63,21 @@ export default function AdminContributorsPage() {
   };
 
   useEffect(() => {
-    fetchContributors();
+    let active = true;
+    (async () => {
+      try {
+        const data = await getAllContributors();
+        if (active) setContributors(data as ContributorRow[]);
+      } catch (err) {
+        console.error(err);
+        if (active) showToast("Failed to load contributors", "error");
+      } finally {
+        if (active) setLoading(false);
+      }
+    })();
+    return () => {
+      active = false;
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

@@ -38,12 +38,13 @@ export default function SavedPage() {
 
   const savedPapers = papersList.filter((p) => bookmarks.has(p.id));
   const filteredPapers = savedPapers.filter((p) => {
-    if (!search.trim()) return true;
-    const q = search.toLowerCase();
+    const trimmed = search.trim();
+    if (!trimmed) return true;
+    const q = trimmed.toLowerCase();
     return (
-      p.title.toLowerCase().includes(q) ||
-      p.department.toLowerCase().includes(q) ||
-      p.topics.some((t) => t.toLowerCase().includes(q))
+      (p.title || "").toLowerCase().includes(q) ||
+      (p.department || "").toLowerCase().includes(q) ||
+      (p.topics ?? []).some((t) => t.toLowerCase().includes(q))
     );
   });
 

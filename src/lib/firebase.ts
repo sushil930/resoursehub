@@ -18,7 +18,9 @@ const firebaseConfig = {
 };
 
 const isMockWithoutConfig =
-  process.env.NEXT_PUBLIC_USE_MOCK_DATA === "true" && !firebaseConfig.apiKey;
+  process.env.NODE_ENV !== "production" &&
+  process.env.NEXT_PUBLIC_USE_MOCK_DATA === "true" &&
+  !firebaseConfig.apiKey;
 
 let app: FirebaseApp;
 let db: Firestore;

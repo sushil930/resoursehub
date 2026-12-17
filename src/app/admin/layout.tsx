@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { onAuthStateChanged, signOut } from "firebase/auth";
 import { AppShell } from "@astryxdesign/core/AppShell";
 import { TopNav } from "@astryxdesign/core/TopNav";
@@ -51,60 +51,88 @@ const NAV_ITEMS = [
   { href: "/admin/settings", label: "Settings", icon: Cog6ToothIcon },
 ];
 
+const MOCK_AUTH_EVENT = "ggv-mock-auth-change";
+
+function subscribeMockAuth(callback: () => void): () => void {
+  if (typeof window === "undefined") return () => {};
+  const handler = () => callback();
+  window.addEventListener("storage", handler);
+  window.addEventListener(MOCK_AUTH_EVENT, handler);
+  return () => {
+    window.removeEventListener("storage", handler);
+    window.removeEventListener(MOCK_AUTH_EVENT, handler);
+  };
+}
+
+function getMockAuthSnapshot(): boolean {
+  return USE_MOCK_DATA && isMockAdminSignedIn();
+}
+
+function getServerMockAuthSnapshot(): boolean {
+  return false;
+}
+
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
-  const [ready, setReady] = useState(false);
+  const [firebaseAuthorized, setFirebaseAuthorized] = useState(false);
   const [isCollapsed, setIsCollapsed] = useState(false);
   const { isDark, toggleMode } = useThemeMode();
+  const mockSignedIn = useSyncExternalStore(
+    subscribeMockAuth,
+    getMockAuthSnapshot,
+    getServerMockAuthSnapshot
+  );
 
   useEffect(() => {
     if (USE_MOCK_DATA) {
-      if (!isMockAdminSignedIn() && pathname !== "/admin/login") {
+      if (!mockSignedIn && pathname !== "/admin/login") {
         router.replace("/admin/login");
-      } else {
-        setReady(true);
       }
       return;
     }
 
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
       if (!user) {
+        setFirebaseAuthorized(false);
         if (pathname !== "/admin/login") {
           router.replace("/admin/login");
-        } else {
-          setReady(true);
         }
+        return;
+      }
+
+      const authorized = user.email ? await isAdmin(user.email) : false;
+      if (authorized) {
+        setFirebaseAuthorized(true);
       } else {
-        const authorized = user.email ? await isAdmin(user.email) : false;
-        if (authorized) {
-          setReady(true);
-        } else {
-          await signOut(auth);
-          if (pathname !== "/admin/login") {
-            router.replace("/admin/login");
-          }
+        setFirebaseAuthorized(false);
+        await signOut(auth);
+        if (pathname !== "/admin/login") {
+          router.replace("/admin/login");
         }
       }
     });
 
     return () => unsubscribe();
-  }, [pathname, router]);
+  }, [mockSignedIn, pathname, router]);
 
   if (pathname === "/admin/login") {
-    return <AdminPapersProvider>{children}</AdminPapersProvider>;
+    return <>{children}</>;
   }
 
+  const ready = USE_MOCK_DATA ? mockSignedIn : firebaseAuthorized;
   if (!ready) return null;
 
   const handleLogout = async () => {
     if (USE_MOCK_DATA) {
       setMockAdminSignedIn(false);
+      window.dispatchEvent(new Event(MOCK_AUTH_EVENT));
       router.push("/admin/login");
       return;
     }
 
     try {
+      setFirebaseAuthorized(false);
       await signOut(auth);
       router.push("/admin/login");
     } catch (error) {

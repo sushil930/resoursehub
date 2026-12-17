@@ -5,7 +5,9 @@ function escapeHtml(value: string | number): string {
   return String(value)
     .replaceAll("&", "&amp;")
     .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;");
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
 }
 
 function formatYear(year: Paper["year"]): string {
@@ -148,10 +150,10 @@ export async function downloadPaperAsPdf(paper: Paper) {
   });
 
   try {
-    const blob: Blob = await (worker as any).from(sourceHtml, "string").outputPdf("blob");
+    const pdfBlob = (await worker.from(sourceHtml).outputPdf("blob")) as Blob;
 
     // Create a download link ourselves — this never triggers a "failed" popup
-    const url = URL.createObjectURL(blob);
+    const url = URL.createObjectURL(pdfBlob);
     const a = document.createElement("a");
     a.href = url;
     a.download = filename;
@@ -165,6 +167,6 @@ export async function downloadPaperAsPdf(paper: Paper) {
     }, 100);
   } catch {
     // Fallback: use the default .save() method if blob output fails
-    await (worker as any).from(sourceHtml, "string").save();
+    await worker.from(sourceHtml).save();
   }
 }

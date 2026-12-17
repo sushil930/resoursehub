@@ -8,7 +8,11 @@ import { Grid } from "@astryxdesign/core/Grid";
 import { Heading } from "@astryxdesign/core/Heading";
 import { Text } from "@astryxdesign/core/Text";
 import { Section } from "@astryxdesign/core/Section";
-import { SEMESTERS_BY_COURSE } from "@/lib/data";
+import {
+  COURSE_TYPE_OPTIONS,
+  DEPARTMENT_OPTIONS,
+  SEMESTERS_BY_COURSE,
+} from "@/lib/data";
 import { getAllPapers } from "@/lib/db";
 import { FilterState, Paper, CourseType } from "@/lib/types";
 import { useBookmarks } from "@/lib/useBookmarks";
@@ -34,15 +38,14 @@ function hasKnownYear(year: Paper["year"]): year is number {
 
 function HomeContent() {
   const searchParams = useSearchParams();
-  const initialQuery = searchParams.get("q") ?? "";
+  const urlSearch = searchParams.get("q") ?? "";
 
-  const [filters, setFilters] = useState<FilterState>({
-    search: initialQuery,
+  const [filters, setFilters] = useState<Omit<FilterState, "search" | "yearMax"> & { yearMax: number | null }>({
     examType: "",
     department: "",
     courseType: "",
     yearMin: DEFAULT_YEAR_MIN,
-    yearMax: DEFAULT_YEAR_MAX,
+    yearMax: null,
     semesters: [],
     sortBy: "Newest",
   });
@@ -54,11 +57,6 @@ function HomeContent() {
 
   const [papersList, setPapersList] = useState<Paper[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-
-  useEffect(() => {
-    const q = searchParams.get("q") ?? "";
-    setFilters((prev) => (prev.search === q ? prev : { ...prev, search: q }));
-  }, [searchParams]);
 
   useEffect(() => {
     getAllPapers()
@@ -82,19 +80,36 @@ function HomeContent() {
     [papersList]
   );
 
+  const effectiveYearMax = filters.yearMax ?? yearMaxLimit;
+
+  const departmentOptions = useMemo(() => {
+    const dynamic = papersList
+      .map((p) => (p.department || "").trim())
+      .filter(Boolean);
+    return Array.from(new Set([...DEPARTMENT_OPTIONS, ...dynamic]));
+  }, [papersList]);
+
+  const courseTypeOptions = useMemo(() => {
+    const dynamic = papersList
+      .map((p) => (p.courseType || "").trim())
+      .filter(Boolean);
+    return Array.from(new Set([...COURSE_TYPE_OPTIONS, ...dynamic]));
+  }, [papersList]);
+
   const filtered = useMemo(() => {
     let papers = [...papersList];
+    const trimmedSearch = urlSearch.trim();
 
-    if (filters.search) {
-      const q = filters.search.toLowerCase();
+    if (trimmedSearch) {
+      const q = trimmedSearch.toLowerCase();
       papers = papers.filter(
         (p) =>
-          p.title.toLowerCase().includes(q) ||
-          p.subject.toLowerCase().includes(q) ||
-          p.department.toLowerCase().includes(q) ||
+          (p.title || "").toLowerCase().includes(q) ||
+          (p.subject || "").toLowerCase().includes(q) ||
+          (p.department || "").toLowerCase().includes(q) ||
           (p.courseCode || "").toLowerCase().includes(q) ||
           (p.courseType || "").toLowerCase().includes(q) ||
-          p.topics.some((t) => t.toLowerCase().includes(q)) ||
+          (p.topics ?? []).some((t) => t.toLowerCase().includes(q)) ||
           (hasKnownYear(p.year)
             ? String(p.year).includes(q)
             : "year not set".includes(q))
@@ -114,14 +129,16 @@ function HomeContent() {
     }
 
     const yearFilterActive =
-      filters.yearMin > DEFAULT_YEAR_MIN || filters.yearMax < yearMaxLimit;
+      filters.yearMin > DEFAULT_YEAR_MIN || effectiveYearMax < yearMaxLimit;
     papers = papers.filter((p) => {
       if (!hasKnownYear(p.year)) return !yearFilterActive;
-      return p.year >= filters.yearMin && p.year <= filters.yearMax;
+      return p.year >= filters.yearMin && p.year <= effectiveYearMax;
     });
 
     if (filters.semesters.length > 0) {
-      papers = papers.filter((p) => filters.semesters.includes(p.semester));
+      papers = papers.filter(
+        (p) => p.semester !== null && filters.semesters.includes(p.semester)
+      );
     }
 
     switch (filters.sortBy) {
@@ -131,20 +148,21 @@ function HomeContent() {
           const yearB = hasKnownYear(b.year) ? b.year : Number.NEGATIVE_INFINITY;
           return (
             yearB - yearA ||
-            new Date(b.addedDate).getTime() - new Date(a.addedDate).getTime()
+            new Date(b.addedDate || 0).getTime() -
+              new Date(a.addedDate || 0).getTime()
           );
         });
         break;
       case "Most Downloaded":
-        papers.sort((a, b) => b.downloads - a.downloads);
+        papers.sort((a, b) => (b.downloads ?? 0) - (a.downloads ?? 0));
         break;
       case "A-Z":
-        papers.sort((a, b) => a.title.localeCompare(b.title));
+        papers.sort((a, b) => (a.title || "").localeCompare(b.title || ""));
         break;
     }
 
     return papers;
-  }, [filters, papersList, yearMaxLimit]);
+  }, [filters, effectiveYearMax, papersList, urlSearch, yearMaxLimit]);
 
   const totalPages = Math.ceil(filtered.length / PER_PAGE);
   const safePage = Math.min(currentPage, Math.max(totalPages, 1));
@@ -155,36 +173,41 @@ function HomeContent() {
 
   const syncSearchUrl = useCallback((query: string) => {
     if (typeof window === "undefined") return;
-    const trimmed = query.trim();
-    const nextUrl = trimmed ? `/?q=${encodeURIComponent(trimmed)}` : "/";
+    // Preserve typed spaces in URL while keeping blank/whitespace-only as "/"
+    const nextUrl =
+      query.length > 0 && query.trim().length > 0
+        ? `/?q=${encodeURIComponent(query)}`
+        : query.length > 0
+        ? `/?q=${encodeURIComponent(query)}`
+        : "/";
     window.history.replaceState(null, "", nextUrl);
   }, []);
 
   const updateFilter = useCallback(
     <K extends keyof FilterState>(key: K, value: FilterState[K]) => {
-      setFilters((prev) => ({ ...prev, [key]: value }));
       setCurrentPage(1);
       if (key === "search") {
         syncSearchUrl(String(value));
+        return;
       }
+      setFilters((prev) => ({ ...prev, [key]: value }));
     },
     [syncSearchUrl]
   );
 
   const resetFilters = useCallback(() => {
     setFilters({
-      search: "",
       examType: "",
       department: "",
       courseType: "",
       yearMin: DEFAULT_YEAR_MIN,
-      yearMax: yearMaxLimit,
+      yearMax: null,
       semesters: [],
       sortBy: "Newest",
     });
     setCurrentPage(1);
     syncSearchUrl("");
-  }, [yearMaxLimit, syncSearchUrl]);
+  }, [syncSearchUrl]);
 
   const maxSemesters = filters.courseType
     ? SEMESTERS_BY_COURSE[filters.courseType as CourseType] || 8
@@ -193,7 +216,9 @@ function HomeContent() {
   const advancedFilterCount =
     (filters.department ? 1 : 0) +
     (filters.courseType ? 1 : 0) +
-    (filters.yearMin > DEFAULT_YEAR_MIN || filters.yearMax < yearMaxLimit ? 1 : 0) +
+    (filters.yearMin > DEFAULT_YEAR_MIN || effectiveYearMax < yearMaxLimit
+      ? 1
+      : 0) +
     (filters.semesters.length > 0 ? 1 : 0);
 
   const activeTags: { label: string; onRemove: () => void }[] = [];
@@ -215,12 +240,16 @@ function HomeContent() {
       onRemove: () => updateFilter("courseType", ""),
     });
   }
-  if (filters.yearMin > DEFAULT_YEAR_MIN || filters.yearMax < yearMaxLimit) {
+  if (filters.yearMin > DEFAULT_YEAR_MIN || effectiveYearMax < yearMaxLimit) {
     activeTags.push({
-      label: `${filters.yearMin}-${filters.yearMax}`,
+      label: `${filters.yearMin}-${effectiveYearMax}`,
       onRemove: () => {
-        updateFilter("yearMin", DEFAULT_YEAR_MIN);
-        updateFilter("yearMax", yearMaxLimit);
+        setFilters((prev) => ({
+          ...prev,
+          yearMin: DEFAULT_YEAR_MIN,
+          yearMax: null,
+        }));
+        setCurrentPage(1);
       },
     });
   }
@@ -230,16 +259,22 @@ function HomeContent() {
       onRemove: () => updateFilter("semesters", []),
     });
   }
-  if (filters.search) {
+  if (urlSearch.trim()) {
     activeTags.push({
-      label: `"${filters.search}"`,
+      label: `"${urlSearch.trim()}"`,
       onRemove: () => updateFilter("search", ""),
     });
   }
 
+  const resolvedFilters: FilterState = {
+    ...filters,
+    search: urlSearch,
+    yearMax: effectiveYearMax,
+  };
+
   return (
     <PublicShell
-      search={filters.search}
+      search={urlSearch}
       onSearchChange={(v) => updateFilter("search", v)}
     >
       <FilterBar
@@ -252,7 +287,9 @@ function HomeContent() {
 
       <FilterDrawer
         open={drawerOpen}
-        filters={filters}
+        filters={resolvedFilters}
+        departmentOptions={departmentOptions}
+        courseTypeOptions={courseTypeOptions}
         maxSemesters={maxSemesters}
         yearMinLimit={DEFAULT_YEAR_MIN}
         yearMaxLimit={yearMaxLimit}

@@ -1,19 +1,23 @@
-import ReactMarkdown from "react-markdown";
-import remarkGfm from "remark-gfm";
 import { Card } from "@astryxdesign/core/Card";
 import { VStack } from "@astryxdesign/core/VStack";
 import { HStack } from "@astryxdesign/core/HStack";
-import { StackItem } from "@astryxdesign/core/Stack";
 import { Heading } from "@astryxdesign/core/Heading";
 import { Text } from "@astryxdesign/core/Text";
 import { Token } from "@astryxdesign/core/Token";
 import { Divider } from "@astryxdesign/core/Divider";
 import { MetadataList, MetadataListItem } from "@astryxdesign/core/MetadataList";
+import { PaperMarkdown } from "@/components/PaperMarkdown";
 
 function formatYear(year: number | null): string {
   return typeof year === "number" && Number.isFinite(year)
     ? String(year)
     : "Year not set";
+}
+
+function formatSemester(semester: number | null): string | null {
+  return typeof semester === "number" && Number.isFinite(semester)
+    ? `Semester ${semester}`
+    : null;
 }
 
 export function AdminPreviewDetailedView({
@@ -35,10 +39,12 @@ export function AdminPreviewDetailedView({
   courseType: string;
   courseCode: string;
   year: number | null;
-  semester: number;
+  semester: number | null;
   topics: string[];
   content: string;
 }) {
+  const semesterLabel = formatSemester(semester);
+
   return (
     <VStack gap={5} width="100%">
       <Card padding={5} elevation="low">
@@ -68,73 +74,22 @@ export function AdminPreviewDetailedView({
               {[
                 subject || "Subject",
                 department || "Department",
-                `Semester ${semester}`,
+                semesterLabel,
                 courseType || "Course Type",
-              ].join(" · ")}
+              ]
+                .filter(Boolean)
+                .join(" · ")}
             </Text>
           </VStack>
 
           <Divider />
 
           <section className="paper-prose prose prose-sm max-w-none break-words">
-            {content ? (
-              <ReactMarkdown
-                remarkPlugins={[remarkGfm]}
-                components={{
-                  table: ({ children, ...props }) => (
-                    <StackItem className="my-4 overflow-x-auto rounded-lg border border-[var(--color-border)]">
-                      <table
-                        className="min-w-full divide-y divide-[var(--color-border)] text-xs border-collapse"
-                        {...props}
-                      >
-                        {children}
-                      </table>
-                    </StackItem>
-                  ),
-                  thead: ({ children, ...props }) => (
-                    <thead
-                      className="bg-[var(--color-background-muted)] border-b border-[var(--color-border)] font-semibold"
-                      {...props}
-                    >
-                      {children}
-                    </thead>
-                  ),
-                  tbody: ({ children, ...props }) => (
-                    <tbody
-                      className="divide-y divide-[var(--color-border)] bg-[var(--color-background-surface)]"
-                      {...props}
-                    >
-                      {children}
-                    </tbody>
-                  ),
-                  tr: ({ children, ...props }) => <tr {...props}>{children}</tr>,
-                  th: ({ children, ...props }) => (
-                    <th
-                      className="px-3.5 py-2.5 text-left font-semibold text-[var(--color-text-primary)] text-[11px] uppercase tracking-wider"
-                      {...props}
-                    >
-                      {children}
-                    </th>
-                  ),
-                  td: ({ children, ...props }) => (
-                    <td
-                      className="px-3.5 py-2 text-[var(--color-text-secondary)] text-xs align-top"
-                      {...props}
-                    >
-                      {children}
-                    </td>
-                  ),
-                }}
-              >
-                {content}
-              </ReactMarkdown>
-            ) : (
-              <Card variant="muted" padding={5}>
-                <Text type="supporting" color="secondary">
-                  Markdown content will appear here.
-                </Text>
-              </Card>
-            )}
+            <PaperMarkdown
+              content={content}
+              compact
+              emptyMessage="Markdown content will appear here."
+            />
           </section>
         </VStack>
       </Card>
@@ -150,7 +105,9 @@ export function AdminPreviewDetailedView({
               {courseType || "—"}
             </MetadataListItem>
             <MetadataListItem label="Semester">
-              {String(semester)}
+              {typeof semester === "number" && Number.isFinite(semester)
+                ? String(semester)
+                : "—"}
             </MetadataListItem>
           </MetadataList>
 

@@ -50,8 +50,21 @@ export default function AdminSettingsPage() {
   }, []);
 
   useEffect(() => {
-    fetchAdmins();
-  }, [fetchAdmins]);
+    let active = true;
+    (async () => {
+      try {
+        const list = await getAllAdmins();
+        if (active) setAdmins(list);
+      } catch (err) {
+        console.error("Failed to fetch admins:", err);
+      } finally {
+        if (active) setLoading(false);
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const handleAdd = async (e: React.FormEvent) => {
     e.preventDefault();

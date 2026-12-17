@@ -5,7 +5,7 @@ import {
   useCallback,
   useContext,
   useEffect,
-  useState,
+  useSyncExternalStore,
   type ReactNode,
 } from "react";
 import NextLink from "next/link";
@@ -16,6 +16,9 @@ import { defaultThemeSlug, themes } from "@/astryx-themes";
 import { ToastProvider } from "@/components/Toast";
 
 export type ThemeMode = "light" | "dark";
+
+const THEME_STORAGE_KEY = "theme";
+const THEME_EVENT = "ggv-theme-change";
 
 interface ThemeModeContextValue {
   mode: ThemeMode;
@@ -35,6 +38,37 @@ export function useThemeMode() {
   return useContext(ThemeModeContext);
 }
 
+function getThemeSnapshot(): ThemeMode {
+  if (typeof window === "undefined") return "light";
+  try {
+    const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
+    if (saved === "dark" || saved === "light") return saved;
+    return window.matchMedia("(prefers-color-scheme: dark)").matches
+      ? "dark"
+      : "light";
+  } catch {
+    return "light";
+  }
+}
+
+function getServerThemeSnapshot(): ThemeMode {
+  return "light";
+}
+
+function subscribeTheme(callback: () => void): () => void {
+  if (typeof window === "undefined") return () => {};
+  const media = window.matchMedia("(prefers-color-scheme: dark)");
+  const handler = () => callback();
+  window.addEventListener("storage", handler);
+  window.addEventListener(THEME_EVENT, handler);
+  media.addEventListener("change", handler);
+  return () => {
+    window.removeEventListener("storage", handler);
+    window.removeEventListener(THEME_EVENT, handler);
+    media.removeEventListener("change", handler);
+  };
+}
+
 function applyDocumentTheme(next: ThemeMode) {
   if (typeof document === "undefined") return;
   document.documentElement.classList.toggle("dark", next === "dark");
@@ -42,35 +76,32 @@ function applyDocumentTheme(next: ThemeMode) {
 }
 
 export function AppProviders({ children }: { children: ReactNode }) {
-  const [mode, setModeState] = useState<ThemeMode>("light");
+  const mode = useSyncExternalStore(
+    subscribeTheme,
+    getThemeSnapshot,
+    getServerThemeSnapshot
+  );
 
   useEffect(() => {
-    const saved = window.localStorage.getItem("theme");
-    const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-    const initial: ThemeMode =
-      saved === "dark" || (!saved && prefersDark) ? "dark" : "light";
-    setModeState(initial);
-    applyDocumentTheme(initial);
-  }, []);
+    applyDocumentTheme(mode);
+  }, [mode]);
 
   const setMode = useCallback((next: ThemeMode) => {
-    setModeState(next);
     applyDocumentTheme(next);
     if (typeof window !== "undefined") {
-      window.localStorage.setItem("theme", next);
+      try {
+        window.localStorage.setItem(THEME_STORAGE_KEY, next);
+      } catch {
+        // Ignore storage quota errors
+      }
+      window.dispatchEvent(new Event(THEME_EVENT));
     }
   }, []);
 
   const toggleMode = useCallback(() => {
-    setModeState((prev) => {
-      const next: ThemeMode = prev === "dark" ? "light" : "dark";
-      applyDocumentTheme(next);
-      if (typeof window !== "undefined") {
-        window.localStorage.setItem("theme", next);
-      }
-      return next;
-    });
-  }, []);
+    const current = getThemeSnapshot();
+    setMode(current === "dark" ? "light" : "dark");
+  }, [setMode]);
 
   return (
     <ThemeModeContext.Provider

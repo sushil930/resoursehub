@@ -1,4 +1,6 @@
+import DOMPurify from "dompurify";
 import { marked } from "marked";
+import { renderMermaidQueued } from "./mermaid-queue";
 
 const MERMAID_START_RE =
   /^(graph|flowchart|sequenceDiagram|classDiagram|stateDiagram(?:-v2)?|erDiagram|journey|gantt|pie|mindmap|timeline|gitGraph|quadrantChart|requirementDiagram|block-beta|kanban|architecture)\b/;
@@ -18,14 +20,15 @@ function extractMermaidCodeFromCodeElement(codeElement: HTMLElement): string | n
 }
 
 export async function renderMarkdownForExport(markdown: string): Promise<string> {
-  const parsedHtml = await marked.parse(markdown);
-
   if (typeof document === "undefined") {
-    return parsedHtml;
+    return "";
   }
 
+  const parsedHtml = await marked.parse(markdown, { gfm: true });
+  const sanitizedHtml = DOMPurify.sanitize(parsedHtml);
+
   const container = document.createElement("div");
-  container.innerHTML = parsedHtml;
+  container.innerHTML = sanitizedHtml;
 
   const codeElements = Array.from(container.querySelectorAll<HTMLElement>("pre > code"));
   if (!codeElements.length) return container.innerHTML;
@@ -42,25 +45,24 @@ export async function renderMarkdownForExport(markdown: string): Promise<string>
 
   if (!diagramBlocks.length) return container.innerHTML;
 
-  const mermaid = (await import("mermaid")).default;
-  mermaid.initialize({
-    startOnLoad: false,
-    securityLevel: "strict",
-    theme: "default",
-    fontFamily: "Arial, Helvetica, sans-serif",
-    // html2canvas drops labels embedded as foreignObject; force SVG-native text for exports.
-    htmlLabels: false,
-    markdownAutoWrap: false,
-  });
-
   for (const [index, diagram] of diagramBlocks.entries()) {
     try {
       const renderId = `export-mermaid-${Date.now()}-${index}-${Math.random().toString(36).slice(2, 8)}`;
-      const result = await mermaid.render(renderId, diagram.mermaidCode);
+      const result = await renderMermaidQueued(renderId, diagram.mermaidCode, {
+        theme: "default",
+        fontFamily: "Arial, Helvetica, sans-serif",
+        // html2canvas drops labels embedded as foreignObject; force SVG-native text for exports.
+        htmlLabels: false,
+        markdownAutoWrap: false,
+      });
+
+      const sanitizedSvg = DOMPurify.sanitize(result.svg, {
+        USE_PROFILES: { svg: true, svgFilters: true },
+      });
 
       const wrapper = document.createElement("div");
       wrapper.className = "mermaid-export-diagram";
-      wrapper.innerHTML = result.svg;
+      wrapper.innerHTML = sanitizedSvg;
       diagram.preElement.replaceWith(wrapper);
     } catch (error) {
       console.error("Failed to render Mermaid for export:", error);

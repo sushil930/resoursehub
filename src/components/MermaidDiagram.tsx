@@ -1,11 +1,13 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
+import DOMPurify from "dompurify";
 import { Card } from "@astryxdesign/core/Card";
 import { VStack } from "@astryxdesign/core/VStack";
 import { StackItem } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
 import { useThemeMode } from "@/components/AppProviders";
+import { renderMermaidQueued } from "@/lib/mermaid-queue";
 
 type MermaidTheme = "default" | "dark";
 
@@ -26,19 +28,18 @@ export default function MermaidDiagram({ code }: MermaidDiagramProps) {
 
     async function renderMermaid() {
       try {
-        const mermaid = (await import("mermaid")).default;
-
-        mermaid.initialize({
-          startOnLoad: false,
-          securityLevel: "strict",
+        const renderId = `mermaid-${chartId}-${theme}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+        const result = await renderMermaidQueued(renderId, code, {
           theme,
+          htmlLabels: true,
+        });
+        const sanitizedSvg = DOMPurify.sanitize(result.svg, {
+          USE_PROFILES: { svg: true, svgFilters: true },
+          ADD_TAGS: ["foreignObject"],
         });
 
-        const renderId = `mermaid-${chartId}-${theme}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-        const result = await mermaid.render(renderId, code);
-
         if (!cancelled) {
-          setSvg(result.svg);
+          setSvg(sanitizedSvg);
           setError(null);
         }
       } catch (err) {

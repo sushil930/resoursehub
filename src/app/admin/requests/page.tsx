@@ -49,7 +49,20 @@ export default function AdminRequestsPage() {
   };
 
   useEffect(() => {
-    fetchRequests();
+    let active = true;
+    (async () => {
+      try {
+        const reqs = await getAllPaperRequests();
+        if (active) setRequests(reqs as RequestRow[]);
+      } catch (error) {
+        console.error("Error fetching requests:", error);
+      } finally {
+        if (active) setLoading(false);
+      }
+    })();
+    return () => {
+      active = false;
+    };
   }, []);
 
   const handleDeleteConfirm = async () => {

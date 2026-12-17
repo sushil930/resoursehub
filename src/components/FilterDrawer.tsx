@@ -15,6 +15,8 @@ import { DEPARTMENT_OPTIONS, COURSE_TYPE_OPTIONS } from "@/lib/data";
 interface FilterDrawerProps {
   open: boolean;
   filters: FilterState;
+  departmentOptions?: string[];
+  courseTypeOptions?: string[];
   maxSemesters: number;
   yearMinLimit: number;
   yearMaxLimit: number;
@@ -36,6 +38,8 @@ const SORT_OPTIONS: FilterState["sortBy"][] = [
 export default function FilterDrawer({
   open,
   filters,
+  departmentOptions = DEPARTMENT_OPTIONS,
+  courseTypeOptions = COURSE_TYPE_OPTIONS,
   maxSemesters,
   yearMinLimit,
   yearMaxLimit,
@@ -82,7 +86,7 @@ export default function FilterDrawer({
                 placeholder="All Departments"
                 hasClear
                 hasSearch
-                options={DEPARTMENT_OPTIONS}
+                options={departmentOptions}
                 value={filters.department || null}
                 onChange={(val) =>
                   onUpdateFilter(
@@ -96,7 +100,7 @@ export default function FilterDrawer({
                 label="Course"
                 placeholder="All Courses"
                 hasClear
-                options={COURSE_TYPE_OPTIONS}
+                options={courseTypeOptions}
                 value={filters.courseType || null}
                 onChange={(val) => {
                   onUpdateFilter(

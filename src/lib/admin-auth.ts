@@ -45,7 +45,7 @@ export function getCurrentAdminEmail(): string {
   if (USE_MOCK_DATA) {
     return isMockAdminSignedIn() ? SUPER_ADMIN_EMAIL : "";
   }
-  return auth.currentUser?.email ?? "";
+  return (auth.currentUser?.email ?? "").toLowerCase().trim();
 }
 
 /**
@@ -53,20 +53,24 @@ export function getCurrentAdminEmail(): string {
  * Falls back to the hardcoded super-admin as a safety net.
  */
 export async function isAdmin(email: string): Promise<boolean> {
-  if (email === SUPER_ADMIN_EMAIL) return true;
+  const normalized = email.toLowerCase().trim();
+  if (!normalized) return false;
+  if (normalized === SUPER_ADMIN_EMAIL) return true;
 
   if (USE_MOCK_DATA) {
-    return getMockAdmins().some((a) => a.email === email.toLowerCase().trim());
+    return getMockAdmins().some(
+      (a) => a.email.toLowerCase().trim() === normalized
+    );
   }
 
   try {
-    const ref = doc(db, ADMINS_COLLECTION, email);
+    const ref = doc(db, ADMINS_COLLECTION, normalized);
     const snap = await getDoc(ref);
     return snap.exists();
   } catch (error) {
     console.error("Error checking admin status:", error);
     // Fallback: only super admin is allowed if Firestore fails
-    return email === SUPER_ADMIN_EMAIL;
+    return normalized === SUPER_ADMIN_EMAIL;
   }
 }
 
@@ -127,17 +131,20 @@ export async function addAdmin(email: string, addedBy: string): Promise<void> {
  * Remove an admin email. Cannot remove the super admin.
  */
 export async function removeAdmin(email: string): Promise<void> {
-  if (email === SUPER_ADMIN_EMAIL) {
+  const normalized = email.toLowerCase().trim();
+  if (normalized === SUPER_ADMIN_EMAIL) {
     throw new Error("Cannot remove the super admin.");
   }
 
   if (USE_MOCK_DATA) {
-    const admins = getMockAdmins().filter((a) => a.email !== email);
+    const admins = getMockAdmins().filter(
+      (a) => a.email.toLowerCase().trim() !== normalized
+    );
     writeMockStore(MOCK_STORAGE_KEYS.admins, admins);
     return;
   }
 
-  const ref = doc(db, ADMINS_COLLECTION, email);
+  const ref = doc(db, ADMINS_COLLECTION, normalized);
   await deleteDoc(ref);
 }
 

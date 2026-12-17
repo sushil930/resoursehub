@@ -1,14 +1,16 @@
 import rawMockPapers from "./mock-papers.json";
 import { AdminPaper } from "./types";
 
-export const USE_MOCK_DATA = process.env.NEXT_PUBLIC_USE_MOCK_DATA === "true";
+export const USE_MOCK_DATA =
+  process.env.NODE_ENV !== "production" &&
+  process.env.NEXT_PUBLIC_USE_MOCK_DATA === "true";
 
 export const MOCK_STORAGE_KEYS = {
   papers: "ggv_mock_papers_v1",
   contributors: "ggv_mock_contributors_v1",
   requests: "ggv_mock_requests_v1",
   admins: "ggv_mock_admins_v1",
-  adminLoggedOut: "ggv_mock_admin_logged_out",
+  adminSignedIn: "ggv_mock_admin_signed_in",
 } as const;
 
 export interface MockContributor {
@@ -143,15 +145,15 @@ export function writeMockStore<T>(key: string, value: T): void {
 }
 
 export function isMockAdminSignedIn(): boolean {
-  if (typeof window === "undefined") return false;
-  return window.sessionStorage.getItem(MOCK_STORAGE_KEYS.adminLoggedOut) !== "true";
+  if (!USE_MOCK_DATA || typeof window === "undefined") return false;
+  return window.sessionStorage.getItem(MOCK_STORAGE_KEYS.adminSignedIn) === "true";
 }
 
 export function setMockAdminSignedIn(signedIn: boolean): void {
-  if (typeof window === "undefined") return;
+  if (!USE_MOCK_DATA || typeof window === "undefined") return;
   if (signedIn) {
-    window.sessionStorage.removeItem(MOCK_STORAGE_KEYS.adminLoggedOut);
+    window.sessionStorage.setItem(MOCK_STORAGE_KEYS.adminSignedIn, "true");
   } else {
-    window.sessionStorage.setItem(MOCK_STORAGE_KEYS.adminLoggedOut, "true");
+    window.sessionStorage.removeItem(MOCK_STORAGE_KEYS.adminSignedIn);
   }
 }

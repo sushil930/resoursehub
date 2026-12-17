@@ -40,6 +40,7 @@ import {
 import { useAdminPapers } from "@/lib/admin-context";
 import { AdminPaper } from "@/lib/types";
 import { AdminPreviewDetailedView } from "@/components/AdminPreviewDetailedView";
+import { useToast } from "@/components/Toast";
 
 type SortKey = "title" | "department" | "year" | "downloads" | "addedDate" | "status";
 type PaperRow = AdminPaper & Record<string, unknown>;
@@ -71,16 +72,21 @@ export default function AdminPapersPage() {
     type: "delete" | "archive" | "bulk-delete" | "bulk-archive";
     ids: string[];
   } | null>(null);
+  const [actionLoading, setActionLoading] = useState(false);
   const [previewPaper, setPreviewPaper] = useState<AdminPaper | null>(null);
+  const { showToast } = useToast();
 
   const filteredRows = useMemo(() => {
-    const q = search.toLowerCase();
+    const q = search.toLowerCase().trim();
     return (papers as PaperRow[]).filter((p) => {
+      const title = (p.title || "").toLowerCase();
+      const department = (p.department || "").toLowerCase();
+      const courseCode = (p.courseCode || "").toLowerCase();
       const matchSearch =
         !q ||
-        p.title.toLowerCase().includes(q) ||
-        p.department.toLowerCase().includes(q) ||
-        p.courseCode.toLowerCase().includes(q);
+        title.includes(q) ||
+        department.includes(q) ||
+        courseCode.includes(q);
       const matchStatus = statusFilter === "all" || p.status === statusFilter;
       return matchSearch && matchStatus;
     });
@@ -90,14 +96,14 @@ export default function AdminPapersPage() {
     data: filteredRows,
     defaultSort: [{ sortKey: "addedDate", direction: "descending" }],
     comparators: {
-      title: (a, b) => a.title.localeCompare(b.title),
-      department: (a, b) => a.department.localeCompare(b.department),
+      title: (a, b) => (a.title || "").localeCompare(b.title || ""),
+      department: (a, b) => (a.department || "").localeCompare(b.department || ""),
       year: (a, b) =>
         (a.year ?? Number.NEGATIVE_INFINITY) - (b.year ?? Number.NEGATIVE_INFINITY),
-      downloads: (a, b) => a.downloads - b.downloads,
+      downloads: (a, b) => (a.downloads ?? 0) - (b.downloads ?? 0),
       addedDate: (a, b) =>
-        new Date(a.addedDate).getTime() - new Date(b.addedDate).getTime(),
-      status: (a, b) => a.status.localeCompare(b.status),
+        new Date(a.addedDate || 0).getTime() - new Date(b.addedDate || 0).getTime(),
+      status: (a, b) => (a.status || "").localeCompare(b.status || ""),
     },
   });
 
@@ -115,19 +121,42 @@ export default function AdminPapersPage() {
     getRowLabel: (p) => p.title,
   });
 
-  const handleModalConfirm = () => {
-    if (!modal) return;
-    if (modal.type === "delete") deletePaper(modal.ids[0]);
-    if (modal.type === "archive") archivePaper(modal.ids[0]);
-    if (modal.type === "bulk-delete") {
-      bulkDelete(modal.ids);
-      setSelectedKeys(new Set());
+  const handleModalConfirm = async () => {
+    if (!modal || actionLoading) return;
+    setActionLoading(true);
+    try {
+      if (modal.type === "delete") {
+        await deletePaper(modal.ids[0]);
+        showToast("Paper deleted", "success");
+      } else if (modal.type === "archive") {
+        await archivePaper(modal.ids[0]);
+        showToast("Paper archived", "success");
+      } else if (modal.type === "bulk-delete") {
+        await bulkDelete(modal.ids);
+        setSelectedKeys(new Set());
+        showToast(`${modal.ids.length} papers deleted`, "success");
+      } else if (modal.type === "bulk-archive") {
+        await bulkArchive(modal.ids);
+        setSelectedKeys(new Set());
+        showToast(`${modal.ids.length} papers archived`, "success");
+      }
+      setModal(null);
+    } catch (error) {
+      console.error("Failed to update paper(s):", error);
+      showToast("Operation failed. Please check permissions and try again.", "error");
+    } finally {
+      setActionLoading(false);
     }
-    if (modal.type === "bulk-archive") {
-      bulkArchive(modal.ids);
-      setSelectedKeys(new Set());
+  };
+
+  const handleRestore = async (id: string) => {
+    try {
+      await restorePaper(id);
+      showToast("Paper restored", "success");
+    } catch (error) {
+      console.error("Failed to restore paper:", error);
+      showToast("Failed to restore paper. Please try again.", "error");
     }
-    setModal(null);
   };
 
   const columns: TableColumn<PaperRow>[] = [
@@ -161,7 +190,14 @@ export default function AdminPapersPage() {
       key: "department",
       header: "Department",
       sortable: true,
-      renderCell: (p) => <Token label={p.department} size="sm" color="gray" />,
+      renderCell: (p) =>
+        p.department?.trim() ? (
+          <Token label={p.department} size="sm" color="gray" />
+        ) : (
+          <Text type="supporting" color="secondary">
+            —
+          </Text>
+        ),
     },
     {
       key: "year",
@@ -247,7 +283,7 @@ export default function AdminPapersPage() {
               variant="ghost"
               size="sm"
               icon={<Icon icon={ArrowUturnLeftIcon} size="sm" />}
-              onClick={() => restorePaper(p.id)}
+              onClick={() => handleRestore(p.id)}
             />
           )}
           <IconButton
@@ -393,6 +429,7 @@ export default function AdminPapersPage() {
         }
         actionLabel={modal?.type.includes("delete") ? "Delete" : "Archive"}
         actionVariant={modal?.type.includes("delete") ? "destructive" : "primary"}
+        isActionLoading={actionLoading}
         onAction={handleModalConfirm}
       />
 

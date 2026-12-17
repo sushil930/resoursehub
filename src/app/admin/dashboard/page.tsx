@@ -59,7 +59,9 @@ export default function AdminDashboardPage() {
 
   const deptMap: Record<string, number> = {};
   active.forEach((p) => {
-    deptMap[p.department] = (deptMap[p.department] || 0) + 1;
+    const dept = (p.department || "").trim();
+    if (!dept) return;
+    deptMap[dept] = (deptMap[dept] || 0) + 1;
   });
   const deptEntries = Object.entries(deptMap)
     .sort((a, b) => b[1] - a[1])
@@ -170,7 +172,7 @@ export default function AdminDashboardPage() {
                   <ListItem
                     key={p.id}
                     label={p.title}
-                    description={`${p.department} · ${p.addedDate}`}
+                    description={[p.department, p.addedDate].filter(Boolean).join(" · ")}
                     href={`/admin/upload?id=${p.id}`}
                     startContent={
                       <Icon icon={DocumentTextIcon} size="sm" color="secondary" />

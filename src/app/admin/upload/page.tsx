@@ -20,6 +20,7 @@ import { Badge } from "@astryxdesign/core/Badge";
 import { Token } from "@astryxdesign/core/Token";
 import { StatusDot } from "@astryxdesign/core/StatusDot";
 import { Divider } from "@astryxdesign/core/Divider";
+import { EmptyState } from "@astryxdesign/core/EmptyState";
 import { Icon } from "@astryxdesign/core/Icon";
 import {
   ArrowUpTrayIcon,
@@ -31,6 +32,9 @@ import {
   TableCellsIcon,
   TrashIcon,
 } from "@heroicons/react/24/outline";
+import { auth } from "@/lib/firebase";
+import { getCurrentAdminEmail } from "@/lib/admin-auth";
+import { USE_MOCK_DATA } from "@/lib/mock-data";
 import { useAdminPapers } from "@/lib/admin-context";
 import {
   DEPARTMENT_OPTIONS,
@@ -38,9 +42,10 @@ import {
   EXAM_TYPE_OPTIONS,
   SEMESTERS_BY_COURSE,
 } from "@/lib/data";
-import { Department, CourseType, ExamType, FileFormat } from "@/lib/types";
+import { AdminPaper, CourseType, ExamType, FileFormat } from "@/lib/types";
 import { UploadFormSkeleton } from "@/components/LoadingSkeletons";
 import { AdminPreviewDetailedView } from "@/components/AdminPreviewDetailedView";
+import { useToast } from "@/components/Toast";
 
 interface UploadPageItem {
   id: string;
@@ -49,32 +54,51 @@ interface UploadPageItem {
   status: "pending" | "extracted";
 }
 
-function UploadFormInner() {
+interface UploadFormInnerProps {
+  editId: string | null;
+  editPaper: AdminPaper | null;
+  addPaper: (paper: Omit<AdminPaper, "id">) => Promise<void>;
+  updatePaper: (id: string, updates: Partial<AdminPaper>) => Promise<void>;
+}
+
+function UploadFormInner({
+  editId,
+  editPaper,
+  addPaper,
+  updatePaper,
+}: UploadFormInnerProps) {
   const router = useRouter();
-  const params = useSearchParams();
-  const editId = params.get("id") || null;
-  const { papers, addPaper, updatePaper } = useAdminPapers();
+  const { showToast } = useToast();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const editPaper = editId ? papers.find((p) => p.id === editId) : null;
-
-  const [title, setTitle] = useState("");
-  const [subject, setSubject] = useState("");
-  const [department, setDepartment] = useState<Department | "">("");
-  const [examType, setExamType] = useState<ExamType | "">("");
-  const [courseType, setCourseType] = useState<CourseType | "">("");
-  const [courseCode, setCourseCode] = useState("");
-  const [year, setYear] = useState<number | null>(2024);
-  const [semester, setSemester] = useState(1);
-  const [fileFormat, setFileFormat] = useState<FileFormat>("PDF");
-  const [fileSize, setFileSize] = useState("");
+  const [title, setTitle] = useState(() => editPaper?.title ?? "");
+  const [subject, setSubject] = useState(() => editPaper?.subject ?? "");
+  const [department, setDepartment] = useState(() => editPaper?.department ?? "");
+  const [examType, setExamType] = useState<ExamType | "">(
+    () => editPaper?.examType ?? ""
+  );
+  const [courseType, setCourseType] = useState(() => editPaper?.courseType ?? "");
+  const [courseCode, setCourseCode] = useState(() => editPaper?.courseCode ?? "");
+  const [year, setYear] = useState<number | null>(() =>
+    editPaper ? editPaper.year : null
+  );
+  const [semester, setSemester] = useState<number | null>(() =>
+    editPaper ? editPaper.semester : 1
+  );
+  const [fileFormat] = useState<FileFormat>(
+    () => editPaper?.fileFormat ?? "PDF"
+  );
+  const [fileSize, setFileSize] = useState(() => editPaper?.fileSize ?? "");
   const [topicInput, setTopicInput] = useState("");
-  const [topics, setTopics] = useState<string[]>([]);
-  const [content, setContent] = useState("");
+  const [topics, setTopics] = useState<string[]>(() => editPaper?.topics ?? []);
+  const [content, setContent] = useState(() => editPaper?.content ?? "");
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
 
   const [selectedPages, setSelectedPages] = useState<UploadPageItem[]>([]);
+  const selectedPagesRef = useRef<UploadPageItem[]>([]);
   const [extracting, setExtracting] = useState(false);
   const [extractSuccessMsg, setExtractSuccessMsg] = useState<string | null>(null);
   const [extractError, setExtractError] = useState<string | null>(null);
@@ -83,12 +107,16 @@ function UploadFormInner() {
     (courseType ? SEMESTERS_BY_COURSE[courseType as CourseType] : 8) || 8;
 
   useEffect(() => {
+    selectedPagesRef.current = selectedPages;
+  }, [selectedPages]);
+
+  useEffect(() => {
     return () => {
-      selectedPages.forEach((p) => {
+      selectedPagesRef.current.forEach((p) => {
         if (p.previewUrl) URL.revokeObjectURL(p.previewUrl);
       });
     };
-  }, [selectedPages]);
+  }, []);
 
   const handleAddFiles = (fileList: FileList | null) => {
     if (!fileList || fileList.length === 0) return;
@@ -182,8 +210,17 @@ function UploadFormInner() {
         formData.append("files", p.file);
       });
 
+      const headers: Record<string, string> = {};
+      if (USE_MOCK_DATA) {
+        headers["X-Mock-Admin"] = "true";
+      } else if (auth.currentUser) {
+        const idToken = await auth.currentUser.getIdToken();
+        headers["Authorization"] = `Bearer ${idToken}`;
+      }
+
       const res = await fetch("/api/extract-paper", {
         method: "POST",
+        headers,
         body: formData,
       });
 
@@ -216,8 +253,8 @@ function UploadFormInner() {
         if (data.examType) setExamType(data.examType);
         if (data.courseType) setCourseType(data.courseType);
         if (data.courseCode) setCourseCode(data.courseCode);
-        if (data.year) setYear(data.year);
-        if (data.semester) setSemester(data.semester);
+        setYear(typeof data.year === "number" ? data.year : null);
+        setSemester(typeof data.semester === "number" ? data.semester : 1);
         if (Array.isArray(data.topics) && data.topics.length > 0) {
           setTopics(data.topics);
         }
@@ -225,13 +262,12 @@ function UploadFormInner() {
       }
 
       const scannedIds = new Set(pagesToScan.map((p) => p.id));
-      setSelectedPages((prev) =>
-        prev.map((p) =>
-          scannedIds.has(p.id) ? { ...p, status: "extracted" } : p
-        )
+      const updatedPages = selectedPagesRef.current.map((p) =>
+        scannedIds.has(p.id) ? { ...p, status: "extracted" as const } : p
       );
+      setSelectedPages(updatedPages);
 
-      const totalBytes = selectedPages.reduce((acc, p) => acc + p.file.size, 0);
+      const totalBytes = updatedPages.reduce((acc, p) => acc + p.file.size, 0);
       const sizeInMB = (totalBytes / (1024 * 1024)).toFixed(1);
       setFileSize(`${sizeInMB} MB`);
 
@@ -256,23 +292,6 @@ function UploadFormInner() {
     }
   };
 
-  useEffect(() => {
-    if (editPaper) {
-      setTitle(editPaper.title || "");
-      setSubject(editPaper.subject || "");
-      setDepartment(editPaper.department || "");
-      setExamType(editPaper.examType || "");
-      setCourseType(editPaper.courseType || "");
-      setCourseCode(editPaper.courseCode || "");
-      setYear(editPaper.year ?? 2024);
-      setSemester(editPaper.semester || 1);
-      setFileFormat(editPaper.fileFormat || "PDF");
-      setFileSize(editPaper.fileSize || "0 MB");
-      setTopics(editPaper.topics || []);
-      setContent(editPaper.content || "");
-    }
-  }, [editPaper]);
-
   const addTopic = () => {
     const t = topicInput.trim();
     if (t && !topics.includes(t)) {
@@ -292,18 +311,22 @@ function UploadFormInner() {
     return Object.keys(e).length === 0;
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!validate()) return;
-    const payload = {
-      title: title || "",
-      subject: subject || "",
-      department: department as Department,
-      examType: (examType || "Class Test") as ExamType,
-      courseType: (courseType || "BCA") as CourseType,
-      courseCode: courseCode || "",
-      year: year ?? 2024,
-      semester: semester || 1,
+    if (submitting || !validate()) return;
+
+    setSubmitting(true);
+    setSubmitError(null);
+
+    const payload: Omit<AdminPaper, "id"> = {
+      title: title.trim(),
+      subject: subject.trim(),
+      department: department.trim(),
+      examType: examType || "Class Test",
+      courseType: courseType.trim() || "BCA",
+      courseCode: courseCode.trim(),
+      year,
+      semester,
       fileFormat: fileFormat || "PDF",
       fileSize: fileSize || "0 MB",
       topics: topics || [],
@@ -311,16 +334,30 @@ function UploadFormInner() {
       downloads: editPaper?.downloads ?? 0,
       addedDate:
         editPaper?.addedDate ?? new Date().toISOString().split("T")[0],
-      status: editPaper?.status ?? ("active" as const),
-      uploadedBy: "admin",
+      status: editPaper?.status ?? "active",
+      uploadedBy: editPaper?.uploadedBy || getCurrentAdminEmail() || "admin",
     };
-    if (editId) {
-      updatePaper(editId, payload);
-    } else {
-      addPaper(payload);
+
+    try {
+      if (editId) {
+        await updatePaper(editId, payload);
+      } else {
+        await addPaper(payload);
+      }
+      setSaved(true);
+      showToast(editId ? "Paper changes saved" : "Paper uploaded", "success");
+      router.push("/admin/papers");
+    } catch (err) {
+      console.error("Failed to save paper:", err);
+      const message =
+        err instanceof Error
+          ? err.message
+          : "Failed to save paper. Please check permissions and try again.";
+      setSubmitError(message);
+      showToast(message, "error");
+    } finally {
+      setSubmitting(false);
     }
-    setSaved(true);
-    setTimeout(() => router.push("/admin/papers"), 800);
   };
 
   const currentYear = new Date().getFullYear();
@@ -355,6 +392,7 @@ function UploadFormInner() {
         </Text>
       </VStack>
 
+      {submitError && <Banner status="error" title={submitError} />}
       {saved && (
         <Banner status="success" title="Paper saved! Redirecting…" />
       )}
@@ -521,6 +559,7 @@ function UploadFormInner() {
                           label="Add page"
                           variant="muted"
                           padding={3}
+                          isDisabled={extracting}
                           onClick={() => fileInputRef.current?.click()}
                         >
                           <VStack
@@ -544,6 +583,7 @@ function UploadFormInner() {
                             label="Add Page"
                             variant="secondary"
                             size="sm"
+                            isDisabled={extracting}
                             icon={<Icon icon={PlusIcon} size="sm" />}
                             onClick={() => fileInputRef.current?.click()}
                           />
@@ -560,6 +600,7 @@ function UploadFormInner() {
                             label="Clear all"
                             variant="ghost"
                             size="sm"
+                            isDisabled={extracting}
                             onClick={handleClearAllPages}
                           />
                         </HStack>
@@ -674,7 +715,7 @@ function UploadFormInner() {
                     label="Department"
                     isRequired
                     value={department}
-                    onChange={(val) => setDepartment(val as Department)}
+                    onChange={setDepartment}
                     placeholder="Type or pick a department below…"
                     status={
                       errors.department
@@ -700,7 +741,7 @@ function UploadFormInner() {
                     label="Course Type"
                     value={courseType}
                     onChange={(val) => {
-                      setCourseType(val as CourseType);
+                      setCourseType(val);
                       setSemester(1);
                     }}
                     placeholder="Type or pick a course below…"
@@ -733,11 +774,13 @@ function UploadFormInner() {
 
                   <Selector
                     label="Semester"
+                    hasClear
+                    placeholder="Not set"
                     options={semesterOptions}
-                    value={String(semester)}
-                    onChange={(val) => {
-                      if (val) setSemester(parseInt(val, 10));
-                    }}
+                    value={semester !== null ? String(semester) : null}
+                    onChange={(val) =>
+                      setSemester(val ? parseInt(val, 10) : null)
+                    }
                   />
 
                   <Selector
@@ -762,6 +805,11 @@ function UploadFormInner() {
                       isLabelHidden
                       value={topicInput}
                       onChange={setTopicInput}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") {
+                          e.preventDefault();
+                        }
+                      }}
                       onEnter={addTopic}
                       placeholder="Type a topic and press Enter or Add"
                       width="100%"
@@ -791,12 +839,20 @@ function UploadFormInner() {
               <Button
                 label="Cancel"
                 variant="ghost"
+                isDisabled={submitting}
                 onClick={() => router.back()}
               />
               <Button
                 type="submit"
-                label={editId ? "Save Changes" : "Upload Paper"}
+                label={
+                  submitting
+                    ? "Saving…"
+                    : editId
+                    ? "Save Changes"
+                    : "Upload Paper"
+                }
                 variant="primary"
+                isLoading={submitting}
               />
             </HStack>
           </VStack>
@@ -830,10 +886,54 @@ function UploadFormInner() {
   );
 }
 
+function UploadFormLoader() {
+  const router = useRouter();
+  const params = useSearchParams();
+  const editId = params.get("id") || null;
+  const { papers, loading, addPaper, updatePaper } = useAdminPapers();
+
+  if (editId && loading) {
+    return <UploadFormSkeleton />;
+  }
+
+  const editPaper = editId
+    ? papers.find((p) => p.id === editId) ?? null
+    : null;
+
+  if (editId && !editPaper) {
+    return (
+      <Card padding={6} elevation="low">
+        <EmptyState
+          title="Paper not found"
+          description="The requested paper could not be found or may have been deleted."
+          icon={<Icon icon={DocumentTextIcon} size="lg" color="secondary" />}
+          actions={
+            <Button
+              label="Back to Manage Papers"
+              variant="primary"
+              onClick={() => router.push("/admin/papers")}
+            />
+          }
+        />
+      </Card>
+    );
+  }
+
+  return (
+    <UploadFormInner
+      key={editPaper ? editPaper.id : "new"}
+      editId={editId}
+      editPaper={editPaper}
+      addPaper={addPaper}
+      updatePaper={updatePaper}
+    />
+  );
+}
+
 export default function AdminUploadPage() {
   return (
     <Suspense fallback={<UploadFormSkeleton />}>
-      <UploadFormInner />
+      <UploadFormLoader />
     </Suspense>
   );
 }
