@@ -6,12 +6,12 @@ import {
   EXAM_TYPE_OPTIONS,
 } from "@/lib/data";
 
-export const maxDuration = 60; // Allow up to 60 seconds for AI vision processing
+export const maxDuration = 120; // Allow up to 120 seconds for multi-page AI vision processing
 
 const MAX_FILES_PER_REQUEST = 10;
 const MAX_FILE_BYTES = 10 * 1024 * 1024; // 10 MB per file
 const MAX_TOTAL_BYTES = 25 * 1024 * 1024; // 25 MB total per request
-const UPSTREAM_TIMEOUT_MS = 55_000;
+const UPSTREAM_TIMEOUT_MS = 110_000;
 const AUTH_TIMEOUT_MS = 10_000;
 
 const ALLOWED_MIME_TYPES = new Set([
@@ -252,6 +252,107 @@ function extractJsonObject(rawText: string): Record<string, unknown> | null {
   }
 }
 
+async function parseUpstreamJsonOutput(
+  response: Response,
+  providerLabel: string,
+  getText: (payload: unknown) => string
+): Promise<Record<string, unknown>> {
+  if (!response.ok) {
+    const errText = await response.text();
+    console.error(`${providerLabel} API error:`, response.status, errText);
+
+    let safeMessage = `${providerLabel} failed to process the uploaded pages.`;
+    if (response.status >= 400 && response.status < 500) {
+      try {
+        const parsedErr = JSON.parse(errText) as { error?: { message?: string } };
+        const providerMsg = parsedErr.error?.message?.trim();
+        if (providerMsg) {
+          safeMessage = providerMsg;
+        }
+      } catch {
+        // Keep generic message if upstream body is not JSON
+      }
+      throw new UpstreamVisionError(safeMessage, response.status);
+    }
+
+    throw new UpstreamVisionError(safeMessage, 502);
+  }
+
+  const payload = (await response.json()) as unknown;
+  const jsonResultText = getText(payload);
+  const parsed = extractJsonObject(jsonResultText);
+
+  if (!parsed) {
+    console.error(
+      `Invalid JSON returned by ${providerLabel}:`,
+      jsonResultText.slice(0, 300)
+    );
+    throw new UpstreamVisionError(
+      "AI returned malformed extraction output. Please try again.",
+      502
+    );
+  }
+
+  return parsed;
+}
+
+async function callGeminiProvider({
+  apiKey,
+  model,
+  prompt,
+  pages,
+}: {
+  apiKey: string;
+  model: string;
+  prompt: string;
+  pages: PageBuffer[];
+}): Promise<Record<string, unknown>> {
+  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+
+  const response = await fetch(endpoint, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "x-goog-api-key": apiKey,
+    },
+    body: JSON.stringify({
+      contents: [
+        {
+          parts: [
+            { text: prompt },
+            ...pages.map((page) => ({
+              inlineData: {
+                mimeType: page.mimeType,
+                data: page.base64Data,
+              },
+            })),
+          ],
+        },
+      ],
+      generationConfig: {
+        temperature: 0.2,
+        maxOutputTokens: 16384,
+        responseMimeType: "application/json",
+        ...(/^gemini-3/i.test(model)
+          ? { thinkingConfig: { thinkingLevel: "LOW" } }
+          : {}),
+      },
+    }),
+    signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
+  });
+
+  return parseUpstreamJsonOutput(response, "Gemini Vision", (payload) => {
+    const data = payload as {
+      candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+    };
+    return (
+      data.candidates?.[0]?.content?.parts
+        ?.map((part) => part.text ?? "")
+        .join("") ?? ""
+    );
+  });
+}
+
 async function callVisionProvider({
   endpoint,
   apiKey,
@@ -296,45 +397,12 @@ async function callVisionProvider({
     signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
   });
 
-  if (!response.ok) {
-    const errText = await response.text();
-    console.error("Vision API error:", response.status, errText);
-
-    let safeMessage = "AI Vision Provider failed to process the uploaded pages.";
-    if (response.status >= 400 && response.status < 500) {
-      try {
-        const parsedErr = JSON.parse(errText) as { error?: { message?: string } };
-        const providerMsg = parsedErr.error?.message?.trim();
-        if (providerMsg) {
-          safeMessage = providerMsg;
-        }
-      } catch {
-        // Keep generic message if upstream body is not JSON
-      }
-      throw new UpstreamVisionError(safeMessage, response.status);
-    }
-
-    throw new UpstreamVisionError(safeMessage, 502);
-  }
-
-  const data = (await response.json()) as {
-    choices?: Array<{ message?: { content?: string } }>;
-  };
-  const jsonResultText = data.choices?.[0]?.message?.content || "";
-  const parsed = extractJsonObject(jsonResultText);
-
-  if (!parsed) {
-    console.error(
-      "Invalid JSON returned by AI vision model:",
-      jsonResultText.slice(0, 300)
-    );
-    throw new UpstreamVisionError(
-      "AI returned malformed extraction output. Please try again.",
-      502
-    );
-  }
-
-  return parsed;
+  return parseUpstreamJsonOutput(response, "AI Vision Provider", (payload) => {
+    const data = payload as {
+      choices?: Array<{ message?: { content?: string } }>;
+    };
+    return data.choices?.[0]?.message?.content || "";
+  });
 }
 
 export async function POST(req: NextRequest) {
@@ -411,37 +479,30 @@ export async function POST(req: NextRequest) {
       })
     );
 
-    // 1. Check for Custom OpenAI-Compatible Vision API or Groq Vision API
-    const customApiKey = process.env.AI_API_KEY || process.env.OPENAI_API_KEY;
-    const groqApiKey = process.env.GROQ_API_KEY;
+    // Select AI provider (never fall back to NEXT_PUBLIC_FIREBASE_API_KEY):
+    // 1. Custom OpenAI-compatible Vision API (AI_API_KEY / OPENAI_API_KEY)
+    // 2. Google Gemini API (GEMINI_API_KEY) - native multi-page images + PDF
+    // 3. Groq Vision API (GROQ_API_KEY)
+    const customApiKey =
+      process.env.AI_API_KEY?.trim() || process.env.OPENAI_API_KEY?.trim() || "";
+    const geminiApiKey = process.env.GEMINI_API_KEY?.trim() || "";
+    const groqApiKey = process.env.GROQ_API_KEY?.trim() || "";
 
-    const aiApiKey = customApiKey || groqApiKey;
-    const aiBaseUrl = customApiKey
-      ? process.env.AI_BASE_URL ||
-        process.env.OPENAI_BASE_URL ||
-        "https://api.openai.com/v1"
-      : process.env.GROQ_BASE_URL || "https://api.groq.com/openai/v1";
-    const aiModel = customApiKey
-      ? process.env.AI_MODEL || process.env.OPENAI_MODEL || "qwen-vl-max"
-      : process.env.GROQ_MODEL || "qwen/qwen3.8-27b";
+    const useCustom = Boolean(customApiKey);
+    const useGemini = !useCustom && Boolean(geminiApiKey);
+    const useGroq = !useCustom && !useGemini && Boolean(groqApiKey);
 
-    if (!aiApiKey) {
+    if (!useCustom && !useGemini && !useGroq) {
       return NextResponse.json(
         {
           error:
-            "No AI Provider API key configured. Please set GROQ_API_KEY or AI_API_KEY in server environment variables.",
+            "No AI Provider API key configured. Please set GEMINI_API_KEY, AI_API_KEY, or GROQ_API_KEY in server environment variables.",
         },
         { status: 500 }
       );
     }
 
-    const baseUrl = aiBaseUrl.replace(/\/+$/, "");
-    const endpoint = baseUrl.endsWith("/chat/completions")
-      ? baseUrl
-      : `${baseUrl}/chat/completions`;
-    const isGroq = !customApiKey || baseUrl.includes("api.groq.com");
-
-    if (isGroq) {
+    if (useGroq) {
       const unsupportedPdf = pageBuffers.find(
         (page) => !ALLOWED_GROQ_IMAGE_TYPES.has(page.mimeType)
       );
@@ -455,9 +516,24 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    // Groq Qwen3.8 accepts up to 3 images per request; Llama 4 Scout accepts up to 5.
-    const batchSize = isGroq
-      ? aiModel.includes("qwen3.8")
+    const geminiModel = process.env.GEMINI_MODEL?.trim() || "gemini-3-flash-preview";
+    const baseUrl = (
+      useCustom
+        ? process.env.AI_BASE_URL ||
+          process.env.OPENAI_BASE_URL ||
+          "https://api.openai.com/v1"
+        : process.env.GROQ_BASE_URL || "https://api.groq.com/openai/v1"
+    ).replace(/\/+$/, "");
+    const endpoint = baseUrl.endsWith("/chat/completions")
+      ? baseUrl
+      : `${baseUrl}/chat/completions`;
+    const visionModel = useCustom
+      ? process.env.AI_MODEL || process.env.OPENAI_MODEL || "qwen-vl-max"
+      : process.env.GROQ_MODEL || "qwen/qwen3.8-27b";
+
+    // Gemini handles all pages (images & PDFs) together; Groq batches per model limits.
+    const batchSize = useGroq
+      ? visionModel.includes("qwen3.8")
         ? 3
         : 5
       : pageBuffers.length;
@@ -477,14 +553,21 @@ export async function POST(req: NextRequest) {
           ? EXTRACTION_SYSTEM_PROMPT
           : APPEND_PAGE_SYSTEM_PROMPT;
 
-      const batchResult = await callVisionProvider({
-        endpoint,
-        apiKey: aiApiKey,
-        model: aiModel,
-        isGroq,
-        prompt: batchPrompt,
-        pages: pageBatches[idx],
-      });
+      const batchResult = useGemini
+        ? await callGeminiProvider({
+            apiKey: geminiApiKey,
+            model: geminiModel,
+            prompt: batchPrompt,
+            pages: pageBatches[idx],
+          })
+        : await callVisionProvider({
+            endpoint,
+            apiKey: useCustom ? customApiKey : groqApiKey,
+            model: visionModel,
+            isGroq: useGroq,
+            prompt: batchPrompt,
+            pages: pageBatches[idx],
+          });
 
       if (idx === 0) {
         primaryParsed = batchResult;
