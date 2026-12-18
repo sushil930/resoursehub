@@ -7,11 +7,11 @@ import { StackItem } from "@astryxdesign/core/Stack";
 import { Card } from "@astryxdesign/core/Card";
 import { Heading } from "@astryxdesign/core/Heading";
 import { Text } from "@astryxdesign/core/Text";
+import { Code } from "@astryxdesign/core/Code";
 import { Button } from "@astryxdesign/core/Button";
 import { IconButton } from "@astryxdesign/core/IconButton";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { ToggleButton, ToggleButtonGroup } from "@astryxdesign/core/ToggleButton";
-import { Token } from "@astryxdesign/core/Token";
 import { StatusDot } from "@astryxdesign/core/StatusDot";
 import { EmptyState } from "@astryxdesign/core/EmptyState";
 import {
@@ -169,19 +169,16 @@ export default function AdminPapersPage() {
           <Text weight="semibold" maxLines={1}>
             {p.title}
           </Text>
-          <HStack gap={1.5} vAlign="center" wrap="wrap">
+          <HStack gap={2} vAlign="center" wrap="wrap">
             {p.examType && (
-              <Token
-                label={p.examType}
-                size="sm"
-                color={p.examType === "End Semester" ? "blue" : "default"}
-              />
-            )}
-            {p.courseCode && (
-              <Text type="supporting" color="secondary">
-                {p.courseCode}
+              <Text
+                type="supporting"
+                color={p.examType === "End Semester" ? "accent" : "secondary"}
+              >
+                {p.examType}
               </Text>
             )}
+            {p.courseCode && <Code color="secondary">{p.courseCode}</Code>}
           </HStack>
         </VStack>
       ),
@@ -190,14 +187,11 @@ export default function AdminPapersPage() {
       key: "department",
       header: "Department",
       sortable: true,
-      renderCell: (p) =>
-        p.department?.trim() ? (
-          <Token label={p.department} size="sm" color="gray" />
-        ) : (
-          <Text type="supporting" color="secondary">
-            —
-          </Text>
-        ),
+      renderCell: (p) => (
+        <Text type="supporting" color="secondary">
+          {p.department?.trim() || "—"}
+        </Text>
+      ),
     },
     {
       key: "year",
@@ -331,7 +325,7 @@ export default function AdminPapersPage() {
                 hasClear
                 value={search}
                 onChange={setSearch}
-                placeholder="Search title, department, or code…"
+                placeholder="Search title, department, or code"
               />
             </StackItem>
 

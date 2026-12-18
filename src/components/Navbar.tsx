@@ -22,15 +22,9 @@ import { useThemeMode } from "@/components/AppProviders";
 interface NavbarProps {
   search?: string;
   onSearchChange?: (value: string) => void;
-  darkMode?: boolean;
-  onToggleDark?: () => void;
 }
 
-export default function Navbar({
-  search,
-  onSearchChange,
-  onToggleDark,
-}: NavbarProps) {
+export default function Navbar({ search, onSearchChange }: NavbarProps) {
   const pathname = usePathname();
   const router = useRouter();
   const { isDark, toggleMode } = useThemeMode();
@@ -78,11 +72,7 @@ export default function Navbar({
   };
 
   const handleToggleTheme = () => {
-    if (onToggleDark) {
-      onToggleDark();
-    } else {
-      toggleMode();
-    }
+    toggleMode();
   };
 
   return (
@@ -111,7 +101,7 @@ export default function Navbar({
         </>
       }
       centerContent={
-        <HStack gap={1.5} vAlign="center" className="w-full max-w-md">
+        <HStack gap={1.5} vAlign="center" width="100%" maxWidth={440}>
           <StackItem size="fill" ref={searchWrapperRef}>
             <TextInput
               type="search"
@@ -124,7 +114,7 @@ export default function Navbar({
               onEnter={handleEnter}
               startIcon={MagnifyingGlassIcon}
               hasClear
-              placeholder="Search subject, department, year or topic…"
+              placeholder="Search papers, codes, or topics"
             />
           </StackItem>
           <Kbd keys="/" className="hidden sm:inline-flex" />

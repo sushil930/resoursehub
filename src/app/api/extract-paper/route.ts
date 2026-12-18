@@ -148,11 +148,37 @@ async function authorizeAdminRequest(
   return { ok: true, identity: email };
 }
 
-const EXTRACTION_SYSTEM_PROMPT = `You are extracting structured data from a university question paper image or document (which may consist of one or multiple sequential pages: Page 1, Page 2, etc.).
+const DIGITIZATION_FORMAT_RULES = `You are an expert document digitization and Markdown formatting assistant. I have uploaded images of a multi-page examination question paper. Your task is to analyze all images sequentially and generate a single, cleanly formatted Markdown (.md) document that faithfully reproduces the content, order, and visual layout of the original paper.
 
-You MUST return ONLY a valid JSON object matching this exact schema:
+Follow these strict instructions:
+
+1. Sequential Processing & Completeness:
+   - Process all uploaded images in exact sequential order from the first page to the last page.
+   - Transcribe every word verbatim, preserving the exact numbering, punctuation, and wording.
+   - If the paper is bilingual (e.g., English and Hindi), include both languages in the exact order and pairing shown on the paper.
+
+2. Layout & Formatting Rules:
+   - Header Block: Preserve the original alignment of top-level metadata (e.g., use <div align="right"> for institution names, <div align="center"> for exam titles and section headers, and &emsp; spacing for inline fields like Course Code, Course Name, Time, Marks, and Pass Marks).
+   - Instructions: Format the instructions block using italics and bullet points, bolding key totals or highlights just as they appear in the original.
+   - Multiple Choice Questions (MCQs): Preserve the option layout (e.g., 2x2 grid or single-line row) using &emsp; spacing between options so it mirrors the printed paper.
+   - Metadata Tags: Keep all tags such as [CO-1, BTL-2, Marks-2] bolded and positioned alongside their corresponding questions.
+   - Alternative Choices: Center all (or) / (OR) dividers between choice questions using <div align="center">(or)</div>.
+   - Mathematical Notation: Format mathematical variables, equations, or symbols using LaTeX syntax (e.g., $k=3$).
+   - Visual Separation: Use horizontal rules (---) to cleanly separate major sections and individual questions.
+
+3. Exclusions (Do NOT Include):
+   - Do NOT include page numbers or page footers (e.g., "Page 1 of 4").
+   - Ignore physical artifacts such as staples, background surfaces, shadows, or handwritten smudges.
+
+4. Output Requirement:
+   - Do not summarize, paraphrase, or solve the questions—only transcribe and format them accurately.`;
+
+const EXTRACTION_SYSTEM_PROMPT = `${DIGITIZATION_FORMAT_RULES}
+
+Return ONLY a valid JSON object matching this exact schema (with the formatted Markdown inside "content" and a logical filename in "filename", e.g., <subject_name>_exam_<year>.md). Do not include markdown code fences (like \`\`\`json) around the JSON object:
 
 {
+  "filename": "<subject_name>_exam_<year>.md",
   "title": "Subject Name Exam Type Year",
   "subject": "Subject Name",
   "department": "One of: ${DEPARTMENT_OPTIONS.join(", ")}",
@@ -162,37 +188,32 @@ You MUST return ONLY a valid JSON object matching this exact schema:
   "year": 2024,
   "semester": 1,
   "topics": ["Topic 1", "Topic 2", "Topic 3"],
-  "content": "> **Time:** 3 Hours · **Max Marks:** 70\\n\\n## Instructions\\n\\n- instruction text\\n\\n## Section A (2 × 10 = 20 marks)\\n\\n### Q1(A) (2 marks)\\nFull question text.\\n\\n| Process | Arrival Time | Burst Time | Priority |\\n| --- | --- | --- | --- |\\n| P1 | 0 | 5 | 2 |\\n| P2 | 1 | 3 | 1 |\\n\\n## Section B (10 × 5 = 50 marks)\\n\\n### Q2 (10 marks)\\nFull question text."
+  "content": "<formatted Markdown following all rules above>"
 }
 
-Rules:
-1. "title": Create a descriptive title e.g. "Discrete Mathematics Class Test 1".
-2. "subject": Subject name printed on paper.
-3. "department": Must be one of ${DEPARTMENT_OPTIONS.map((d) => `"${d}"`).join(", ")}, or empty string if unknown.
-4. "examType": Must be strictly "Class Test" or "End Semester".
-5. "courseType": Must be one of ${COURSE_TYPE_OPTIONS.map((c) => `"${c}"`).join(", ")}, or empty string if unknown.
-6. "courseCode": Exact course code if visible, otherwise empty string.
-7. "year": Integer year if visible (e.g. 2024), otherwise null.
-8. "semester": Integer semester number (1 to 10) if visible, otherwise null.
-9. "topics": Array of 3 to 8 keyword strings related to the paper content/questions.
-10. "content": Complete Markdown transcription of the question paper combining ALL pages in sequential order. Do NOT repeat the top \`# Subject\` or \`**Course:**/**Semester:**/**Year:**/**Course Code:**/**Exam Type:**\` lines; if Time or Max Marks are printed, start with a single blockquote line \`> **Time:** <time> · **Max Marks:** <marks>\`. Use \`## Instructions\`, clean \`## Section ...\` headings, and uniform \`### Q1\` / \`### Q1(A) (2 marks)\` headings (no \`Q.1.\` or \`Q 1.\`, and do not repeat the question number inside the body). Always format sub-questions (\`1. **(a)** ...\`) and MCQ options (\`- **a)** ...\`) as real Markdown lists, wrap inline code/expressions in backticks, and use fenced code blocks for code/mermaid diagrams.
-11. "tables": ALWAYS format all tabular data, truth tables, state transition matrices, process schedules, comparison questions, or schemas into standard GitHub Flavored Markdown (GFM) tables using \`| Col 1 | Col 2 |\` and \`| --- | --- |\`.
-12. Return ONLY the raw JSON object. Do not include markdown code fences (like \`\`\`json).`;
+Metadata field rules:
+- "filename": Logical Markdown filename based on the subject and exam year (e.g. "data_structures_exam_2024.md").
+- "title": Descriptive title, e.g. "Discrete Mathematics Class Test 1".
+- "subject": Subject name printed on the paper.
+- "department": Must be one of ${DEPARTMENT_OPTIONS.map((d) => `"${d}"`).join(", ")}, or empty string if unknown.
+- "examType": Must be strictly "Class Test" or "End Semester".
+- "courseType": Must be one of ${COURSE_TYPE_OPTIONS.map((c) => `"${c}"`).join(", ")}, or empty string if unknown.
+- "courseCode": Exact course code if visible, otherwise empty string.
+- "year": Integer year if visible (e.g. 2024), otherwise null.
+- "semester": Integer semester number (1 to 10) if visible, otherwise null.
+- "topics": Array of 3 to 8 keyword strings related to the paper content/questions.
+- "content": The complete formatted Markdown transcription following every instruction in Sections 1–4 above.`;
 
-const APPEND_PAGE_SYSTEM_PROMPT = `You are transcribing questions and sections from an ADDITIONAL page (e.g. Page 2, Page 3, back page) of an ongoing university question paper transcription.
+const APPEND_PAGE_SYSTEM_PROMPT = `${DIGITIZATION_FORMAT_RULES}
 
-You MUST return ONLY a valid JSON object matching this exact schema:
+You are transcribing ONLY the additional page(s) provided (continuation pages of an already started question paper). DO NOT repeat the top institution/exam header block from Page 1 unless a new section header appears on this page.
+
+Return ONLY a valid JSON object matching this exact schema (without markdown code fences around the JSON object):
 
 {
   "topics": ["Topic A", "Topic B"],
-  "content": "## Section B\\n\\n### Q3\\nQuestion text...\\n\\n| Variable | Type | Value |\\n| --- | --- | --- |\\n| x | int | 10 |\\n\\n### Q4\\nQuestion text..."
-}
-
-Rules:
-1. "content": Transcribe ONLY the sections, question numbers, instructions, marks, and code/diagram descriptions appearing on this added page in clean Markdown with uniform \`### Q1\` / \`### Q1 (5 marks)\` headings (no \`Q.1.\` or repeated numbers in the body). Format sub-questions and MCQ options as real Markdown lists (\`- **a)** ...\`). DO NOT repeat the top main exam header/title block.
-2. "tables": Format all tabular data, matrices, truth tables, and process schedules into standard Markdown tables using \`| Col 1 | Col 2 |\` and \`| --- | --- |\`.
-3. "topics": Array of 2 to 6 keyword topics found on this specific page.
-4. Return ONLY the raw JSON object without markdown code fences.`;
+  "content": "<formatted Markdown for the added page(s) following all formatting rules above>"
+}`;
 
 export async function POST(req: NextRequest) {
   try {
@@ -272,117 +293,75 @@ export async function POST(req: NextRequest) {
     );
 
     // 1. Check for Custom OpenAI-Compatible Vision API (Qwen, DeepSeek, GLM, OpenRouter, SiliconFlow, OpenAI, etc.)
-    const aiApiKey = process.env.AI_API_KEY || process.env.OPENAI_API_KEY;
-    const aiBaseUrl =
-      process.env.AI_BASE_URL ||
-      process.env.OPENAI_BASE_URL ||
-      "https://api.openai.com/v1";
-    const aiModel =
-      process.env.AI_MODEL || process.env.OPENAI_MODEL || "qwen-vl-max";
+    const customApiKey = process.env.AI_API_KEY || process.env.OPENAI_API_KEY;
+    const groqApiKey = process.env.GROQ_API_KEY;
 
-    // 2. Check for Gemini API Key (never fall back to public Firebase API keys)
-    const geminiApiKey = process.env.GEMINI_API_KEY;
+    const aiApiKey = customApiKey || groqApiKey;
+    const aiBaseUrl = customApiKey
+      ? process.env.AI_BASE_URL ||
+        process.env.OPENAI_BASE_URL ||
+        "https://api.openai.com/v1"
+      : "https://api.groq.com/openai/v1";
+    const aiModel = customApiKey
+      ? process.env.AI_MODEL || process.env.OPENAI_MODEL || "qwen-vl-max"
+      : process.env.GROQ_MODEL || "meta-llama/llama-4-scout-17b-16e-instruct";
 
-    let jsonResultText = "";
-
-    if (aiApiKey) {
-      const baseUrl = aiBaseUrl.replace(/\/+$/, "");
-      const endpoint = baseUrl.endsWith("/chat/completions")
-        ? baseUrl
-        : `${baseUrl}/chat/completions`;
-
-      const imageContents = pageBuffers.map((page) => ({
-        type: "image_url",
-        image_url: {
-          url: `data:${page.mimeType};base64,${page.base64Data}`,
-        },
-      }));
-
-      const requestBody: Record<string, unknown> = {
-        model: aiModel,
-        messages: [
-          {
-            role: "user",
-            content: [{ type: "text", text: systemPrompt }, ...imageContents],
-          },
-        ],
-        max_tokens: 4096,
-      };
-
-      const response = await fetch(endpoint, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${aiApiKey}`,
-        },
-        body: JSON.stringify(requestBody),
-        signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
-      });
-
-      if (!response.ok) {
-        const errText = await response.text();
-        console.error("OpenAI-Compatible Vision API error:", response.status, errText);
-        return NextResponse.json(
-          { error: "AI Vision Provider failed to process the uploaded pages." },
-          { status: response.status >= 500 ? 502 : 400 }
-        );
-      }
-
-      const data = (await response.json()) as {
-        choices?: Array<{ message?: { content?: string } }>;
-      };
-      jsonResultText = data.choices?.[0]?.message?.content || "";
-    } else if (geminiApiKey) {
-      const modelName = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:generateContent`;
-
-      const parts = [
-        { text: systemPrompt },
-        ...pageBuffers.map((page) => ({
-          inlineData: {
-            mimeType: page.mimeType,
-            data: page.base64Data,
-          },
-        })),
-      ];
-
-      const response = await fetch(url, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-goog-api-key": geminiApiKey,
-        },
-        body: JSON.stringify({
-          contents: [{ parts }],
-          generationConfig: {
-            responseMimeType: "application/json",
-          },
-        }),
-        signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
-      });
-
-      if (!response.ok) {
-        const errText = await response.text();
-        console.error("Gemini API error:", response.status, errText);
-        return NextResponse.json(
-          { error: "Gemini Vision API failed to process the uploaded pages." },
-          { status: response.status >= 500 ? 502 : 400 }
-        );
-      }
-
-      const data = (await response.json()) as {
-        candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
-      };
-      jsonResultText = data.candidates?.[0]?.content?.parts?.[0]?.text || "";
-    } else {
+    if (!aiApiKey) {
       return NextResponse.json(
         {
           error:
-            "No AI Provider API key configured. Please set AI_API_KEY or GEMINI_API_KEY in server environment variables.",
+            "No AI Provider API key configured. Please set GROQ_API_KEY or AI_API_KEY in server environment variables.",
         },
         { status: 500 }
       );
     }
+
+    const baseUrl = aiBaseUrl.replace(/\/+$/, "");
+    const endpoint = baseUrl.endsWith("/chat/completions")
+      ? baseUrl
+      : `${baseUrl}/chat/completions`;
+
+    const imageContents = pageBuffers.map((page) => ({
+      type: "image_url",
+      image_url: {
+        url: `data:${page.mimeType};base64,${page.base64Data}`,
+      },
+    }));
+
+    const requestBody: Record<string, unknown> = {
+      model: aiModel,
+      messages: [
+        {
+          role: "user",
+          content: [{ type: "text", text: systemPrompt }, ...imageContents],
+        },
+      ],
+      max_tokens: 4096,
+    };
+
+    const response = await fetch(endpoint, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${aiApiKey}`,
+      },
+      body: JSON.stringify(requestBody),
+      signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
+    });
+
+    if (!response.ok) {
+      const errText = await response.text();
+      console.error("Vision API error:", response.status, errText);
+      return NextResponse.json(
+        { error: "AI Vision Provider failed to process the uploaded pages." },
+        { status: response.status >= 500 ? 502 : 400 }
+      );
+    }
+
+    const data = (await response.json()) as {
+      choices?: Array<{ message?: { content?: string } }>;
+    };
+    const jsonResultText = data.choices?.[0]?.message?.content || "";
 
     // Extract JSON object safely from response text
     let cleanJson = jsonResultText.trim();

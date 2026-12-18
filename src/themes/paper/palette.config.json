@@ -1,0 +1,104 @@
+{
+  "recipe": "astryx-oklch-v2",
+  "vibrancy": 14,
+  "neutralProfile": "neutral-v1",
+  "modeStrategy": "light-and-dark",
+  "stops": [
+    0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90,
+    95, 100
+  ],
+  "families": [
+    {
+      "id": "neutral",
+      "name": "Warm Paper Neutral",
+      "seed": "#79736a",
+      "anchors": [
+        {
+          "mode": "light",
+          "stop": 15,
+          "color": "#1f1b16",
+          "policy": "exact"
+        },
+        {
+          "mode": "light",
+          "stop": 40,
+          "color": "#5e554a",
+          "policy": "exact"
+        },
+        {
+          "mode": "light",
+          "stop": 55,
+          "color": "#7b7266",
+          "policy": "exact"
+        },
+        {
+          "mode": "light",
+          "stop": 90,
+          "color": "#e8e2d7",
+          "policy": "exact"
+        },
+        {
+          "mode": "light",
+          "stop": 95,
+          "color": "#f7f4ee",
+          "policy": "exact"
+        },
+        {
+          "mode": "dark",
+          "stop": 5,
+          "color": "#161513",
+          "policy": "exact"
+        },
+        {
+          "mode": "dark",
+          "stop": 10,
+          "color": "#1c1a18",
+          "policy": "exact"
+        },
+        {
+          "mode": "dark",
+          "stop": 15,
+          "color": "#23211d",
+          "policy": "exact"
+        },
+        {
+          "mode": "dark",
+          "stop": 25,
+          "color": "#2f2c27",
+          "policy": "exact"
+        },
+        {
+          "mode": "dark",
+          "stop": 70,
+          "color": "#aaa398",
+          "policy": "exact"
+        },
+        {
+          "mode": "dark",
+          "stop": 95,
+          "color": "#efe9de",
+          "policy": "exact"
+        }
+      ]
+    },
+    {
+      "id": "ink",
+      "name": "Academic Ink",
+      "seed": "#2c4e7c",
+      "anchors": [
+        {
+          "mode": "light",
+          "stop": 35,
+          "color": "#25436b",
+          "policy": "exact"
+        },
+        {
+          "mode": "dark",
+          "stop": 75,
+          "color": "#9ab7de",
+          "policy": "exact"
+        }
+      ]
+    }
+  ]
+}

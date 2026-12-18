@@ -139,7 +139,7 @@ export default function AdminSettingsPage() {
                 </StackItem>
                 <Button
                   type="submit"
-                  label={adding ? "Adding…" : "Add Admin"}
+                  label={adding ? "Adding" : "Add Admin"}
                   variant="primary"
                   isLoading={adding}
                   icon={<Icon icon={PlusIcon} size="sm" />}
@@ -165,10 +165,12 @@ export default function AdminSettingsPage() {
               {[1, 2].map((i) => (
                 <HStack key={i} gap={3} vAlign="center">
                   <Skeleton width={32} height={32} radius="rounded" index={i} />
-                  <VStack gap={1} className="flex-1">
-                    <Skeleton width={180} height={14} radius={2} index={i} />
-                    <Skeleton width={110} height={12} radius={2} index={i} />
-                  </VStack>
+                  <StackItem size="fill">
+                    <VStack gap={1}>
+                      <Skeleton width={180} height={14} radius={2} index={i} />
+                      <Skeleton width={110} height={12} radius={2} index={i} />
+                    </VStack>
+                  </StackItem>
                 </HStack>
               ))}
             </VStack>
@@ -200,7 +202,7 @@ export default function AdminSettingsPage() {
                     endContent={
                       isSuperAdmin && !isSuper ? (
                         <Button
-                          label={isRemoving ? "Removing…" : "Remove"}
+                          label={isRemoving ? "Removing" : "Remove"}
                           variant="ghost"
                           size="sm"
                           isLoading={isRemoving}

@@ -8,7 +8,6 @@ import { Heading } from "@astryxdesign/core/Heading";
 import { Text } from "@astryxdesign/core/Text";
 import { Button } from "@astryxdesign/core/Button";
 import { IconButton } from "@astryxdesign/core/IconButton";
-import { Token } from "@astryxdesign/core/Token";
 import { StatusDot } from "@astryxdesign/core/StatusDot";
 import { Table, type TableColumn } from "@astryxdesign/core/Table";
 import { EmptyState } from "@astryxdesign/core/EmptyState";
@@ -134,11 +133,12 @@ export default function AdminRequestsPage() {
       key: "examType",
       header: "Type",
       renderCell: (r) => (
-        <Token
-          label={r.examType}
-          size="sm"
-          color={r.examType === "End Semester" ? "blue" : "default"}
-        />
+        <Text
+          type="supporting"
+          color={r.examType === "End Semester" ? "accent" : "secondary"}
+        >
+          {r.examType}
+        </Text>
       ),
     },
     {
@@ -220,7 +220,7 @@ export default function AdminRequestsPage() {
           hasHover
           emptyState={
             <EmptyState
-              title={loading ? "Loading requests…" : "No paper requests found"}
+              title={loading ? "Loading requests" : "No paper requests found"}
               description={
                 loading
                   ? "Fetching student paper requests."

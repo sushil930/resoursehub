@@ -1,0 +1,310 @@
+{
+  "schemaVersion": 1,
+  "recipe": "astryx-oklch-v2",
+  "generatorVersion": "palette-generator-v1",
+  "candidateFormatVersion": "palette-typescript-v1",
+  "candidateSha256": "ef2f4168291b0537f7cd3d8538d772a23254fdf7639de3fceb1c0dbd7ffba619",
+  "request": {
+    "recipe": "astryx-oklch-v2",
+    "vibrancy": 14,
+    "neutralProfile": "neutral-v1",
+    "modeStrategy": "light-and-dark",
+    "stops": [
+      0,
+      5,
+      10,
+      15,
+      20,
+      25,
+      30,
+      35,
+      40,
+      45,
+      50,
+      55,
+      60,
+      65,
+      70,
+      75,
+      80,
+      85,
+      90,
+      95,
+      100
+    ],
+    "families": [
+      {
+        "id": "neutral",
+        "name": "Warm Paper Neutral",
+        "seed": "#79736a",
+        "kind": "chromatic",
+        "anchors": [
+          {
+            "mode": "light",
+            "stop": 15,
+            "color": "#1f1b16",
+            "policy": "exact"
+          },
+          {
+            "mode": "light",
+            "stop": 40,
+            "color": "#5e554a",
+            "policy": "exact"
+          },
+          {
+            "mode": "light",
+            "stop": 55,
+            "color": "#7b7266",
+            "policy": "exact"
+          },
+          {
+            "mode": "light",
+            "stop": 90,
+            "color": "#e8e2d7",
+            "policy": "exact"
+          },
+          {
+            "mode": "light",
+            "stop": 95,
+            "color": "#f7f4ee",
+            "policy": "exact"
+          },
+          {
+            "mode": "dark",
+            "stop": 5,
+            "color": "#161513",
+            "policy": "exact"
+          },
+          {
+            "mode": "dark",
+            "stop": 10,
+            "color": "#1c1a18",
+            "policy": "exact"
+          },
+          {
+            "mode": "dark",
+            "stop": 15,
+            "color": "#23211d",
+            "policy": "exact"
+          },
+          {
+            "mode": "dark",
+            "stop": 25,
+            "color": "#2f2c27",
+            "policy": "exact"
+          },
+          {
+            "mode": "dark",
+            "stop": 70,
+            "color": "#aaa398",
+            "policy": "exact"
+          },
+          {
+            "mode": "dark",
+            "stop": 95,
+            "color": "#efe9de",
+            "policy": "exact"
+          }
+        ]
+      },
+      {
+        "id": "ink",
+        "name": "Academic Ink",
+        "seed": "#2c4e7c",
+        "kind": "chromatic",
+        "anchors": [
+          {
+            "mode": "light",
+            "stop": 35,
+            "color": "#25436b",
+            "policy": "exact"
+          },
+          {
+            "mode": "dark",
+            "stop": 75,
+            "color": "#9ab7de",
+            "policy": "exact"
+          }
+        ]
+      }
+    ]
+  },
+  "diagnostics": {
+    "families": {
+      "neutral": {
+        "light": {
+          "monotonic": true,
+          "minimumAdjacentDeltaE": 2.650731000444132,
+          "maximumAdjacentDeltaE": 16.55983041469622,
+          "maximumHueDrift": 11.343411188315144,
+          "hueIdentityRisk": null,
+          "gamutMappedStops": [],
+          "anchors": [
+            {
+              "mode": "light",
+              "stop": 15,
+              "color": "#1f1b16",
+              "policy": "exact",
+              "generatedColor": "#1f1b16",
+              "deltaE": 0
+            },
+            {
+              "mode": "light",
+              "stop": 40,
+              "color": "#5e554a",
+              "policy": "exact",
+              "generatedColor": "#5e554a",
+              "deltaE": 0
+            },
+            {
+              "mode": "light",
+              "stop": 55,
+              "color": "#7b7266",
+              "policy": "exact",
+              "generatedColor": "#7b7266",
+              "deltaE": 0
+            },
+            {
+              "mode": "light",
+              "stop": 90,
+              "color": "#e8e2d7",
+              "policy": "exact",
+              "generatedColor": "#e8e2d7",
+              "deltaE": 0
+            },
+            {
+              "mode": "light",
+              "stop": 95,
+              "color": "#f7f4ee",
+              "policy": "exact",
+              "generatedColor": "#f7f4ee",
+              "deltaE": 0
+            }
+          ]
+        },
+        "dark": {
+          "monotonic": true,
+          "minimumAdjacentDeltaE": 2.1988233548674088,
+          "maximumAdjacentDeltaE": 19.613740795250227,
+          "maximumHueDrift": 6.7546628231332875,
+          "hueIdentityRisk": null,
+          "gamutMappedStops": [],
+          "anchors": [
+            {
+              "mode": "dark",
+              "stop": 5,
+              "color": "#161513",
+              "policy": "exact",
+              "generatedColor": "#161513",
+              "deltaE": 0
+            },
+            {
+              "mode": "dark",
+              "stop": 10,
+              "color": "#1c1a18",
+              "policy": "exact",
+              "generatedColor": "#1c1a18",
+              "deltaE": 0
+            },
+            {
+              "mode": "dark",
+              "stop": 15,
+              "color": "#23211d",
+              "policy": "exact",
+              "generatedColor": "#23211d",
+              "deltaE": 0
+            },
+            {
+              "mode": "dark",
+              "stop": 25,
+              "color": "#2f2c27",
+              "policy": "exact",
+              "generatedColor": "#2f2c27",
+              "deltaE": 0
+            },
+            {
+              "mode": "dark",
+              "stop": 70,
+              "color": "#aaa398",
+              "policy": "exact",
+              "generatedColor": "#aaa398",
+              "deltaE": 0
+            },
+            {
+              "mode": "dark",
+              "stop": 95,
+              "color": "#efe9de",
+              "policy": "exact",
+              "generatedColor": "#efe9de",
+              "deltaE": 0
+            }
+          ]
+        }
+      },
+      "ink": {
+        "light": {
+          "monotonic": true,
+          "minimumAdjacentDeltaE": 2.7405658901598415,
+          "maximumAdjacentDeltaE": 17.88930396437638,
+          "maximumHueDrift": 2.762121393479447,
+          "hueIdentityRisk": null,
+          "gamutMappedStops": [],
+          "anchors": [
+            {
+              "mode": "light",
+              "stop": 35,
+              "color": "#25436b",
+              "policy": "exact",
+              "generatedColor": "#25436b",
+              "deltaE": 0
+            }
+          ]
+        },
+        "dark": {
+          "monotonic": true,
+          "minimumAdjacentDeltaE": 3.9245684848878986,
+          "maximumAdjacentDeltaE": 17.75146525710375,
+          "maximumHueDrift": 1.578705187773494,
+          "hueIdentityRisk": null,
+          "gamutMappedStops": [],
+          "anchors": [
+            {
+              "mode": "dark",
+              "stop": 75,
+              "color": "#9ab7de",
+              "policy": "exact",
+              "generatedColor": "#9ab7de",
+              "deltaE": 0
+            }
+          ]
+        }
+      }
+    },
+    "coordination": [
+      {
+        "mode": "light",
+        "stop": 50,
+        "closestFamilies": [
+          "Warm Paper Neutral",
+          "Academic Ink"
+        ],
+        "minimumFamilyDeltaE": 10.642625775831952,
+        "strongestFamily": "Academic Ink",
+        "weakestFamily": "Warm Paper Neutral",
+        "chromaRatio": 1.7280006561239547
+      },
+      {
+        "mode": "dark",
+        "stop": 50,
+        "closestFamilies": [
+          "Warm Paper Neutral",
+          "Academic Ink"
+        ],
+        "minimumFamilyDeltaE": 7.628522212390488,
+        "strongestFamily": "Academic Ink",
+        "weakestFamily": "Warm Paper Neutral",
+        "chromaRatio": 2.545636626593985
+      }
+    ]
+  }
+}

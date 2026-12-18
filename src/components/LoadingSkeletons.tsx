@@ -54,7 +54,7 @@ export function PaperCardSkeleton({
 }
 
 export function PaperGridSkeleton({
-  count = 6,
+  count = 10,
   listView = false,
 }: {
   count?: number;
@@ -62,29 +62,13 @@ export function PaperGridSkeleton({
 }) {
   return (
     <Grid
-      columns={listView ? 1 : { minWidth: 270, max: 3, repeat: "fill" }}
+      columns={listView ? 1 : { minWidth: 220, max: 5, repeat: "fill" }}
       gap={4}
     >
       {Array.from({ length: count }).map((_, index) => (
         <PaperCardSkeleton key={index} index={index} listView={listView} />
       ))}
     </Grid>
-  );
-}
-
-export function SidebarSkeleton() {
-  return (
-    <Card padding={4} elevation="low">
-      <VStack gap={3}>
-        <Skeleton width={140} height={20} radius={2} />
-        {Array.from({ length: 4 }).map((_, index) => (
-          <VStack key={index} gap={1.5}>
-            <Skeleton width="85%" height={16} radius={2} index={index} />
-            <Skeleton width="50%" height={12} radius={2} index={index} />
-          </VStack>
-        ))}
-      </VStack>
-    </Card>
   );
 }
 

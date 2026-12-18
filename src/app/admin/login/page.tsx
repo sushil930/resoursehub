@@ -86,7 +86,7 @@ export default function AdminLoginPage() {
             <Button
               label={
                 loading
-                  ? "Signing in…"
+                  ? "Signing in"
                   : USE_MOCK_DATA
                   ? "Continue as Mock Admin"
                   : "Continue with Google"

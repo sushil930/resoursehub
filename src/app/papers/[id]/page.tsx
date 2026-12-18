@@ -9,6 +9,7 @@ import { StackItem } from "@astryxdesign/core/Stack";
 import { Card } from "@astryxdesign/core/Card";
 import { Heading } from "@astryxdesign/core/Heading";
 import { Text } from "@astryxdesign/core/Text";
+import { Code } from "@astryxdesign/core/Code";
 import { Token } from "@astryxdesign/core/Token";
 import { Button } from "@astryxdesign/core/Button";
 import { Divider } from "@astryxdesign/core/Divider";
@@ -18,8 +19,8 @@ import { Icon } from "@astryxdesign/core/Icon";
 import {
   ArrowDownTrayIcon,
   ArrowLeftIcon,
+  DocumentDuplicateIcon,
   DocumentTextIcon,
-  SparklesIcon,
 } from "@heroicons/react/24/outline";
 import { getPaper, incrementDownloadCount } from "@/lib/db";
 import { Paper } from "@/lib/types";
@@ -71,10 +72,10 @@ export default function PaperDetailPage() {
       } catch (counterErr) {
         console.warn("Could not increment download counter:", counterErr);
       }
-      showToast("PDF downloaded successfully", "success");
+      showToast("PDF downloaded", "success");
     } catch (error) {
       console.error("PDF generation failed:", error);
-      showToast("Failed to generate PDF. Please try again.", "error");
+      showToast("Failed to generate PDF. Please try again", "error");
     } finally {
       setDownloadingPdf(false);
     }
@@ -86,7 +87,7 @@ export default function PaperDetailPage() {
     try {
       await navigator.clipboard.writeText(prompt);
       showToast(
-        "Prompt copied! Paste it into Gemini to get solutions.",
+        "Prompt copied — paste into Gemini",
         "success"
       );
       window.open(
@@ -103,7 +104,7 @@ export default function PaperDetailPage() {
   return (
     <PublicShell>
       <Section paddingBlock={6} paddingInline={6} variant="transparent">
-        <VStack gap={5} maxWidth={1200} width="100%" className="mx-auto">
+        <VStack gap={5} width="100%">
           <HStack>
             <Button
               label="Back to results"
@@ -136,23 +137,23 @@ export default function PaperDetailPage() {
                   <VStack gap={3} as="header">
                     <HStack gap={2} wrap="wrap" vAlign="center">
                       {paper.examType && (
-                        <Token
-                          label={paper.examType}
-                          size="sm"
+                        <Text
+                          type="supporting"
+                          weight="medium"
                           color={
-                            paper.examType === "End Semester" ? "blue" : "default"
+                            paper.examType === "End Semester"
+                              ? "accent"
+                              : "secondary"
                           }
-                        />
+                        >
+                          {paper.examType}
+                        </Text>
                       )}
-                      <Text type="supporting" color="secondary">
+                      <Text type="supporting" color="secondary" hasTabularNumbers>
                         {formatYear(paper.year)}
                       </Text>
                       {paper.courseCode?.trim() && (
-                        <Token
-                          label={`Code: ${paper.courseCode}`}
-                          size="sm"
-                          color="gray"
-                        />
+                        <Code color="secondary">{paper.courseCode.trim()}</Code>
                       )}
                     </HStack>
 
@@ -160,7 +161,7 @@ export default function PaperDetailPage() {
                       {paper.title}
                     </Heading>
 
-                    <Text type="supporting" color="secondary">
+                    <Text type="supporting" color="secondary" hasTabularNumbers>
                       {[
                         paper.subject,
                         paper.department,
@@ -192,21 +193,21 @@ export default function PaperDetailPage() {
                     <VStack gap={1}>
                       <Heading level={2}>Paper Tools</Heading>
                       <Text type="supporting" color="secondary">
-                        Download this paper as PDF or copy a solver prompt in one click.
+                        Export a print-ready PDF or copy the paper text for Gemini
                       </Text>
                     </VStack>
 
                     <VStack gap={2}>
                       <Button
-                        label="Solve with Gemini"
+                        label="Copy Prompt for Gemini"
                         variant="secondary"
                         width="100%"
-                        icon={<Icon icon={SparklesIcon} size="sm" />}
+                        icon={<Icon icon={DocumentDuplicateIcon} size="sm" />}
                         isDisabled={!paper.content}
                         onClick={handleSolveWithGemini}
                       />
                       <Button
-                        label={downloadingPdf ? "Generating PDF…" : "Download PDF"}
+                        label={downloadingPdf ? "Generating PDF" : "Download PDF"}
                         variant="primary"
                         width="100%"
                         icon={<Icon icon={ArrowDownTrayIcon} size="sm" />}

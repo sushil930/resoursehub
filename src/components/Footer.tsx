@@ -58,7 +58,7 @@ export default function Footer() {
 
       resetForm();
       setIsRequestModalOpen(false);
-      showToast("Your request has been submitted! We'll try to add this paper soon.", "success");
+      showToast("Request submitted. We'll review it soon", "success");
     } catch (error) {
       console.error("Error submitting request:", error);
       showToast("There was an error submitting your request. Please try again.", "error");
@@ -75,57 +75,59 @@ export default function Footer() {
           gap={6}
           paddingBlock={8}
           paddingInline={6}
-          maxWidth={1280}
           width="100%"
-          className="mx-auto"
         >
-          <Grid columns={{ minWidth: 260, max: 2 }} gap={8}>
-            <VStack gap={3}>
+          <HStack hAlign="between" vAlign="start" wrap="wrap" gap={8} width="100%">
+            <VStack gap={3} maxWidth={520}>
               <HStack gap={2} vAlign="center">
                 <NavIcon icon={<Icon icon={BookOpenIcon} size="sm" />} />
-                <Heading level={3}>
-                  GGV PYQ Hub
-                </Heading>
+                <Heading level={3}>GGV PYQ Hub</Heading>
               </HStack>
               <Text type="supporting" color="secondary">
-                An academic resource hub for Guru Ghasidas Vishwavidyalaya students. Browse,
-                filter, and download Previous Year Question papers for end semester exams and
-                class tests across all departments.
+                Previous year question paper archive for Guru Ghasidas Vishwavidyalaya
+                end-semester and class test exams across all departments
               </Text>
             </VStack>
 
-            <VStack gap={3}>
-              <Heading level={3}>
-                Quick Links
-              </Heading>
-              <VStack gap={2} hAlign="start">
-                <Link href="/" color="secondary">
-                  Browse All Papers
-                </Link>
-                <Link href="/saved" color="secondary">
-                  Saved Papers
-                </Link>
-                <Link href="/contributions" color="secondary">
-                  Contributors
-                </Link>
+            <HStack gap={10} wrap="wrap" vAlign="start">
+              <VStack gap={3}>
+                <Heading level={4}>Archive</Heading>
+                <VStack gap={2} hAlign="start">
+                  <Link href="/" color="secondary">
+                    Browse Papers
+                  </Link>
+                  <Link href="/saved" color="secondary">
+                    Saved Papers
+                  </Link>
+                  <Link href="/contributions" color="secondary">
+                    Contributors
+                  </Link>
+                </VStack>
+              </VStack>
+
+              <VStack gap={3} maxWidth={260} hAlign="start">
+                <Heading level={4}>Missing a paper?</Heading>
+                <Text type="supporting" color="secondary">
+                  Share the subject, course, and year so we can add it to the archive
+                </Text>
                 <Button
                   label="Request a Paper"
-                  variant="ghost"
+                  variant="secondary"
                   size="sm"
                   onClick={() => setIsRequestModalOpen(true)}
                 />
               </VStack>
-            </VStack>
-          </Grid>
+            </HStack>
+          </HStack>
 
           <Divider />
 
-          <HStack hAlign="between" vAlign="center" wrap="wrap" gap={3}>
-            <Text type="supporting" color="secondary">
+          <HStack hAlign="between" vAlign="center" wrap="wrap" gap={3} width="100%">
+            <Text type="supporting" color="secondary" hasTabularNumbers>
               © {new Date().getFullYear()} GGV PYQ Hub — Guru Ghasidas Vishwavidyalaya
             </Text>
             <Text type="supporting" color="secondary">
-              For educational purposes only. We do not claim ownership of any uploaded content.
+              For educational use only · Original exam papers belong to GGV
             </Text>
           </HStack>
         </VStack>
