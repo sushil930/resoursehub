@@ -19,8 +19,11 @@ jobs:
         uses: qodo-ai/pr-agent@main
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GROQ__KEY: ${{ secrets.GROQ_API_KEY }}
+          GROQ.KEY: ${{ secrets.GROQ_API_KEY }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          config.model: "groq/openai/gpt-oss-120b"
+          config.fallback_models: '["groq/qwen/qwen3.8-27b"]'
+          config.custom_model_max_tokens: "131072"
           github_action_config.auto_review: "true"
           github_action_config.auto_describe: "true"
           github_action_config.auto_improve: "true"
