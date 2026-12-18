@@ -215,6 +215,128 @@ Return ONLY a valid JSON object matching this exact schema (without markdown cod
   "content": "<formatted Markdown for the added page(s) following all formatting rules above>"
 }`;
 
+const ALLOWED_GROQ_IMAGE_TYPES = new Set([
+  "image/jpeg",
+  "image/jpg",
+  "image/png",
+  "image/webp",
+  "image/gif",
+]);
+
+interface PageBuffer {
+  base64Data: string;
+  mimeType: string;
+  name: string;
+}
+
+class UpstreamVisionError extends Error {
+  status: number;
+  constructor(message: string, status: number) {
+    super(message);
+    this.status = status;
+  }
+}
+
+function extractJsonObject(rawText: string): Record<string, unknown> | null {
+  const withoutThink = rawText.replace(/<think>[\s\S]*?<\/think>/gi, "").trim();
+  const firstBrace = withoutThink.indexOf("{");
+  const lastBrace = withoutThink.lastIndexOf("}");
+  if (firstBrace === -1 || lastBrace <= firstBrace) {
+    return null;
+  }
+  const candidate = withoutThink.substring(firstBrace, lastBrace + 1);
+  try {
+    return JSON.parse(candidate) as Record<string, unknown>;
+  } catch {
+    return null;
+  }
+}
+
+async function callVisionProvider({
+  endpoint,
+  apiKey,
+  model,
+  isGroq,
+  prompt,
+  pages,
+}: {
+  endpoint: string;
+  apiKey: string;
+  model: string;
+  isGroq: boolean;
+  prompt: string;
+  pages: PageBuffer[];
+}): Promise<Record<string, unknown>> {
+  const imageContents = pages.map((page) => ({
+    type: "image_url",
+    image_url: {
+      url: `data:${page.mimeType};base64,${page.base64Data}`,
+    },
+  }));
+
+  const requestBody: Record<string, unknown> = {
+    model,
+    messages: [
+      {
+        role: "user",
+        content: [{ type: "text", text: prompt }, ...imageContents],
+      },
+    ],
+    temperature: 0.2,
+    ...(isGroq ? { max_completion_tokens: 8192 } : { max_tokens: 8192 }),
+  };
+
+  const response = await fetch(endpoint, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${apiKey}`,
+    },
+    body: JSON.stringify(requestBody),
+    signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
+  });
+
+  if (!response.ok) {
+    const errText = await response.text();
+    console.error("Vision API error:", response.status, errText);
+
+    let safeMessage = "AI Vision Provider failed to process the uploaded pages.";
+    if (response.status >= 400 && response.status < 500) {
+      try {
+        const parsedErr = JSON.parse(errText) as { error?: { message?: string } };
+        const providerMsg = parsedErr.error?.message?.trim();
+        if (providerMsg) {
+          safeMessage = providerMsg;
+        }
+      } catch {
+        // Keep generic message if upstream body is not JSON
+      }
+      throw new UpstreamVisionError(safeMessage, response.status);
+    }
+
+    throw new UpstreamVisionError(safeMessage, 502);
+  }
+
+  const data = (await response.json()) as {
+    choices?: Array<{ message?: { content?: string } }>;
+  };
+  const jsonResultText = data.choices?.[0]?.message?.content || "";
+  const parsed = extractJsonObject(jsonResultText);
+
+  if (!parsed) {
+    console.error(
+      "Invalid JSON returned by AI vision model:",
+      jsonResultText.slice(0, 300)
+    );
+    throw new UpstreamVisionError(
+      "AI returned malformed extraction output. Please try again.",
+      502
+    );
+  }
+
+  return parsed;
+}
+
 export async function POST(req: NextRequest) {
   try {
     const authResult = await authorizeAdminRequest(req);
@@ -280,9 +402,6 @@ export async function POST(req: NextRequest) {
       validatedFiles.push({ file, mimeType });
     }
 
-    const systemPrompt =
-      mode === "append" ? APPEND_PAGE_SYSTEM_PROMPT : EXTRACTION_SYSTEM_PROMPT;
-
     // Convert each validated page to base64 & MIME type
     const pageBuffers = await Promise.all(
       validatedFiles.map(async ({ file, mimeType }) => {
@@ -292,7 +411,7 @@ export async function POST(req: NextRequest) {
       })
     );
 
-    // 1. Check for Custom OpenAI-Compatible Vision API (Qwen, DeepSeek, GLM, OpenRouter, SiliconFlow, OpenAI, etc.)
+    // 1. Check for Custom OpenAI-Compatible Vision API or Groq Vision API
     const customApiKey = process.env.AI_API_KEY || process.env.OPENAI_API_KEY;
     const groqApiKey = process.env.GROQ_API_KEY;
 
@@ -301,10 +420,10 @@ export async function POST(req: NextRequest) {
       ? process.env.AI_BASE_URL ||
         process.env.OPENAI_BASE_URL ||
         "https://api.openai.com/v1"
-      : "https://api.groq.com/openai/v1";
+      : process.env.GROQ_BASE_URL || "https://api.groq.com/openai/v1";
     const aiModel = customApiKey
       ? process.env.AI_MODEL || process.env.OPENAI_MODEL || "qwen-vl-max"
-      : process.env.GROQ_MODEL || "meta-llama/llama-4-scout-17b-16e-instruct";
+      : process.env.GROQ_MODEL || "qwen/qwen3.8-27b";
 
     if (!aiApiKey) {
       return NextResponse.json(
@@ -320,71 +439,77 @@ export async function POST(req: NextRequest) {
     const endpoint = baseUrl.endsWith("/chat/completions")
       ? baseUrl
       : `${baseUrl}/chat/completions`;
+    const isGroq = !customApiKey || baseUrl.includes("api.groq.com");
 
-    const imageContents = pageBuffers.map((page) => ({
-      type: "image_url",
-      image_url: {
-        url: `data:${page.mimeType};base64,${page.base64Data}`,
-      },
-    }));
-
-    const requestBody: Record<string, unknown> = {
-      model: aiModel,
-      messages: [
-        {
-          role: "user",
-          content: [{ type: "text", text: systemPrompt }, ...imageContents],
-        },
-      ],
-      max_tokens: 4096,
-    };
-
-    const response = await fetch(endpoint, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${aiApiKey}`,
-      },
-      body: JSON.stringify(requestBody),
-      signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
-    });
-
-    if (!response.ok) {
-      const errText = await response.text();
-      console.error("Vision API error:", response.status, errText);
-      return NextResponse.json(
-        { error: "AI Vision Provider failed to process the uploaded pages." },
-        { status: response.status >= 500 ? 502 : 400 }
+    if (isGroq) {
+      const unsupportedPdf = pageBuffers.find(
+        (page) => !ALLOWED_GROQ_IMAGE_TYPES.has(page.mimeType)
       );
+      if (unsupportedPdf) {
+        return NextResponse.json(
+          {
+            error: `Groq vision models only support JPG, PNG, WebP, or GIF images ("${unsupportedPdf.name}" is ${unsupportedPdf.mimeType}).`,
+          },
+          { status: 400 }
+        );
+      }
     }
 
-    const data = (await response.json()) as {
-      choices?: Array<{ message?: { content?: string } }>;
-    };
-    const jsonResultText = data.choices?.[0]?.message?.content || "";
+    // Groq Qwen3.8 accepts up to 3 images per request; Llama 4 Scout accepts up to 5.
+    const batchSize = isGroq
+      ? aiModel.includes("qwen3.8")
+        ? 3
+        : 5
+      : pageBuffers.length;
 
-    // Extract JSON object safely from response text
-    let cleanJson = jsonResultText.trim();
-    const firstBrace = cleanJson.indexOf("{");
-    const lastBrace = cleanJson.lastIndexOf("}");
-    if (firstBrace !== -1 && lastBrace > firstBrace) {
-      cleanJson = cleanJson.substring(firstBrace, lastBrace + 1);
+    const pageBatches: PageBuffer[][] = [];
+    for (let i = 0; i < pageBuffers.length; i += batchSize) {
+      pageBatches.push(pageBuffers.slice(i, i + batchSize));
     }
 
-    let parsed: Record<string, unknown>;
-    try {
-      parsed = JSON.parse(cleanJson) as Record<string, unknown>;
-    } catch {
-      console.error("Invalid JSON returned by AI vision model:", cleanJson.slice(0, 300));
-      return NextResponse.json(
-        { error: "AI returned malformed extraction output. Please try again." },
-        { status: 502 }
-      );
+    let primaryParsed: Record<string, unknown> = {};
+    const combinedContents: string[] = [];
+    const combinedTopics: string[] = [];
+
+    for (let idx = 0; idx < pageBatches.length; idx++) {
+      const batchPrompt =
+        idx === 0 && mode !== "append"
+          ? EXTRACTION_SYSTEM_PROMPT
+          : APPEND_PAGE_SYSTEM_PROMPT;
+
+      const batchResult = await callVisionProvider({
+        endpoint,
+        apiKey: aiApiKey,
+        model: aiModel,
+        isGroq,
+        prompt: batchPrompt,
+        pages: pageBatches[idx],
+      });
+
+      if (idx === 0) {
+        primaryParsed = batchResult;
+      }
+
+      if (typeof batchResult.content === "string" && batchResult.content.trim()) {
+        combinedContents.push(batchResult.content.trim());
+      }
+
+      if (Array.isArray(batchResult.topics)) {
+        for (const topic of batchResult.topics) {
+          if (
+            typeof topic === "string" &&
+            topic.trim() &&
+            !combinedTopics.includes(topic.trim())
+          ) {
+            combinedTopics.push(topic.trim());
+          }
+        }
+      }
     }
 
-    const parsedTopics = Array.isArray(parsed.topics)
-      ? parsed.topics.filter((t): t is string => typeof t === "string" && t.trim().length > 0)
-      : [];
+    const parsed = primaryParsed;
+    const mergedContent = combinedContents.join("\n\n---\n\n");
+    const parsedTopics = combinedTopics;
     const parsedYear =
       typeof parsed.year === "number" && Number.isFinite(parsed.year)
         ? Math.trunc(parsed.year)
@@ -400,7 +525,7 @@ export async function POST(req: NextRequest) {
         mode: "append",
         data: {
           topics: parsedTopics,
-          content: typeof parsed.content === "string" ? parsed.content : "",
+          content: mergedContent,
           title: typeof parsed.title === "string" ? parsed.title : "",
           subject: typeof parsed.subject === "string" ? parsed.subject : "",
           department: normalizeFromList(parsed.department, DEPARTMENT_OPTIONS),
@@ -426,10 +551,13 @@ export async function POST(req: NextRequest) {
         year: parsedYear,
         semester: parsedSemester ?? 1,
         topics: parsedTopics,
-        content: typeof parsed.content === "string" ? parsed.content : "",
+        content: mergedContent,
       },
     });
   } catch (error: unknown) {
+    if (error instanceof UpstreamVisionError) {
+      return NextResponse.json({ error: error.message }, { status: error.status });
+    }
     console.error("Error extracting paper details:", error);
     if (error instanceof DOMException && error.name === "TimeoutError") {
       return NextResponse.json(
