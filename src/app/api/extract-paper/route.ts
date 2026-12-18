@@ -6,13 +6,17 @@ import {
   EXAM_TYPE_OPTIONS,
 } from "@/lib/data";
 
-export const maxDuration = 120; // Allow up to 120 seconds for multi-page AI vision processing
+export const maxDuration = 120; // Vercel Serverless Function duration limit (seconds)
 
 const MAX_FILES_PER_REQUEST = 10;
 const MAX_FILE_BYTES = 10 * 1024 * 1024; // 10 MB per file
 const MAX_TOTAL_BYTES = 25 * 1024 * 1024; // 25 MB total per request
-const UPSTREAM_TIMEOUT_MS = 110_000;
+const REQUEST_DEADLINE_BUFFER_MS = 10_000; // Reserve margin inside Vercel maxDuration
+const UPSTREAM_TIMEOUT_MS = maxDuration * 1000 - REQUEST_DEADLINE_BUFFER_MS;
 const AUTH_TIMEOUT_MS = 10_000;
+const GEMINI_MAX_REQUEST_BYTES = 20 * 1024 * 1024; // Gemini inlineData REST payload limit
+const CUSTOM_VISION_MAX_REQUEST_BYTES = 20 * 1024 * 1024;
+const GROQ_MAX_REQUEST_BYTES = 4 * 1024 * 1024; // Groq base64 request payload limit
 
 const ALLOWED_MIME_TYPES = new Set([
   "image/jpeg",
@@ -56,10 +60,20 @@ function isRateLimited(callerKey: string): boolean {
   return false;
 }
 
+function createRemainingTimeoutSignal(deadlineMs: number, capMs?: number): AbortSignal {
+  const remainingMs = deadlineMs - Date.now();
+  if (remainingMs <= 0) {
+    throw new DOMException("The operation was aborted due to timeout", "TimeoutError");
+  }
+  const timeoutMs = capMs !== undefined ? Math.min(capMs, remainingMs) : remainingMs;
+  return AbortSignal.timeout(Math.max(1, timeoutMs));
+}
+
 function resolveAllowedMimeType(file: File): string | null {
   const rawType = file.type.toLowerCase().trim();
   if (rawType) {
-    return ALLOWED_MIME_TYPES.has(rawType) ? rawType : null;
+    if (!ALLOWED_MIME_TYPES.has(rawType)) return null;
+    return rawType === "image/jpg" ? "image/jpeg" : rawType;
   }
   const lowerName = file.name.toLowerCase();
   const dotIdx = lowerName.lastIndexOf(".");
@@ -80,7 +94,8 @@ function normalizeFromList(
 }
 
 async function authorizeAdminRequest(
-  req: NextRequest
+  req: NextRequest,
+  deadlineMs: number
 ): Promise<{ ok: true; identity: string } | { ok: false; status: number; error: string }> {
   const isDevMockEnabled =
     process.env.NODE_ENV !== "production" &&
@@ -111,7 +126,7 @@ async function authorizeAdminRequest(
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ idToken }),
-      signal: AbortSignal.timeout(AUTH_TIMEOUT_MS),
+      signal: createRemainingTimeoutSignal(deadlineMs, AUTH_TIMEOUT_MS),
     }
   );
 
@@ -137,7 +152,7 @@ async function authorizeAdminRequest(
     {
       method: "GET",
       headers: { Authorization: `Bearer ${idToken}` },
-      signal: AbortSignal.timeout(AUTH_TIMEOUT_MS),
+      signal: createRemainingTimeoutSignal(deadlineMs, AUTH_TIMEOUT_MS),
     }
   );
 
@@ -215,6 +230,15 @@ Return ONLY a valid JSON object matching this exact schema (without markdown cod
   "content": "<formatted Markdown for the added page(s) following all formatting rules above>"
 }`;
 
+const ALLOWED_GEMINI_MIME_TYPES = new Set([
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+  "image/heic",
+  "image/heif",
+  "application/pdf",
+]);
+
 const ALLOWED_GROQ_IMAGE_TYPES = new Set([
   "image/jpeg",
   "image/jpg",
@@ -237,19 +261,39 @@ class UpstreamVisionError extends Error {
   }
 }
 
-function extractJsonObject(rawText: string): Record<string, unknown> | null {
-  const withoutThink = rawText.replace(/<think>[\s\S]*?<\/think>/gi, "").trim();
-  const firstBrace = withoutThink.indexOf("{");
-  const lastBrace = withoutThink.lastIndexOf("}");
-  if (firstBrace === -1 || lastBrace <= firstBrace) {
-    return null;
-  }
-  const candidate = withoutThink.substring(firstBrace, lastBrace + 1);
+function parsePlainObject(text: string): Record<string, unknown> | null {
   try {
-    return JSON.parse(candidate) as Record<string, unknown>;
+    const parsed = JSON.parse(text) as unknown;
+    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+      return parsed as Record<string, unknown>;
+    }
+    return null;
   } catch {
     return null;
   }
+}
+
+function extractJsonObject(rawText: string): Record<string, unknown> | null {
+  const trimmed = rawText.trim();
+  // Parse directly first so `<think>...</think>` inside JSON string values stays untouched.
+  const direct = parsePlainObject(trimmed);
+  if (direct) {
+    return direct;
+  }
+
+  // Strip only leading reasoning blocks outside the JSON payload before brace extraction.
+  const withoutLeadingThink = trimmed.replace(/^(?:<think>[\s\S]*?<\/think>\s*)+/i, "");
+  const directAfterPrefix = parsePlainObject(withoutLeadingThink);
+  if (directAfterPrefix) {
+    return directAfterPrefix;
+  }
+
+  const firstBrace = withoutLeadingThink.indexOf("{");
+  const lastBrace = withoutLeadingThink.lastIndexOf("}");
+  if (firstBrace === -1 || lastBrace <= firstBrace) {
+    return null;
+  }
+  return parsePlainObject(withoutLeadingThink.substring(firstBrace, lastBrace + 1));
 }
 
 async function parseUpstreamJsonOutput(
@@ -296,16 +340,116 @@ async function parseUpstreamJsonOutput(
   return parsed;
 }
 
+function normalizeGeminiMimeType(mimeType: string): string {
+  return mimeType === "image/jpg" ? "image/jpeg" : mimeType;
+}
+
+function buildGeminiRequestBody(
+  model: string,
+  prompt: string,
+  pages: PageBuffer[]
+): Record<string, unknown> {
+  return {
+    contents: [
+      {
+        parts: [
+          { text: prompt },
+          ...pages.map((page) => ({
+            inlineData: {
+              mimeType: normalizeGeminiMimeType(page.mimeType),
+              data: page.base64Data,
+            },
+          })),
+        ],
+      },
+    ],
+    generationConfig: {
+      temperature: 0.2,
+      maxOutputTokens: 16384,
+      responseMimeType: "application/json",
+      ...(/^gemini-3/i.test(model)
+        ? { thinkingConfig: { thinkingLevel: "LOW" } }
+        : {}),
+    },
+  };
+}
+
+function buildVisionRequestBody(
+  model: string,
+  isGroq: boolean,
+  prompt: string,
+  pages: PageBuffer[]
+): Record<string, unknown> {
+  const imageContents = pages.map((page) => ({
+    type: "image_url",
+    image_url: {
+      url: `data:${page.mimeType};base64,${page.base64Data}`,
+    },
+  }));
+
+  return {
+    model,
+    messages: [
+      {
+        role: "user",
+        content: [{ type: "text", text: prompt }, ...imageContents],
+      },
+    ],
+    temperature: 0.2,
+    ...(isGroq ? { max_completion_tokens: 8192 } : { max_tokens: 8192 }),
+  };
+}
+
+function measureBatchPageBytes(page: PageBuffer, useGemini: boolean): number {
+  if (useGemini) {
+    const emptyItemBytes = Buffer.byteLength(
+      JSON.stringify({
+        inlineData: { mimeType: normalizeGeminiMimeType(page.mimeType), data: "" },
+      }),
+      "utf8"
+    );
+    return 1 + emptyItemBytes + page.base64Data.length; // +1 for array comma after text part
+  }
+
+  const emptyItemBytes = Buffer.byteLength(
+    JSON.stringify({
+      type: "image_url",
+      image_url: { url: `data:${page.mimeType};base64,` },
+    }),
+    "utf8"
+  );
+  return 1 + emptyItemBytes + page.base64Data.length;
+}
+
+function measureRequestEnvelopeBytes({
+  useGemini,
+  model,
+  isGroq,
+  prompt,
+}: {
+  useGemini: boolean;
+  model: string;
+  isGroq: boolean;
+  prompt: string;
+}): number {
+  const emptyBody = useGemini
+    ? buildGeminiRequestBody(model, prompt, [])
+    : buildVisionRequestBody(model, isGroq, prompt, []);
+  return Buffer.byteLength(JSON.stringify(emptyBody), "utf8");
+}
+
 async function callGeminiProvider({
   apiKey,
   model,
   prompt,
   pages,
+  deadlineMs,
 }: {
   apiKey: string;
   model: string;
   prompt: string;
   pages: PageBuffer[];
+  deadlineMs: number;
 }): Promise<Record<string, unknown>> {
   const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
 
@@ -315,30 +459,8 @@ async function callGeminiProvider({
       "Content-Type": "application/json",
       "x-goog-api-key": apiKey,
     },
-    body: JSON.stringify({
-      contents: [
-        {
-          parts: [
-            { text: prompt },
-            ...pages.map((page) => ({
-              inlineData: {
-                mimeType: page.mimeType,
-                data: page.base64Data,
-              },
-            })),
-          ],
-        },
-      ],
-      generationConfig: {
-        temperature: 0.2,
-        maxOutputTokens: 16384,
-        responseMimeType: "application/json",
-        ...(/^gemini-3/i.test(model)
-          ? { thinkingConfig: { thinkingLevel: "LOW" } }
-          : {}),
-      },
-    }),
-    signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
+    body: JSON.stringify(buildGeminiRequestBody(model, prompt, pages)),
+    signal: createRemainingTimeoutSignal(deadlineMs),
   });
 
   return parseUpstreamJsonOutput(response, "Gemini Vision", (payload) => {
@@ -360,6 +482,7 @@ async function callVisionProvider({
   isGroq,
   prompt,
   pages,
+  deadlineMs,
 }: {
   endpoint: string;
   apiKey: string;
@@ -367,34 +490,16 @@ async function callVisionProvider({
   isGroq: boolean;
   prompt: string;
   pages: PageBuffer[];
+  deadlineMs: number;
 }): Promise<Record<string, unknown>> {
-  const imageContents = pages.map((page) => ({
-    type: "image_url",
-    image_url: {
-      url: `data:${page.mimeType};base64,${page.base64Data}`,
-    },
-  }));
-
-  const requestBody: Record<string, unknown> = {
-    model,
-    messages: [
-      {
-        role: "user",
-        content: [{ type: "text", text: prompt }, ...imageContents],
-      },
-    ],
-    temperature: 0.2,
-    ...(isGroq ? { max_completion_tokens: 8192 } : { max_tokens: 8192 }),
-  };
-
   const response = await fetch(endpoint, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
       Authorization: `Bearer ${apiKey}`,
     },
-    body: JSON.stringify(requestBody),
-    signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
+    body: JSON.stringify(buildVisionRequestBody(model, isGroq, prompt, pages)),
+    signal: createRemainingTimeoutSignal(deadlineMs),
   });
 
   return parseUpstreamJsonOutput(response, "AI Vision Provider", (payload) => {
@@ -406,8 +511,9 @@ async function callVisionProvider({
 }
 
 export async function POST(req: NextRequest) {
+  const requestDeadlineMs = Date.now() + UPSTREAM_TIMEOUT_MS;
   try {
-    const authResult = await authorizeAdminRequest(req);
+    const authResult = await authorizeAdminRequest(req, requestDeadlineMs);
     if (!authResult.ok) {
       return NextResponse.json({ error: authResult.error }, { status: authResult.status });
     }
@@ -502,15 +608,30 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    if (useGroq) {
-      const unsupportedPdf = pageBuffers.find(
-        (page) => !ALLOWED_GROQ_IMAGE_TYPES.has(page.mimeType)
+    const providerMimeConstraint = useGemini
+      ? {
+          allowed: ALLOWED_GEMINI_MIME_TYPES,
+          errorMessage: (page: PageBuffer) =>
+            `Gemini vision models only support JPG, PNG, WebP, HEIC, HEIF, or PDF files ("${page.name}" is ${page.mimeType}). Please convert GIF images to PNG or JPEG before uploading.`,
+        }
+      : useGroq
+        ? {
+            allowed: ALLOWED_GROQ_IMAGE_TYPES,
+            errorMessage: (page: PageBuffer) =>
+              `Groq vision models only support JPG, PNG, WebP, or GIF images ("${page.name}" is ${page.mimeType}).`,
+          }
+        : null;
+
+    if (providerMimeConstraint) {
+      const unsupportedPage = pageBuffers.find(
+        (page) =>
+          !providerMimeConstraint.allowed.has(
+            useGemini ? normalizeGeminiMimeType(page.mimeType) : page.mimeType
+          )
       );
-      if (unsupportedPdf) {
+      if (unsupportedPage) {
         return NextResponse.json(
-          {
-            error: `Groq vision models only support JPG, PNG, WebP, or GIF images ("${unsupportedPdf.name}" is ${unsupportedPdf.mimeType}).`,
-          },
+          { error: providerMimeConstraint.errorMessage(unsupportedPage) },
           { status: 400 }
         );
       }
@@ -531,16 +652,65 @@ export async function POST(req: NextRequest) {
       ? process.env.AI_MODEL || process.env.OPENAI_MODEL || "qwen-vl-max"
       : process.env.GROQ_MODEL || "qwen/qwen3.8-27b";
 
-    // Gemini handles all pages (images & PDFs) together; Groq batches per model limits.
-    const batchSize = useGroq
+    const activeModel = useGemini ? geminiModel : visionModel;
+    // Bound each batch by both model page-count limit and encoded JSON request payload limit.
+    const maxPagesPerBatch = useGroq
       ? visionModel.includes("qwen3.8")
         ? 3
         : 5
       : pageBuffers.length;
+    const maxRequestBytes = useGemini
+      ? GEMINI_MAX_REQUEST_BYTES
+      : useGroq
+        ? GROQ_MAX_REQUEST_BYTES
+        : CUSTOM_VISION_MAX_REQUEST_BYTES;
+
+    const fullEnvelopeBytes = measureRequestEnvelopeBytes({
+      useGemini,
+      model: activeModel,
+      isGroq: useGroq,
+      prompt: EXTRACTION_SYSTEM_PROMPT,
+    });
+    const appendEnvelopeBytes = measureRequestEnvelopeBytes({
+      useGemini,
+      model: activeModel,
+      isGroq: useGroq,
+      prompt: APPEND_PAGE_SYSTEM_PROMPT,
+    });
 
     const pageBatches: PageBuffer[][] = [];
-    for (let i = 0; i < pageBuffers.length; i += batchSize) {
-      pageBatches.push(pageBuffers.slice(i, i + batchSize));
+    let currentBatch: PageBuffer[] = [];
+    let currentBatchBytes =
+      mode === "append" ? appendEnvelopeBytes : fullEnvelopeBytes;
+
+    for (const page of pageBuffers) {
+      const pageBytes = measureBatchPageBytes(page, useGemini);
+
+      if (
+        currentBatch.length > 0 &&
+        (currentBatch.length + 1 > maxPagesPerBatch ||
+          currentBatchBytes + pageBytes > maxRequestBytes)
+      ) {
+        pageBatches.push(currentBatch);
+        currentBatch = [];
+        currentBatchBytes = appendEnvelopeBytes;
+      }
+
+      if (currentBatch.length === 0 && currentBatchBytes + pageBytes > maxRequestBytes) {
+        return NextResponse.json(
+          {
+            error: `File "${page.name}" exceeds the provider's encoded request size limit. Try compressing or resizing the page.`,
+          },
+          { status: 413 }
+        );
+      }
+
+      currentBatch.push(page);
+      currentBatchBytes += pageBytes;
+    }
+
+    if (currentBatch.length > 0) {
+      pageBatches.push(currentBatch);
     }
 
     let primaryParsed: Record<string, unknown> = {};
@@ -559,6 +729,7 @@ export async function POST(req: NextRequest) {
             model: geminiModel,
             prompt: batchPrompt,
             pages: pageBatches[idx],
+            deadlineMs: requestDeadlineMs,
           })
         : await callVisionProvider({
             endpoint,
@@ -567,14 +738,30 @@ export async function POST(req: NextRequest) {
             isGroq: useGroq,
             prompt: batchPrompt,
             pages: pageBatches[idx],
+            deadlineMs: requestDeadlineMs,
           });
 
       if (idx === 0) {
         primaryParsed = batchResult;
       }
 
-      if (typeof batchResult.content === "string" && batchResult.content.trim()) {
-        combinedContents.push(batchResult.content.trim());
+      if (
+        !Object.prototype.hasOwnProperty.call(batchResult, "content") ||
+        typeof batchResult.content !== "string"
+      ) {
+        console.error(
+          `Extraction batch ${idx + 1} returned missing or non-string content:`,
+          typeof batchResult.content
+        );
+        throw new UpstreamVisionError(
+          "AI returned malformed extraction output (missing content). Please try again.",
+          502
+        );
+      }
+
+      const trimmedContent = batchResult.content.trim();
+      if (trimmedContent) {
+        combinedContents.push(trimmedContent);
       }
 
       if (Array.isArray(batchResult.topics)) {
