@@ -37,9 +37,7 @@ export default function FilterBar({
         vAlign="center"
         wrap="wrap"
         gap={3}
-        maxWidth={1280}
         width="100%"
-        className="mx-auto"
       >
         <ToggleButtonGroup
           label="Filter papers by exam type"

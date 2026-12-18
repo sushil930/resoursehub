@@ -2,6 +2,7 @@
 
 import { VStack } from "@astryxdesign/core/VStack";
 import { HStack } from "@astryxdesign/core/HStack";
+import { StackItem } from "@astryxdesign/core/Stack";
 import { Grid } from "@astryxdesign/core/Grid";
 import { Card } from "@astryxdesign/core/Card";
 import { Heading } from "@astryxdesign/core/Heading";
@@ -12,36 +13,27 @@ import { ProgressBar } from "@astryxdesign/core/ProgressBar";
 import { List, ListItem } from "@astryxdesign/core/List";
 import { StatusDot } from "@astryxdesign/core/StatusDot";
 import { Icon } from "@astryxdesign/core/Icon";
-import {
-  ArchiveBoxIcon,
-  ArrowDownTrayIcon,
-  CheckCircleIcon,
-  DocumentTextIcon,
-  PlusIcon,
-} from "@heroicons/react/24/outline";
+import { DocumentTextIcon, PlusIcon } from "@heroicons/react/24/outline";
 import { useAdminPapers } from "@/lib/admin-context";
 
 function StatCard({
   label,
   value,
   sub,
-  icon,
 }: {
   label: string;
   value: string | number;
   sub: string;
-  icon: React.ReactNode;
 }) {
   return (
     <Card padding={5} elevation="low">
       <VStack gap={2}>
-        <HStack hAlign="between" vAlign="center">
-          <Text type="supporting" color="secondary" weight="medium">
-            {label}
-          </Text>
-          {icon}
-        </HStack>
-        <Heading level={2}>{value}</Heading>
+        <Text type="supporting" color="secondary" weight="medium">
+          {label}
+        </Text>
+        <Text as="p" size="2xl" weight="semibold" hasTabularNumbers>
+          {value}
+        </Text>
         <Text type="supporting" color="secondary">
           {sub}
         </Text>
@@ -55,7 +47,7 @@ export default function AdminDashboardPage() {
 
   const active = papers.filter((p) => p.status === "active");
   const archived = papers.filter((p) => p.status === "archived");
-  const totalDl = papers.reduce((s, p) => s + p.downloads, 0);
+  const totalDl = papers.reduce((s, p) => s + (p.downloads ?? 0), 0);
 
   const deptMap: Record<string, number> = {};
   active.forEach((p) => {
@@ -71,7 +63,8 @@ export default function AdminDashboardPage() {
   const recent = [...papers]
     .sort(
       (a, b) =>
-        new Date(b.addedDate).getTime() - new Date(a.addedDate).getTime()
+        new Date(b.addedDate || 0).getTime() -
+        new Date(a.addedDate || 0).getTime()
     )
     .slice(0, 5);
 
@@ -103,49 +96,51 @@ export default function AdminDashboardPage() {
         </HStack>
       </HStack>
 
-      <Grid columns={{ minWidth: 210, max: 4, repeat: "fit" }} gap={4}>
+      <Grid columns={{ minWidth: 200, max: 4, repeat: "fit" }} gap={4}>
         <StatCard
           label="Total Papers"
           value={papers.length}
-          sub="All time uploads"
-          icon={<Icon icon={DocumentTextIcon} size="md" color="accent" />}
+          sub="All uploads"
         />
         <StatCard
           label="Active"
           value={active.length}
-          sub="Published & visible"
-          icon={<Icon icon={CheckCircleIcon} size="md" color="success" />}
+          sub="Published on site"
         />
         <StatCard
           label="Archived"
           value={archived.length}
           sub="Hidden from public"
-          icon={<Icon icon={ArchiveBoxIcon} size="md" color="warning" />}
         />
         <StatCard
           label="Total Downloads"
           value={formatDownloads(totalDl)}
           sub="Across all papers"
-          icon={<Icon icon={ArrowDownTrayIcon} size="md" color="secondary" />}
         />
       </Grid>
 
-      <Grid columns={{ minWidth: 320, max: 2, repeat: "fit" }} gap={5}>
+      <StackItem className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.5fr)_minmax(280px,1fr)] gap-5 items-start">
         <Card padding={5} elevation="low">
           <VStack gap={4}>
-            <Heading level={2}>Papers by Department</Heading>
+            <HStack hAlign="between" vAlign="center">
+              <Heading level={2}>Papers by Department</Heading>
+              <Text type="supporting" color="secondary" hasTabularNumbers>
+                {active.length} active
+              </Text>
+            </HStack>
             {deptEntries.length === 0 ? (
               <Text type="supporting" color="secondary">
-                No active papers yet.
+                No active papers yet
               </Text>
             ) : (
               <VStack gap={3}>
-                {deptEntries.map(([dept, count]) => (
+                {deptEntries.map(([dept, count], index) => (
                   <ProgressBar
                     key={dept}
                     label={dept}
                     value={count}
                     max={maxDept}
+                    variant={index === 0 ? "accent" : "neutral"}
                     hasValueLabel
                     formatValueLabel={(val) => `${val}`}
                   />
@@ -164,7 +159,7 @@ export default function AdminDashboardPage() {
 
             {recent.length === 0 ? (
               <Text type="supporting" color="secondary">
-                No papers uploaded yet.
+                No papers uploaded yet
               </Text>
             ) : (
               <List density="compact" hasDividers edge="flush">
@@ -194,7 +189,7 @@ export default function AdminDashboardPage() {
             )}
           </VStack>
         </Card>
-      </Grid>
+      </StackItem>
     </VStack>
   );
 }

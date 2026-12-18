@@ -51,19 +51,19 @@ export default function SavedPage() {
   return (
     <PublicShell search={search} onSearchChange={setSearch}>
       <Section paddingBlock={6} paddingInline={6} variant="transparent">
-        <VStack gap={6} maxWidth={1280} width="100%" className="mx-auto">
+        <VStack gap={6} width="100%">
           <VStack gap={1}>
             <Heading level={1}>Saved Papers</Heading>
             <Text color="secondary">
-              Access your bookmarked question papers for quick reference.
+              Bookmarked question papers stored in this browser
             </Text>
           </VStack>
 
           {isLoading ? (
-            <PaperGridSkeleton count={6} />
+            <PaperGridSkeleton count={10} />
           ) : filteredPapers.length > 0 ? (
             <Grid
-              columns={{ minWidth: 270, max: 3, repeat: "fill" }}
+              columns={{ minWidth: 220, max: 5, repeat: "fill" }}
               gap={4}
             >
               {filteredPapers.map((paper, i) => (
@@ -87,8 +87,8 @@ export default function SavedPage() {
                 }
                 description={
                   savedPapers.length > 0
-                    ? "Try adjusting your search to find what you're looking for."
-                    : "You haven't bookmarked any papers. Click the bookmark icon on any paper to save it here."
+                    ? "Try a different search query"
+                    : "Papers you bookmark will stay saved in this browser for quick access"
                 }
                 icon={
                   <Icon icon={BookmarkIcon} size="lg" color="secondary" />

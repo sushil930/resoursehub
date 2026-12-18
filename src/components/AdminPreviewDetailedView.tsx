@@ -3,6 +3,7 @@ import { VStack } from "@astryxdesign/core/VStack";
 import { HStack } from "@astryxdesign/core/HStack";
 import { Heading } from "@astryxdesign/core/Heading";
 import { Text } from "@astryxdesign/core/Text";
+import { Code } from "@astryxdesign/core/Code";
 import { Token } from "@astryxdesign/core/Token";
 import { Divider } from "@astryxdesign/core/Divider";
 import { MetadataList, MetadataListItem } from "@astryxdesign/core/MetadataList";
@@ -52,17 +53,19 @@ export function AdminPreviewDetailedView({
           <VStack gap={3} as="header">
             <HStack gap={2} wrap="wrap" vAlign="center">
               {examType && (
-                <Token
-                  label={examType}
-                  size="sm"
-                  color={examType === "End Semester" ? "blue" : "default"}
-                />
+                <Text
+                  type="supporting"
+                  weight="medium"
+                  color={examType === "End Semester" ? "accent" : "secondary"}
+                >
+                  {examType}
+                </Text>
               )}
-              <Text type="supporting" color="secondary">
+              <Text type="supporting" color="secondary" hasTabularNumbers>
                 {formatYear(year)}
               </Text>
               {courseCode?.trim() && (
-                <Token label={`Code: ${courseCode}`} size="sm" color="gray" />
+                <Code color="secondary">{courseCode.trim()}</Code>
               )}
             </HStack>
 
@@ -70,7 +73,7 @@ export function AdminPreviewDetailedView({
               {title || "Paper Title"}
             </Heading>
 
-            <Text type="supporting" color="secondary">
+            <Text type="supporting" color="secondary" hasTabularNumbers>
               {[
                 subject || "Subject",
                 department || "Department",

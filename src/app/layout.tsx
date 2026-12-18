@@ -1,5 +1,6 @@
 import "./layers.css";
 import "./globals.css";
+import "katex/dist/katex.min.css";
 
 import type { Metadata, Viewport } from "next";
 import { AppProviders } from "@/components/AppProviders";
@@ -8,8 +9,8 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#fafaf9" },
-    { media: "(prefers-color-scheme: dark)", color: "#1c1917" },
+    { media: "(prefers-color-scheme: light)", color: "#f7f4ee" },
+    { media: "(prefers-color-scheme: dark)", color: "#161513" },
   ],
 };
 

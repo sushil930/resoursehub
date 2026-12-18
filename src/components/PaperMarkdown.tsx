@@ -2,7 +2,11 @@
 
 import { isValidElement, type ReactNode } from "react";
 import ReactMarkdown from "react-markdown";
+import rehypeKatex from "rehype-katex";
+import rehypeRaw from "rehype-raw";
+import rehypeSanitize, { defaultSchema } from "rehype-sanitize";
 import remarkGfm from "remark-gfm";
+import remarkMath from "remark-math";
 import { Card } from "@astryxdesign/core/Card";
 import { StackItem } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
@@ -10,6 +14,17 @@ import MermaidDiagram from "@/components/MermaidDiagram";
 
 const MERMAID_START_RE =
   /^(graph|flowchart|sequenceDiagram|classDiagram|stateDiagram(?:-v2)?|erDiagram|journey|gantt|pie|mindmap|timeline|gitGraph|quadrantChart|requirementDiagram|block-beta|kanban|architecture)\b/;
+
+const paperSanitizeSchema = {
+  ...defaultSchema,
+  attributes: {
+    ...defaultSchema.attributes,
+    code: [
+      ...(defaultSchema.attributes?.code ?? []),
+      ["className", /^language-./, "math-inline", "math-display"],
+    ],
+  },
+};
 
 function extractMermaidCode(blockChildren: ReactNode): string | null {
   if (
@@ -57,7 +72,12 @@ export function PaperMarkdown({
 
   return (
     <ReactMarkdown
-      remarkPlugins={[remarkGfm]}
+      remarkPlugins={[remarkGfm, remarkMath]}
+      rehypePlugins={[
+        rehypeRaw,
+        [rehypeSanitize, paperSanitizeSchema],
+        rehypeKatex,
+      ]}
       components={{
         pre({ children, ...props }) {
           const mermaidCode = extractMermaidCode(children);
@@ -99,9 +119,9 @@ export function PaperMarkdown({
           <th
             className={`${
               compact
-                ? "px-3.5 py-2.5 text-[11px]"
+                ? "px-3.5 py-2.5 text-xs"
                 : "px-4 py-3 text-xs"
-            } text-left font-semibold text-[var(--color-text-primary)] uppercase tracking-wider`}
+            } text-left font-medium text-[var(--color-text-primary)]`}
             {...props}
           >
             {children}

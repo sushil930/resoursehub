@@ -28,7 +28,7 @@ import {
   PaperGridSkeleton,
 } from "@/components/LoadingSkeletons";
 
-const PER_PAGE = 9;
+const PER_PAGE = 10;
 const DEFAULT_YEAR_MIN = 2010;
 const DEFAULT_YEAR_MAX = new Date().getFullYear();
 
@@ -156,6 +156,23 @@ function HomeContent() {
       case "Most Downloaded":
         papers.sort((a, b) => (b.downloads ?? 0) - (a.downloads ?? 0));
         break;
+      case "Relevance":
+        if (trimmedSearch) {
+          const q = trimmedSearch.toLowerCase();
+          const score = (p: Paper) => {
+            if ((p.courseCode || "").toLowerCase() === q) return 5;
+            if ((p.title || "").toLowerCase().startsWith(q)) return 4;
+            if ((p.title || "").toLowerCase().includes(q)) return 3;
+            if ((p.subject || "").toLowerCase().includes(q)) return 2;
+            if ((p.topics ?? []).some((t) => t.toLowerCase().includes(q))) return 1;
+            return 0;
+          };
+          papers.sort(
+            (a, b) =>
+              score(b) - score(a) || (b.downloads ?? 0) - (a.downloads ?? 0)
+          );
+        }
+        break;
       case "A-Z":
         papers.sort((a, b) => (a.title || "").localeCompare(b.title || ""));
         break;
@@ -272,6 +289,14 @@ function HomeContent() {
     yearMax: effectiveYearMax,
   };
 
+  const departmentCount = useMemo(
+    () =>
+      new Set(
+        papersList.map((p) => (p.department || "").trim()).filter(Boolean)
+      ).size,
+    [papersList]
+  );
+
   return (
     <PublicShell
       search={urlSearch}
@@ -299,14 +324,20 @@ function HomeContent() {
       />
 
       <Section paddingBlock={6} paddingInline={6} variant="transparent">
-        <VStack gap={6} maxWidth={1280} width="100%" className="mx-auto">
+        <VStack gap={6} width="100%">
           <HStack hAlign="between" vAlign="end" wrap="wrap" gap={3}>
             <VStack gap={1}>
               <Heading level={1}>Question Paper Archive</Heading>
               <Text color="secondary">
-                Guru Ghasidas Vishwavidyalaya previous year end-semester and class test papers.
+                Previous year end-semester and class test papers from Guru Ghasidas Vishwavidyalaya
               </Text>
             </VStack>
+
+            {!isLoading && papersList.length > 0 && (
+              <Text type="supporting" color="secondary" hasTabularNumbers>
+                {papersList.length} papers · {departmentCount} departments
+              </Text>
+            )}
           </HStack>
 
           {isLoading ? (
@@ -323,14 +354,14 @@ function HomeContent() {
           <VStack gap={5} minHeight={320}>
             {isLoading ? (
               <PaperGridSkeleton
-                count={view === "grid" ? 6 : 4}
+                count={view === "grid" ? 10 : 4}
                 listView={view === "list"}
               />
             ) : filtered.length > 0 ? (
               <Grid
                 columns={
                   view === "grid"
-                    ? { minWidth: 280, max: 3, repeat: "fit" }
+                    ? { minWidth: 220, max: 5, repeat: "fill" }
                     : 1
                 }
                 gap={4}

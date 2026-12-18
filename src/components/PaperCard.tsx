@@ -7,8 +7,8 @@ import { HStack } from "@astryxdesign/core/HStack";
 import { StackItem } from "@astryxdesign/core/Stack";
 import { Heading } from "@astryxdesign/core/Heading";
 import { Text } from "@astryxdesign/core/Text";
+import { Code } from "@astryxdesign/core/Code";
 import { Token } from "@astryxdesign/core/Token";
-import { Badge } from "@astryxdesign/core/Badge";
 import { Button } from "@astryxdesign/core/Button";
 import { IconButton } from "@astryxdesign/core/IconButton";
 import { Divider } from "@astryxdesign/core/Divider";
@@ -69,10 +69,10 @@ export default function PaperCard({
       } catch (counterErr) {
         console.warn("Could not increment download counter:", counterErr);
       }
-      showToast("PDF downloaded successfully", "success");
+      showToast("PDF downloaded", "success");
     } catch (err) {
       console.error(err);
-      showToast("Failed to download PDF. Please try again.", "error");
+      showToast("Failed to download PDF. Please try again", "error");
     } finally {
       setDownloading(false);
     }
@@ -84,12 +84,16 @@ export default function PaperCard({
     onToggleBookmark();
   };
 
-  const metaLine = [
-    formatYear(paper.year),
+  const semesterLabel =
     typeof paper.semester === "number" && Number.isFinite(paper.semester)
       ? `Sem ${paper.semester}`
-      : null,
-    courseCode ? `${paper.courseType} · ${courseCode}` : paper.courseType,
+      : null;
+
+  const metaLine = [
+    departmentLabel,
+    paper.courseType,
+    semesterLabel,
+    formatYear(paper.year),
   ]
     .filter(Boolean)
     .join(" · ");
@@ -107,19 +111,19 @@ export default function PaperCard({
         height={listView ? undefined : "100%"}
         vAlign="between"
       >
-        <VStack gap={3}>
-          <HStack hAlign="between" vAlign="start" gap={2}>
-            <HStack gap={1.5} wrap="wrap">
+        <VStack gap={2}>
+          <HStack hAlign="between" vAlign="center" gap={2}>
+            <HStack gap={2} vAlign="center" wrap="wrap">
               {paper.examType && (
-                <Token
-                  label={paper.examType}
-                  size="sm"
-                  color={paper.examType === "End Semester" ? "blue" : "default"}
-                />
+                <Text
+                  type="supporting"
+                  weight="medium"
+                  color={paper.examType === "End Semester" ? "accent" : "secondary"}
+                >
+                  {paper.examType}
+                </Text>
               )}
-              {departmentLabel && (
-                <Token label={departmentLabel} size="sm" color="gray" />
-              )}
+              {courseCode && <Code color="secondary">{courseCode}</Code>}
             </HStack>
 
             <IconButton
@@ -141,20 +145,19 @@ export default function PaperCard({
             {paper.title}
           </Heading>
 
-          <Text type="supporting" color="secondary">
+          <Text type="supporting" color="secondary" hasTabularNumbers>
             {metaLine}
           </Text>
 
           {topics.length > 0 && (
-            <HStack gap={1} wrap="wrap" vAlign="center">
-              {topics.slice(0, 4).map((topic) => (
+            <HStack gap={1.5} wrap="wrap" vAlign="center" paddingBlockStart={1}>
+              {topics.slice(0, 2).map((topic) => (
                 <Token key={topic} label={topic} size="sm" />
               ))}
-              {topics.length > 4 && (
-                <Badge
-                  label={`+${topics.length - 4}`}
-                  variant="neutral"
-                />
+              {topics.length > 2 && (
+                <Text type="supporting" color="secondary" hasTabularNumbers>
+                  +{topics.length - 2}
+                </Text>
               )}
             </HStack>
           )}
@@ -173,7 +176,7 @@ export default function PaperCard({
             </StackItem>
 
             <Button
-              label={downloading ? "Generating…" : "Download"}
+              label={downloading ? "Generating" : "Download"}
               variant="primary"
               size="sm"
               isLoading={downloading}

@@ -103,10 +103,10 @@ export default function AdminContributorsPage() {
 
       if (editingId) {
         await updateContributor(editingId, data);
-        showToast(`${name.trim()} updated!`, "success");
+        showToast(`${name.trim()} updated`, "success");
       } else {
         await addContributor(data);
-        showToast(`${name.trim()} added as a contributor!`, "success");
+        showToast(`${name.trim()} added as contributor`, "success");
       }
 
       handleCancel();
@@ -271,7 +271,7 @@ export default function AdminContributorsPage() {
                   type="submit"
                   label={
                     submitting
-                      ? "Saving…"
+                      ? "Saving"
                       : editingId
                       ? "Save Changes"
                       : "Add Contributor"
@@ -295,7 +295,7 @@ export default function AdminContributorsPage() {
           hasHover
           emptyState={
             <EmptyState
-              title={loading ? "Loading contributors…" : "No contributors added yet"}
+              title={loading ? "Loading contributors" : "No contributors added yet"}
               description={
                 loading
                   ? "Fetching contributor profiles."

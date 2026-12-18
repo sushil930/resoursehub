@@ -26,9 +26,9 @@ import {
   ArrowUpTrayIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
+  DocumentMagnifyingGlassIcon,
   DocumentTextIcon,
   PlusIcon,
-  SparklesIcon,
   TableCellsIcon,
   TrashIcon,
 } from "@heroicons/react/24/outline";
@@ -273,11 +273,11 @@ function UploadFormInner({
 
       if (mode === "append") {
         setExtractSuccessMsg(
-          `Successfully scanned ${pagesToScan.length} added page(s) and appended to the paper content!`
+          `Extracted ${pagesToScan.length} added page(s) and appended to the paper content`
         );
       } else {
         setExtractSuccessMsg(
-          `AI extraction complete across ${pagesToScan.length} page(s)! All fields and markdown have been populated.`
+          `Extracted fields and Markdown from ${pagesToScan.length} page(s)`
         );
       }
     } catch (err: unknown) {
@@ -394,7 +394,7 @@ function UploadFormInner({
 
       {submitError && <Banner status="error" title={submitError} />}
       {saved && (
-        <Banner status="success" title="Paper saved! Redirecting…" />
+        <Banner status="success" title="Paper saved" />
       )}
 
       <StackItem className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
@@ -405,11 +405,15 @@ function UploadFormInner({
                 <VStack gap={4}>
                   <HStack hAlign="between" vAlign="center" gap={2} wrap="wrap">
                     <HStack gap={2} vAlign="center">
-                      <Icon icon={SparklesIcon} size="md" color="accent" />
+                      <Icon
+                        icon={DocumentMagnifyingGlassIcon}
+                        size="md"
+                        color="accent"
+                      />
                       <VStack gap={0.5}>
-                        <Heading level={2}>Auto-Extract Paper with AI</Heading>
+                        <Heading level={2}>Scan Paper Pages</Heading>
                         <Text type="supporting" color="secondary">
-                          Upload single or multi-page images/PDFs to extract metadata & markdown
+                          Upload single or multi-page images or PDFs to extract metadata and Markdown
                         </Text>
                       </VStack>
                     </HStack>
@@ -609,19 +613,21 @@ function UploadFormInner({
                           label={
                             extracting
                               ? isIncremental
-                                ? `Scanning ${pendingCount} page(s)…`
-                                : `Extracting ${selectedPages.length} page(s)…`
+                                ? `Scanning ${pendingCount} page(s)`
+                                : `Extracting ${selectedPages.length} page(s)`
                               : isIncremental
                               ? `Scan Added (${pendingCount} new)`
                               : pendingCount === 0
                               ? `Re-scan All (${selectedPages.length})`
-                              : `Extract with AI (${selectedPages.length})`
+                              : `Extract Questions (${selectedPages.length})`
                           }
                           variant="primary"
                           size="sm"
                           isLoading={extracting}
                           isDisabled={selectedPages.length === 0}
-                          icon={<Icon icon={SparklesIcon} size="sm" />}
+                          icon={
+                            <Icon icon={DocumentMagnifyingGlassIcon} size="sm" />
+                          }
                           onClick={() => handleExtractAI("auto")}
                         />
                       </HStack>
@@ -716,7 +722,7 @@ function UploadFormInner({
                     isRequired
                     value={department}
                     onChange={setDepartment}
-                    placeholder="Type or pick a department below…"
+                    placeholder="Type or pick a department"
                     status={
                       errors.department
                         ? { type: "error", message: errors.department }
@@ -744,7 +750,7 @@ function UploadFormInner({
                       setCourseType(val);
                       setSemester(1);
                     }}
-                    placeholder="Type or pick a course below…"
+                    placeholder="Type or pick a course"
                   />
                   <HStack gap={1} wrap="wrap">
                     {COURSE_TYPE_OPTIONS.map((c) => (
@@ -766,7 +772,7 @@ function UploadFormInner({
                   <Selector
                     label="Exam Type"
                     hasClear
-                    placeholder="Select…"
+                    placeholder="Select exam type"
                     options={EXAM_TYPE_OPTIONS}
                     value={examType || null}
                     onChange={(val) => setExamType((val ?? "") as ExamType | "")}
@@ -846,7 +852,7 @@ function UploadFormInner({
                 type="submit"
                 label={
                   submitting
-                    ? "Saving…"
+                    ? "Saving"
                     : editId
                     ? "Save Changes"
                     : "Upload Paper"
@@ -861,7 +867,7 @@ function UploadFormInner({
         <StackItem className="lg:sticky lg:top-6">
           <VStack gap={3}>
             <HStack gap={2} vAlign="center">
-              <StatusDot variant="success" label="Live Preview" isPulsing />
+              <StatusDot variant="success" label="Live Preview" />
               <Heading level={2}>Live Preview</Heading>
             </HStack>
             <AdminPreviewDetailedView
