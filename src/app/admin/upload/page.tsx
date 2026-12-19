@@ -54,6 +54,19 @@ interface UploadPageItem {
   status: "pending" | "extracted";
 }
 
+interface ExtractedChunkData {
+  title?: string;
+  subject?: string;
+  department?: string;
+  examType?: "" | ExamType;
+  courseType?: string;
+  courseCode?: string;
+  year?: number | null;
+  semester?: number | null;
+  topics?: string[];
+  content?: string;
+}
+
 interface UploadFormInnerProps {
   editId: string | null;
   editPaper: AdminPaper | null;
@@ -99,6 +112,10 @@ function UploadFormInner({
 
   const [selectedPages, setSelectedPages] = useState<UploadPageItem[]>([]);
   const selectedPagesRef = useRef<UploadPageItem[]>([]);
+  const chunkProgressRef = useRef<{
+    key: string;
+    results: ExtractedChunkData[];
+  } | null>(null);
   const [extracting, setExtracting] = useState(false);
   const [extractSuccessMsg, setExtractSuccessMsg] = useState<string | null>(null);
   const [extractError, setExtractError] = useState<string | null>(null);
@@ -204,11 +221,37 @@ function UploadFormInner({
         mode = "full";
       }
 
-      const formData = new FormData();
-      formData.append("mode", mode);
-      pagesToScan.forEach((p) => {
-        formData.append("files", p.file);
-      });
+      // Split multipart uploads to stay under Vercel's 4.5 MB default request body limit
+      // and the extraction route's 10-file per-request limit.
+      const CLIENT_MAX_MULTIPART_BYTES = 4 * 1024 * 1024;
+      const CLIENT_MAX_FILES_PER_REQUEST = 10;
+      const MULTIPART_FILE_OVERHEAD_BYTES = 512;
+      const pageChunks: UploadPageItem[][] = [];
+      let currentChunk: UploadPageItem[] = [];
+      let currentChunkBytes = MULTIPART_FILE_OVERHEAD_BYTES;
+
+      for (const page of pagesToScan) {
+        const pageBytes = page.file.size + MULTIPART_FILE_OVERHEAD_BYTES;
+        if (MULTIPART_FILE_OVERHEAD_BYTES + pageBytes > CLIENT_MAX_MULTIPART_BYTES) {
+          throw new Error(
+            `File "${page.file.name}" exceeds the 4 MB upload request limit. Please compress or resize it before extracting.`
+          );
+        }
+        if (
+          currentChunk.length > 0 &&
+          (currentChunk.length + 1 > CLIENT_MAX_FILES_PER_REQUEST ||
+            currentChunkBytes + pageBytes > CLIENT_MAX_MULTIPART_BYTES)
+        ) {
+          pageChunks.push(currentChunk);
+          currentChunk = [];
+          currentChunkBytes = MULTIPART_FILE_OVERHEAD_BYTES;
+        }
+        currentChunk.push(page);
+        currentChunkBytes += pageBytes;
+      }
+      if (currentChunk.length > 0) {
+        pageChunks.push(currentChunk);
+      }
 
       const headers: Record<string, string> = {};
       if (USE_MOCK_DATA) {
@@ -218,29 +261,128 @@ function UploadFormInner({
         headers["Authorization"] = `Bearer ${idToken}`;
       }
 
-      const res = await fetch("/api/extract-paper", {
-        method: "POST",
-        headers,
-        body: formData,
+      // Track completed chunk results keyed by selection, order, and mode so retries resume cleanly.
+      const scanKey = JSON.stringify({
+        mode,
+        pages: pagesToScan.map((p) => [
+          p.id,
+          p.file.name,
+          p.file.size,
+          p.file.lastModified,
+        ]),
       });
+      if (!chunkProgressRef.current || chunkProgressRef.current.key !== scanKey) {
+        chunkProgressRef.current = { key: scanKey, results: [] };
+      }
+      const completedResults = chunkProgressRef.current.results;
 
-      const json = await res.json();
-      if (!res.ok || !json.success) {
-        throw new Error(json.error || "Failed to extract paper data with AI");
+      for (let i = completedResults.length; i < pageChunks.length; i++) {
+        const formData = new FormData();
+        formData.append("mode", mode);
+        if (mode === "full") {
+          formData.append("preserveUnknowns", "true");
+          if (i > 0) {
+            formData.append("continuation", "true");
+          }
+        }
+        pageChunks[i].forEach((p) => {
+          formData.append("files", p.file);
+        });
+
+        const res = await fetch("/api/extract-paper", {
+          method: "POST",
+          headers,
+          body: formData,
+        });
+
+        const rawText = await res.text();
+        let json: { success?: boolean; error?: string; data?: ExtractedChunkData } = {};
+        try {
+          json = JSON.parse(rawText);
+        } catch {
+          // Non-JSON error body (e.g. ingress 413 FUNCTION_PAYLOAD_TOO_LARGE)
+        }
+
+        if (!res.ok || !json.success || !json.data) {
+          const fallbackError =
+            res.status === 413
+              ? "Uploaded file is too large for a single request. Try compressing or resizing the page."
+              : "Failed to extract paper data with AI";
+          throw new Error(json.error || fallbackError);
+        }
+
+        completedResults.push(json.data);
       }
 
-      const data = json.data;
+      let mergedData: ExtractedChunkData = {};
+      const mergedContentParts: string[] = [];
+      const mergedTopics: string[] = [];
+
+      for (let i = 0; i < completedResults.length; i++) {
+        const chunkData = completedResults[i];
+        if (i === 0) {
+          mergedData = { ...chunkData };
+        } else if (mode === "full") {
+          for (const key of [
+            "title",
+            "subject",
+            "department",
+            "courseType",
+            "courseCode",
+          ] as const) {
+            if (!mergedData[key] && chunkData[key]) {
+              mergedData[key] = chunkData[key];
+            }
+          }
+          if (!mergedData.examType && chunkData.examType) {
+            mergedData.examType = chunkData.examType;
+          }
+          if (typeof mergedData.year !== "number" && typeof chunkData.year === "number") {
+            mergedData.year = chunkData.year;
+          }
+          if (
+            (typeof mergedData.semester !== "number" ||
+              mergedData.semester < 1 ||
+              mergedData.semester > 10) &&
+            typeof chunkData.semester === "number" &&
+            chunkData.semester >= 1 &&
+            chunkData.semester <= 10
+          ) {
+            mergedData.semester = chunkData.semester;
+          }
+        }
+
+        if (typeof chunkData.content === "string" && chunkData.content.trim()) {
+          mergedContentParts.push(chunkData.content);
+        }
+        if (Array.isArray(chunkData.topics)) {
+          for (const topic of chunkData.topics) {
+            if (
+              typeof topic === "string" &&
+              topic.trim() &&
+              !mergedTopics.includes(topic.trim())
+            ) {
+              mergedTopics.push(topic.trim());
+            }
+          }
+        }
+      }
+
+      const data: ExtractedChunkData = {
+        ...mergedData,
+        topics: mergedTopics,
+        content: mergedContentParts.join("\n\n"),
+      };
 
       if (mode === "append") {
         if (data.content?.trim()) {
+          const nextContent = data.content;
           setContent((prev) =>
-            prev.trim()
-              ? `${prev.trim()}\n\n${data.content.trim()}`
-              : data.content.trim()
+            prev.trim() ? `${prev}\n\n${nextContent}` : nextContent
           );
         }
         if (Array.isArray(data.topics) && data.topics.length > 0) {
-          setTopics((prev) => Array.from(new Set([...prev, ...data.topics])));
+          setTopics((prev) => Array.from(new Set([...prev, ...data.topics!])));
         }
         if (!title && data.title) setTitle(data.title);
         if (!subject && data.subject) setSubject(data.subject);
@@ -250,16 +392,22 @@ function UploadFormInner({
         if (data.title) setTitle(data.title);
         if (data.subject) setSubject(data.subject);
         if (data.department) setDepartment(data.department);
-        if (data.examType) setExamType(data.examType);
-        if (data.courseType) setCourseType(data.courseType);
+        setExamType(data.examType || "Class Test");
+        setCourseType(data.courseType || "BCA");
         if (data.courseCode) setCourseCode(data.courseCode);
         setYear(typeof data.year === "number" ? data.year : null);
-        setSemester(typeof data.semester === "number" ? data.semester : 1);
+        setSemester(
+          typeof data.semester === "number" && data.semester >= 1 && data.semester <= 10
+            ? data.semester
+            : 1
+        );
         if (Array.isArray(data.topics) && data.topics.length > 0) {
           setTopics(data.topics);
         }
         if (data.content) setContent(data.content);
       }
+
+      chunkProgressRef.current = null;
 
       const scannedIds = new Set(pagesToScan.map((p) => p.id));
       const updatedPages = selectedPagesRef.current.map((p) =>
