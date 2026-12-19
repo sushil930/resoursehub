@@ -40,10 +40,14 @@ const EXTENSION_MIME_MAP: Record<string, string> = {
   ".pdf": "application/pdf",
 };
 
-// Best-effort sliding window rate limit per admin/IP inside a single server instance
+// Best-effort sliding window rate limits per admin/IP inside a single server instance:
+// HTTP request quota accommodates chunked multi-file scans and retries, while a separate
+// provider-work quota bounds total pages sent upstream regardless of client chunking.
 const RATE_LIMIT_WINDOW_MS = 5 * 60 * 1000;
-const RATE_LIMIT_MAX_REQUESTS = 20;
+const RATE_LIMIT_MAX_REQUESTS = 40;
+const PROVIDER_WORK_MAX_PAGES = 60;
 const rateLimitStore = new Map<string, number[]>();
+const providerWorkStore = new Map<string, Array<{ ts: number; pages: number }>>();
 
 function isRateLimited(callerKey: string): boolean {
   const now = Date.now();
@@ -58,6 +62,22 @@ function isRateLimited(callerKey: string): boolean {
   timestamps.push(now);
   rateLimitStore.set(callerKey, timestamps);
   return false;
+}
+
+function consumeProviderWorkQuota(callerKey: string, pageCount: number): boolean {
+  const now = Date.now();
+  const windowStart = now - RATE_LIMIT_WINDOW_MS;
+  const entries = (providerWorkStore.get(callerKey) ?? []).filter(
+    (entry) => entry.ts > windowStart
+  );
+  const usedPages = entries.reduce((sum, entry) => sum + entry.pages, 0);
+  if (usedPages + pageCount > PROVIDER_WORK_MAX_PAGES) {
+    providerWorkStore.set(callerKey, entries);
+    return false;
+  }
+  entries.push({ ts: now, pages: pageCount });
+  providerWorkStore.set(callerKey, entries);
+  return true;
 }
 
 function createRemainingTimeoutSignal(deadlineMs: number, capMs?: number): AbortSignal {
@@ -315,6 +335,9 @@ async function parseUpstreamJsonOutput(
     console.error(`${providerLabel} API error:`, response.status, errText);
 
     let safeMessage = `${providerLabel} failed to process the uploaded pages.`;
+    if (response.status === 401) {
+      throw new UpstreamVisionError(safeMessage, 502);
+    }
     if (response.status >= 400 && response.status < 500) {
       try {
         const parsedErr = JSON.parse(errText) as { error?: { message?: string } };
@@ -339,6 +362,16 @@ async function parseUpstreamJsonOutput(
       throw error;
     }
     console.error(`Failed to decode JSON response from ${providerLabel}:`, error);
+    throw new UpstreamVisionError(
+      "AI returned malformed extraction output. Please try again.",
+      502
+    );
+  }
+  if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
+    console.error(
+      `Non-object JSON envelope returned by ${providerLabel}:`,
+      typeof payload
+    );
     throw new UpstreamVisionError(
       "AI returned malformed extraction output. Please try again.",
       502
@@ -400,10 +433,21 @@ function isOpenAIEndpoint(baseUrl: string): boolean {
   }
 }
 
+const MIN_SEMESTER = 1;
+const MAX_SEMESTER = 10;
+
 function parseFiniteInt(value: unknown): number | null {
   return typeof value === "number" && Number.isFinite(value)
     ? Math.trunc(value)
     : null;
+}
+
+function parseValidSemester(value: unknown): number | null {
+  const parsed = parseFiniteInt(value);
+  if (parsed === null || parsed < MIN_SEMESTER || parsed > MAX_SEMESTER) {
+    return null;
+  }
+  return parsed;
 }
 
 function mergeMissingMetadata(
@@ -435,12 +479,17 @@ function mergeMissingMetadata(
     }
   }
 
-  for (const field of ["year", "semester"] as const) {
-    if (parseFiniteInt(target[field]) === null) {
-      const incomingInt = parseFiniteInt(source[field]);
-      if (incomingInt !== null) {
-        target[field] = incomingInt;
-      }
+  if (parseFiniteInt(target.year) === null) {
+    const incomingYear = parseFiniteInt(source.year);
+    if (incomingYear !== null) {
+      target.year = incomingYear;
+    }
+  }
+
+  if (parseValidSemester(target.semester) === null) {
+    const incomingSemester = parseValidSemester(source.semester);
+    if (incomingSemester !== null) {
+      target.semester = incomingSemester;
     }
   }
 }
@@ -593,7 +642,8 @@ export async function POST(req: NextRequest) {
     }
 
     const clientIp = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
-    if (isRateLimited(`${authResult.identity}:${clientIp}`)) {
+    const callerKey = `${authResult.identity}:${clientIp}`;
+    if (isRateLimited(callerKey)) {
       return NextResponse.json(
         { error: "Too many extraction requests. Please wait a few minutes and try again." },
         { status: 429 }
@@ -602,6 +652,8 @@ export async function POST(req: NextRequest) {
 
     const formData = await req.formData();
     const mode = formData.get("mode") === "append" ? "append" : "full";
+    const isContinuation = formData.get("continuation") === "true";
+    const preserveUnknowns = formData.get("preserveUnknowns") === "true";
 
     // Retrieve all files (supports "files" array and "file" array/single)
     const rawFiles = [...formData.getAll("files"), ...formData.getAll("file")];
@@ -682,6 +734,19 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    const geminiModel = process.env.GEMINI_MODEL?.trim() || "gemini-3-flash-preview";
+    const baseUrl = (
+      useCustom
+        ? process.env.AI_BASE_URL ||
+          process.env.OPENAI_BASE_URL ||
+          "https://api.openai.com/v1"
+        : process.env.GROQ_BASE_URL || "https://api.groq.com/openai/v1"
+    ).replace(/\/+$/, "");
+    const endpoint = baseUrl.endsWith("/chat/completions")
+      ? baseUrl
+      : `${baseUrl}/chat/completions`;
+    const isOpenAICustom = useCustom && isOpenAIEndpoint(baseUrl);
+
     const providerMimeConstraint = useGemini
       ? {
           allowed: ALLOWED_GEMINI_MIME_TYPES,
@@ -709,23 +774,24 @@ export async function POST(req: NextRequest) {
           { status: 400 }
         );
       }
+    } else if (useCustom && !isOpenAICustom) {
+      const unsupportedPdf = pageBuffers.find(
+        (page) => page.mimeType === "application/pdf"
+      );
+      if (unsupportedPdf) {
+        return NextResponse.json(
+          {
+            error: `Custom non-OpenAI vision endpoints do not support inline PDF uploads ("${unsupportedPdf.name}"). Convert PDF pages to JPG/PNG, or use Gemini or OpenAI.`,
+          },
+          { status: 400 }
+        );
+      }
     }
 
-    const geminiModel = process.env.GEMINI_MODEL?.trim() || "gemini-3-flash-preview";
-    const baseUrl = (
-      useCustom
-        ? process.env.AI_BASE_URL ||
-          process.env.OPENAI_BASE_URL ||
-          "https://api.openai.com/v1"
-        : process.env.GROQ_BASE_URL || "https://api.groq.com/openai/v1"
-    ).replace(/\/+$/, "");
-    const endpoint = baseUrl.endsWith("/chat/completions")
-      ? baseUrl
-      : `${baseUrl}/chat/completions`;
     const explicitCustomModel =
       process.env.AI_MODEL?.trim() || process.env.OPENAI_MODEL?.trim() || "";
     const visionModel = useCustom
-      ? explicitCustomModel || (isOpenAIEndpoint(baseUrl) ? "gpt-4o" : "qwen-vl-max")
+      ? explicitCustomModel || (isOpenAICustom ? "gpt-4o" : "qwen-vl-max")
       : process.env.GROQ_MODEL?.trim() || "qwen/qwen3.8-27b";
 
     const activeModel = useGemini ? geminiModel : visionModel;
@@ -741,6 +807,12 @@ export async function POST(req: NextRequest) {
         ? GROQ_MAX_REQUEST_BYTES
         : CUSTOM_VISION_MAX_REQUEST_BYTES;
 
+    const firstPrompt =
+      mode === "append"
+        ? APPEND_PAGE_SYSTEM_PROMPT
+        : isContinuation
+          ? FULL_CONTINUATION_SYSTEM_PROMPT
+          : EXTRACTION_SYSTEM_PROMPT;
     const continuationPrompt =
       mode === "append" ? APPEND_PAGE_SYSTEM_PROMPT : FULL_CONTINUATION_SYSTEM_PROMPT;
 
@@ -748,7 +820,7 @@ export async function POST(req: NextRequest) {
       useGemini,
       model: activeModel,
       isGroq: useGroq,
-      prompt: mode === "append" ? APPEND_PAGE_SYSTEM_PROMPT : EXTRACTION_SYSTEM_PROMPT,
+      prompt: firstPrompt,
     });
     const continuationEnvelopeBytes = measureRequestEnvelopeBytes({
       useGemini,
@@ -791,17 +863,19 @@ export async function POST(req: NextRequest) {
       pageBatches.push(currentBatch);
     }
 
+    if (!consumeProviderWorkQuota(callerKey, pageBuffers.length)) {
+      return NextResponse.json(
+        { error: "AI extraction page quota exceeded. Please wait a few minutes and try again." },
+        { status: 429 }
+      );
+    }
+
     let primaryParsed: Record<string, unknown> = {};
     const combinedContents: string[] = [];
     const combinedTopics: string[] = [];
 
     for (let idx = 0; idx < pageBatches.length; idx++) {
-      const batchPrompt =
-        mode === "append"
-          ? APPEND_PAGE_SYSTEM_PROMPT
-          : idx === 0
-            ? EXTRACTION_SYSTEM_PROMPT
-            : FULL_CONTINUATION_SYSTEM_PROMPT;
+      const batchPrompt = idx === 0 ? firstPrompt : continuationPrompt;
 
       const batchResult = useGemini
         ? await callGeminiProvider({
@@ -868,7 +942,7 @@ export async function POST(req: NextRequest) {
     const mergedContent = combinedContents.join("\n\n");
     const parsedTopics = combinedTopics;
     const parsedYear = parseFiniteInt(parsed.year);
-    const parsedSemester = parseFiniteInt(parsed.semester);
+    const parsedSemester = parseValidSemester(parsed.semester);
 
     if (mode === "append") {
       return NextResponse.json({
@@ -896,11 +970,19 @@ export async function POST(req: NextRequest) {
         title: typeof parsed.title === "string" ? parsed.title : "",
         subject: typeof parsed.subject === "string" ? parsed.subject : "",
         department: normalizeFromList(parsed.department, DEPARTMENT_OPTIONS),
-        examType: normalizeFromList(parsed.examType, EXAM_TYPE_OPTIONS, "Class Test"),
-        courseType: normalizeFromList(parsed.courseType, COURSE_TYPE_OPTIONS, "BCA"),
+        examType: normalizeFromList(
+          parsed.examType,
+          EXAM_TYPE_OPTIONS,
+          preserveUnknowns ? "" : "Class Test"
+        ),
+        courseType: normalizeFromList(
+          parsed.courseType,
+          COURSE_TYPE_OPTIONS,
+          preserveUnknowns ? "" : "BCA"
+        ),
         courseCode: typeof parsed.courseCode === "string" ? parsed.courseCode : "",
         year: parsedYear,
-        semester: parsedSemester ?? 1,
+        semester: preserveUnknowns ? parsedSemester : (parsedSemester ?? 1),
         topics: parsedTopics,
         content: mergedContent,
       },

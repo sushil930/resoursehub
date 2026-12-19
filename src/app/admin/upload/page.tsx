@@ -54,6 +54,19 @@ interface UploadPageItem {
   status: "pending" | "extracted";
 }
 
+interface ExtractedChunkData {
+  title?: string;
+  subject?: string;
+  department?: string;
+  examType?: "" | ExamType;
+  courseType?: string;
+  courseCode?: string;
+  year?: number | null;
+  semester?: number | null;
+  topics?: string[];
+  content?: string;
+}
+
 interface UploadFormInnerProps {
   editId: string | null;
   editPaper: AdminPaper | null;
@@ -99,6 +112,10 @@ function UploadFormInner({
 
   const [selectedPages, setSelectedPages] = useState<UploadPageItem[]>([]);
   const selectedPagesRef = useRef<UploadPageItem[]>([]);
+  const chunkProgressRef = useRef<{
+    key: string;
+    results: ExtractedChunkData[];
+  } | null>(null);
   const [extracting, setExtracting] = useState(false);
   const [extractSuccessMsg, setExtractSuccessMsg] = useState<string | null>(null);
   const [extractError, setExtractError] = useState<string | null>(null);
@@ -204,8 +221,10 @@ function UploadFormInner({
         mode = "full";
       }
 
-      // Split multipart uploads to stay under Vercel's 4.5 MB default request body limit.
+      // Split multipart uploads to stay under Vercel's 4.5 MB default request body limit
+      // and the extraction route's 10-file per-request limit.
       const CLIENT_MAX_MULTIPART_BYTES = 4 * 1024 * 1024;
+      const CLIENT_MAX_FILES_PER_REQUEST = 10;
       const MULTIPART_FILE_OVERHEAD_BYTES = 512;
       const pageChunks: UploadPageItem[][] = [];
       let currentChunk: UploadPageItem[] = [];
@@ -213,9 +232,15 @@ function UploadFormInner({
 
       for (const page of pagesToScan) {
         const pageBytes = page.file.size + MULTIPART_FILE_OVERHEAD_BYTES;
+        if (MULTIPART_FILE_OVERHEAD_BYTES + pageBytes > CLIENT_MAX_MULTIPART_BYTES) {
+          throw new Error(
+            `File "${page.file.name}" exceeds the 4 MB upload request limit. Please compress or resize it before extracting.`
+          );
+        }
         if (
           currentChunk.length > 0 &&
-          currentChunkBytes + pageBytes > CLIENT_MAX_MULTIPART_BYTES
+          (currentChunk.length + 1 > CLIENT_MAX_FILES_PER_REQUEST ||
+            currentChunkBytes + pageBytes > CLIENT_MAX_MULTIPART_BYTES)
         ) {
           pageChunks.push(currentChunk);
           currentChunk = [];
@@ -236,26 +261,30 @@ function UploadFormInner({
         headers["Authorization"] = `Bearer ${idToken}`;
       }
 
-      interface ExtractedChunkData {
-        title?: string;
-        subject?: string;
-        department?: string;
-        examType?: "" | ExamType;
-        courseType?: string;
-        courseCode?: string;
-        year?: number | null;
-        semester?: number | null;
-        topics?: string[];
-        content?: string;
+      // Track completed chunk results keyed by selection, order, and mode so retries resume cleanly.
+      const scanKey = JSON.stringify({
+        mode,
+        pages: pagesToScan.map((p) => [
+          p.id,
+          p.file.name,
+          p.file.size,
+          p.file.lastModified,
+        ]),
+      });
+      if (!chunkProgressRef.current || chunkProgressRef.current.key !== scanKey) {
+        chunkProgressRef.current = { key: scanKey, results: [] };
       }
+      const completedResults = chunkProgressRef.current.results;
 
-      let mergedData: ExtractedChunkData = {};
-      const mergedContentParts: string[] = [];
-      const mergedTopics: string[] = [];
-
-      for (let i = 0; i < pageChunks.length; i++) {
+      for (let i = completedResults.length; i < pageChunks.length; i++) {
         const formData = new FormData();
         formData.append("mode", mode);
+        if (mode === "full") {
+          formData.append("preserveUnknowns", "true");
+          if (i > 0) {
+            formData.append("continuation", "true");
+          }
+        }
         pageChunks[i].forEach((p) => {
           formData.append("files", p.file);
         });
@@ -282,7 +311,15 @@ function UploadFormInner({
           throw new Error(json.error || fallbackError);
         }
 
-        const chunkData = json.data;
+        completedResults.push(json.data);
+      }
+
+      let mergedData: ExtractedChunkData = {};
+      const mergedContentParts: string[] = [];
+      const mergedTopics: string[] = [];
+
+      for (let i = 0; i < completedResults.length; i++) {
+        const chunkData = completedResults[i];
         if (i === 0) {
           mergedData = { ...chunkData };
         } else if (mode === "full") {
@@ -304,8 +341,12 @@ function UploadFormInner({
             mergedData.year = chunkData.year;
           }
           if (
-            typeof mergedData.semester !== "number" &&
-            typeof chunkData.semester === "number"
+            (typeof mergedData.semester !== "number" ||
+              mergedData.semester < 1 ||
+              mergedData.semester > 10) &&
+            typeof chunkData.semester === "number" &&
+            chunkData.semester >= 1 &&
+            chunkData.semester <= 10
           ) {
             mergedData.semester = chunkData.semester;
           }
@@ -351,16 +392,22 @@ function UploadFormInner({
         if (data.title) setTitle(data.title);
         if (data.subject) setSubject(data.subject);
         if (data.department) setDepartment(data.department);
-        if (data.examType) setExamType(data.examType);
-        if (data.courseType) setCourseType(data.courseType);
+        setExamType(data.examType || "Class Test");
+        setCourseType(data.courseType || "BCA");
         if (data.courseCode) setCourseCode(data.courseCode);
         setYear(typeof data.year === "number" ? data.year : null);
-        setSemester(typeof data.semester === "number" ? data.semester : 1);
+        setSemester(
+          typeof data.semester === "number" && data.semester >= 1 && data.semester <= 10
+            ? data.semester
+            : 1
+        );
         if (Array.isArray(data.topics) && data.topics.length > 0) {
           setTopics(data.topics);
         }
         if (data.content) setContent(data.content);
       }
+
+      chunkProgressRef.current = null;
 
       const scannedIds = new Set(pagesToScan.map((p) => p.id));
       const updatedPages = selectedPagesRef.current.map((p) =>
