@@ -42,12 +42,13 @@ const EXTENSION_MIME_MAP: Record<string, string> = {
 
 // Best-effort sliding window rate limits per admin/IP inside a single server instance:
 // HTTP request quota accommodates chunked multi-file scans and retries, while a separate
-// provider-work quota bounds total pages sent upstream regardless of client chunking.
+// provider-work quota bounds total uploaded files sent upstream regardless of client chunking.
+// Note: each uploaded file (including a multi-page PDF) counts as 1 unit; physical PDF pages are not counted.
 const RATE_LIMIT_WINDOW_MS = 5 * 60 * 1000;
 const RATE_LIMIT_MAX_REQUESTS = 40;
-const PROVIDER_WORK_MAX_PAGES = 60;
+const PROVIDER_WORK_MAX_FILES = 60;
 const rateLimitStore = new Map<string, number[]>();
-const providerWorkStore = new Map<string, Array<{ ts: number; pages: number }>>();
+const providerWorkStore = new Map<string, Array<{ ts: number; files: number }>>();
 
 function isRateLimited(callerKey: string): boolean {
   const now = Date.now();
@@ -64,18 +65,18 @@ function isRateLimited(callerKey: string): boolean {
   return false;
 }
 
-function consumeProviderWorkQuota(callerKey: string, pageCount: number): boolean {
+function consumeProviderWorkQuota(callerKey: string, fileCount: number): boolean {
   const now = Date.now();
   const windowStart = now - RATE_LIMIT_WINDOW_MS;
   const entries = (providerWorkStore.get(callerKey) ?? []).filter(
     (entry) => entry.ts > windowStart
   );
-  const usedPages = entries.reduce((sum, entry) => sum + entry.pages, 0);
-  if (usedPages + pageCount > PROVIDER_WORK_MAX_PAGES) {
+  const usedFiles = entries.reduce((sum, entry) => sum + entry.files, 0);
+  if (usedFiles + fileCount > PROVIDER_WORK_MAX_FILES) {
     providerWorkStore.set(callerKey, entries);
     return false;
   }
-  entries.push({ ts: now, pages: pageCount });
+  entries.push({ ts: now, files: fileCount });
   providerWorkStore.set(callerKey, entries);
   return true;
 }
@@ -443,11 +444,15 @@ function parseFiniteInt(value: unknown): number | null {
 }
 
 function parseValidSemester(value: unknown): number | null {
-  const parsed = parseFiniteInt(value);
-  if (parsed === null || parsed < MIN_SEMESTER || parsed > MAX_SEMESTER) {
+  if (
+    typeof value !== "number" ||
+    !Number.isInteger(value) ||
+    value < MIN_SEMESTER ||
+    value > MAX_SEMESTER
+  ) {
     return null;
   }
-  return parsed;
+  return value;
 }
 
 function mergeMissingMetadata(
@@ -865,7 +870,7 @@ export async function POST(req: NextRequest) {
 
     if (!consumeProviderWorkQuota(callerKey, pageBuffers.length)) {
       return NextResponse.json(
-        { error: "AI extraction page quota exceeded. Please wait a few minutes and try again." },
+        { error: "AI extraction file quota exceeded. Please wait a few minutes and try again." },
         { status: 429 }
       );
     }
